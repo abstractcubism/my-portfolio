@@ -89,14 +89,14 @@ export default function HeroHistory() {
           </h2>
           <Link
             href="/about"
-            className="font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors duration-200 hidden sm:block"
+            className="font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors duration-200 shrink-0"
           >
             full timeline →
           </Link>
         </div>
 
-        {/* timeline */}
-        <div className="relative">
+        {/* timeline (tablet and desktop) */}
+        <div className="relative hidden sm:block">
           {/* connecting line – scaleX animated left→right */}
           <div
             ref={lineRef}
@@ -135,6 +135,29 @@ export default function HeroHistory() {
             </div>
           </div>
         </div>
+
+        {/* phones: vertical list, newest first */}
+        <ol className="sm:hidden relative border-l border-[var(--border)] ml-1 space-y-6">
+          {[...ITEMS].reverse().map((item) => (
+            <li key={`${item.period}-${item.role}`} className="relative pl-6">
+              <span
+                aria-hidden="true"
+                className={`absolute -left-[5px] top-1.5 w-[9px] h-[9px] rounded-full ring-2 ring-[var(--background)] ${
+                  item.edu ? 'bg-[var(--color-accent)]' : 'bg-[var(--muted-foreground)]'
+                }`}
+              />
+              <span className="block font-mono text-[12px] text-[var(--color-accent)] mb-0.5">
+                {item.period}
+              </span>
+              <span className="block text-[16px] font-semibold text-[var(--foreground)] leading-snug">
+                {item.role}
+              </span>
+              <span className="block text-[14px] text-[var(--muted-foreground)] italic">
+                {item.org}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

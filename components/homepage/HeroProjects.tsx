@@ -9,6 +9,9 @@ import { PROJECTS } from '@/lib/projects';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Placeholder entries stay on the Projects page only
+const SHOWN = PROJECTS.filter((p) => !p.comingSoon);
+
 export default function Projects() {
   const router     = useRouter();
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -20,16 +23,17 @@ export default function Projects() {
     const track   = trackRef.current;
     if (!section || !track) return;
 
-    const totalScroll = track.scrollWidth - window.innerWidth;
-
-    const ctx = gsap.context(() => {
+    // Horizontal pinned scroll on tablet/desktop only; phones get a plain stacked list
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      const totalScroll = () => Math.max(0, track.scrollWidth - window.innerWidth);
       const trackTween = gsap.to(track, {
-        x: -totalScroll,
+        x: () => -totalScroll(),
         ease: 'none',
         scrollTrigger: {
           trigger: section,
           start: 'top top',
-          end: () => `+=${totalScroll}`,
+          end: () => `+=${totalScroll()}`,
           scrub: 1,
           pin: true,
           anticipatePin: 1,
@@ -58,9 +62,9 @@ export default function Projects() {
           }
         );
       });
-    }, section);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
@@ -71,7 +75,7 @@ export default function Projects() {
         className="bg-[var(--background)] overflow-hidden relative z-[5]"
       >
         {/* Section label */}
-        <div className="absolute top-8 left-0 right-0 z-10 pointer-events-none px-6">
+        <div className="pt-20 pb-8 md:motion-safe:pb-0 md:motion-safe:pt-0 md:motion-safe:absolute md:motion-safe:top-24 left-0 right-0 z-10 pointer-events-none px-6">
           <div className="max-w-5xl mx-auto">
             <h2
               className="text-[var(--foreground)] leading-none"
@@ -90,15 +94,14 @@ export default function Projects() {
         {/* Scrolling track */}
         <div
           ref={trackRef}
-          className="flex items-center gap-6 pl-[5vw] pr-[5vw] md:pl-[10vw] md:pr-[10vw] h-screen"
-          style={{ width: `${PROJECTS.length * 80 + 20}vw` }}
+          className="flex flex-col items-center gap-6 px-6 pb-20 md:motion-safe:flex-row md:motion-safe:pb-0 md:motion-safe:pl-[10vw] md:motion-safe:pr-[10vw] md:motion-safe:h-screen md:motion-safe:w-max"
         >
-          {PROJECTS.map((p, i) => (
+          {SHOWN.map((p, i) => (
             <article
               key={p.number}
               ref={(el) => { cardsRef.current[i] = el; }}
               onClick={() => router.push(`/projects#project-${p.number}`)}
-              className="group relative flex-shrink-0 w-[82vw] md:w-[70vw] max-w-2xl h-[60vh] max-h-[520px] rounded-2xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between p-6 md:p-10 cursor-pointer hover:border-[var(--color-accent)] transition-colors duration-300"
+              className="group relative flex-shrink-0 w-full md:motion-safe:w-[70vw] max-w-2xl gap-8 md:motion-safe:gap-0 md:motion-safe:h-[60vh] md:motion-safe:max-h-[520px] rounded-2xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between p-6 md:p-10 cursor-pointer hover:border-[var(--color-accent)] transition-colors duration-300"
               style={{ boxShadow: '0 16px 48px oklch(0.1 0 0 / 0.06)' }}
             >
               {/* Top row */}
@@ -157,7 +160,7 @@ export default function Projects() {
                     </span>
                   ))}
                 </div>
-                <span className="font-mono text-xs text-[var(--color-accent)] opacity-0 group-hover:opacity-60 transition-opacity whitespace-nowrap shrink-0">
+                <span className="font-mono text-xs text-[var(--color-accent)] opacity-60 md:opacity-0 md:group-hover:opacity-60 transition-opacity whitespace-nowrap shrink-0">
                   view →
                 </span>
               </div>
