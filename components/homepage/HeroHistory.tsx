@@ -12,8 +12,8 @@ const ITEMS = [
   { period: 'May 2024',  role: 'IT Head Supervisor',  org: 'Rutgers OIT',  edu: false },
   { period: 'Jun 2025',   role: 'AI Engineer Intern',  org: 'Construction Specialties',          edu: false },
   { period: 'Oct 2025',  role: 'AI Technician Co-Op', org: 'Construction Specialties',          edu: false },
-  { period: 'Mar 2026',  role: 'Full Stack Dev',       org: 'Taxflow',      edu: false },
-  { period: 'June 2026',   role: 'Technology Intern',  org: 'Macys',        edu: false },
+  { period: 'Mar 2026',  role: 'Full Stack Dev',       org: 'TaxFlow',      edu: false },
+  { period: 'Jun 2026',   role: 'AI & Data Analytics Intern', org: "Macy's",        edu: false },
   { period: 'May 2027',   role: 'B.S. BAIT + CS',      org: 'Rutgers',      edu: true  },
 ];
 

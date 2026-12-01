@@ -188,7 +188,7 @@ export default function About() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: 'easeOut' }}
             >
-              I&apos;m a junior at Rutgers University studying Computer Science and Business Analytics &amp; IT (BAIT). I am a fast learner, and love the ability to solve complex puzzles through programming.
+              I&apos;m a senior at Rutgers University (graduating May 2027) studying Computer Science and Business Analytics &amp; IT (BAIT), and an AI &amp; Enterprise Data Analytics intern at Macy&apos;s. I am a fast learner, and love the ability to solve complex puzzles through programming.
             </motion.p>
             <motion.p
               className="leading-relaxed text-[var(--muted-foreground)]"
