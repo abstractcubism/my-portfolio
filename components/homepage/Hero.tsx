@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import Typewriter from 'typewriter-effect';
 import HeroCursorGlow from './HeroCursorGlow';
 
@@ -89,11 +90,8 @@ export default function Hero() {
     <HeroCursorGlow />
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
-      style={{
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-        marginTop: `${NAVBAR_HEIGHT}px`,
-      }}
+      className="relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] md:h-[calc(82vh-64px)] md:min-h-[560px]"
+      style={{ marginTop: `${NAVBAR_HEIGHT}px` }}
     >
       {/* Paper texture overlay */}
       <div
@@ -115,7 +113,7 @@ export default function Hero() {
       {/* Text Content */}
       <div className="max-w-6xl mx-auto h-full px-6">
         <div
-          className="relative z-10 flex flex-col justify-center h-full md:max-w-[42vw]"
+          className="relative z-10 flex flex-col justify-center h-full pt-16 pb-12 md:py-0 md:max-w-[42vw]"
         >
           <p className="text-base md:text-lg text-[var(--muted-foreground)]  tracking-wide">
             hi, i&apos;m
@@ -145,26 +143,39 @@ export default function Hero() {
           <h2 className="text-xl md:text-2xl text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
             <span>your next</span>
             {reduceMotion ? (
-              <span>software engineer.</span>
+              <span>AI engineer.</span>
             ) : (
             <Typewriter
               options={{
-                strings: [
-                  'software engineer.',
-                  'data scientist.',
-                  'AI engineer.',
-                  'intern.',
-                ],
+                strings: 'AI engineer.',
                 autoStart: true,
-                loop: true,
+                loop: false,
                 delay: 50,
-                deleteSpeed: 30,
                 wrapperClassName: 'inline-block',
                 cursorClassName: 'inline-block',
               }}
             />
             )}
           </h2>
+
+          <p className="mt-5 text-[15px] md:text-base leading-relaxed text-[var(--muted-foreground)] max-w-md">
+            Leah Hamilton &middot; Computer Science + Business Analytics at Rutgers, class of 2027
+          </p>
+
+          <div data-no-glow className="mt-8 flex flex-col sm:flex-row gap-3">
+            <a
+              href="#projects"
+              className="inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-6 py-3 font-mono text-[13px] tracking-wide text-[var(--background)] transition-opacity duration-200 hover:opacity-85"
+            >
+              see my work &darr;
+            </a>
+            <Link
+              href="/resume"
+              className="inline-flex items-center justify-center rounded-full border border-[var(--color-accent)] px-6 py-3 font-mono text-[13px] tracking-wide text-[var(--color-accent)] transition-colors duration-200 hover:bg-[var(--color-accent)] hover:text-[var(--background)]"
+            >
+              resume
+            </Link>
+          </div>
         </div>
       </div>
     </section>
