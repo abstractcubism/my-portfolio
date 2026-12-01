@@ -23,17 +23,26 @@ export default function GrainOverlay() {
     let raf: number;
     let last = 0;
 
-    const draw = (now: number) => {
-      raf = requestAnimationFrame(draw);
-      if (now - last < 66) return; // ~15 fps
-      last = now;
-
+    const paint = () => {
       for (let i = 0; i < buf.length; i += 4) {
         const v = (Math.random() * 256) | 0;
         buf[i] = buf[i + 1] = buf[i + 2] = v;
         buf[i + 3] = 55;
       }
       ctx.putImageData(new ImageData(buf, SIZE, SIZE), 0, 0);
+    };
+
+    // Reduced motion: keep the texture, drop the flicker
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      paint();
+      return;
+    }
+
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw);
+      if (now - last < 66) return; // ~15 fps
+      last = now;
+      paint();
     };
 
     raf = requestAnimationFrame(draw);

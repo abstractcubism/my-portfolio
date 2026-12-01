@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   SiPython, SiTypescript, SiJavascript, SiC, SiPostgresql, SiR,
   SiScikitlearn,
@@ -45,13 +45,44 @@ const PILLS: Pill[] = [
   { name: 'ServiceNow',                            x: '95%', y: '8%',  angle: -3  },
 ];
 
+function PillLabel({ pill }: { pill: Pill }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 font-mono text-[11px] px-3 py-1.5 rounded-full border shrink-0 select-none whitespace-nowrap"
+      style={{
+        borderColor: 'var(--border)',
+        background: 'var(--background)',
+        color: 'var(--muted-foreground)',
+      }}
+    >
+      {pill.Icon && <pill.Icon className="w-3 h-3 shrink-0" aria-hidden="true" />}
+      {pill.name}
+    </span>
+  );
+}
+
+// Physics pills only on wide screens with motion allowed. On phones they used
+// to land on top of the timeline, so small screens get a plain list instead.
+const PHYSICS_QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+
 export default function HeroTechStack({ children }: { children?: React.ReactNode }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const gravityRef = useRef<GravityRef>(null);
   const started = useRef(false);
+  const [physics, setPhysics] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(PHYSICS_QUERY);
+    const update = () => setPhysics(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   // Start physics only when the user scrolls the section into view
   useEffect(() => {
+    if (!physics) return;
+    started.current = false;
     const section = sectionRef.current;
     if (!section) return;
 
@@ -67,7 +98,24 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
 
     io.observe(section);
     return () => io.disconnect();
-  }, []);
+  }, [physics]);
+
+  if (!physics) {
+    return (
+      <div className="relative border-t border-[var(--border)] bg-[var(--background)] transition-colors duration-500">
+        {children}
+        <section aria-label="Skills" className="px-6 pb-16">
+          <ul className="max-w-6xl mx-auto flex flex-wrap gap-2">
+            {PILLS.map((pill) => (
+              <li key={pill.name}>
+                <PillLabel pill={pill} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -92,17 +140,7 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
             angle={pill.angle}
             matterBodyOptions={{ friction: 0.3, restitution: 0.25, density: 0.002 }}
           >
-            <span
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] px-3 py-1.5 rounded-full border shrink-0 select-none whitespace-nowrap"
-              style={{
-                borderColor: 'var(--border)',
-                background: 'var(--background)',
-                color: 'var(--muted-foreground)',
-              }}
-            >
-              {pill.Icon && <pill.Icon className="w-3 h-3 shrink-0" />}
-              {pill.name}
-            </span>
+            <PillLabel pill={pill} />
           </MatterBody>
         ))}
       </Gravity>

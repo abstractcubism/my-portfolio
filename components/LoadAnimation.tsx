@@ -33,45 +33,75 @@ const VERB_POOL = [
   { text: '* noodling...',               charDelay: 46 },
 ];
 
-const DONE_LINE = { text: '* done.', charDelay: 80 };
+const DONE_LINE = { text: '* done.', charDelay: 40 };
 
-function pickLines(n = 4) {
+// Intro is kept short (~1.5s). Lines type at half the pool's listed speed.
+const SPEEDUP = 0.5;
+
+function pickLines(n = 2) {
   const shuffled = [...VERB_POOL].sort(() => Math.random() - 0.5);
-  return [...shuffled.slice(0, n), DONE_LINE];
+  return [
+    ...shuffled.slice(0, n).map(l => ({ ...l, charDelay: Math.round(l.charDelay * SPEEDUP) })),
+    DONE_LINE,
+  ];
 }
 
 // Spinner frames — pure ASCII, cycles on the leading * of the active line
 const SPINNER = ['*', '+', 'x', '+'];
 
-type LoadState = 'pending' | 'loading' | 'done';
+// 'check' is what the server renders: page content plus the overlay. A tiny
+// inline script in <head> (see app/layout.tsx) hides the overlay before first
+// paint for returning visitors and reduced-motion users, so there is no flash.
+type LoadState = 'check' | 'typing' | 'done';
+
+export const LOADED_KEY = 'portfolio-loaded';
 
 export default function LoadAnimation({ children }: { children: React.ReactNode }) {
-  const [loadState, setLoadState] = useState<LoadState>('pending');
-  const [lines]                   = useState(() => pickLines(4));
-
-  useEffect(() => {
-    setLoadState(sessionStorage.getItem('portfolio-loaded') ? 'done' : 'loading');
-  }, []);
+  const [loadState, setLoadState] = useState<LoadState>('check');
+  const [lines]                   = useState(() => pickLines());
   const [completedLines, setCompletedLines] = useState<string[]>([]);
   const [typingText, setTypingText]         = useState('');
   const [spinFrame, setSpinFrame]           = useState(0);
   const [allDone, setAllDone]               = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    let skip = false;
+    try {
+      skip =
+        !!sessionStorage.getItem(LOADED_KEY) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (skip) sessionStorage.setItem(LOADED_KEY, '1');
+    } catch {
+      skip = true;
+    }
+    setLoadState(skip ? 'done' : 'typing');
+  }, []);
+
+  // Any click, tap, key or scroll skips the intro
+  useEffect(() => {
+    if (loadState !== 'typing') return;
+    const skip = () => setAllDone(true);
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    events.forEach(e => window.addEventListener(e, skip, { passive: true, once: true }));
+    return () => events.forEach(e => window.removeEventListener(e, skip));
+  }, [loadState]);
+
   // Spinner tick
   useEffect(() => {
-    if (allDone) return;
+    if (allDone || loadState !== 'typing') return;
     const id = setInterval(() => setSpinFrame(f => (f + 1) % SPINNER.length), 120);
     return () => clearInterval(id);
-  }, [allDone]);
+  }, [allDone, loadState]);
 
   // Typing sequence
   useEffect(() => {
+    if (loadState !== 'typing') return;
     let cancelled = false;
     const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
     (async () => {
-      await sleep(220);
+      await sleep(120);
       for (const { text, charDelay } of lines) {
         if (cancelled) return;
         for (let i = 0; i <= text.length; i++) {
@@ -81,28 +111,33 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
         }
         setCompletedLines(prev => [...prev, text]);
         setTypingText('');
-        await sleep(110);
+        await sleep(80);
       }
-      if (!cancelled) { await sleep(500); setAllDone(true); }
+      if (!cancelled) { await sleep(200); setAllDone(true); }
     })();
 
     return () => { cancelled = true; };
-  }, [lines]);
+  }, [lines, loadState]);
 
   // Fade-out when done
   useEffect(() => {
     if (!allDone || !overlayRef.current) return;
     const el = overlayRef.current;
     let start: number | null = null;
-    const duration = 480;
+    let raf = 0;
+    const duration = 300;
     const tick = (ts: number) => {
       if (!start) start = ts;
       const p = Math.min((ts - start) / duration, 1);
       el.style.opacity = String(1 - p);
-      if (p < 1) requestAnimationFrame(tick);
-      else { sessionStorage.setItem('portfolio-loaded', '1'); setLoadState('done'); }
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else {
+        try { sessionStorage.setItem(LOADED_KEY, '1'); } catch {}
+        setLoadState('done');
+      }
     };
-    requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [allDone]);
 
   // Replace the leading * on the active typing line with the spinner frame
@@ -112,10 +147,11 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
 
   return (
     <>
-      {loadState !== 'pending' && children}
-      {loadState === 'loading' && <div
+      {children}
+      {loadState !== 'done' && <div
       ref={overlayRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--background)]"
+      aria-hidden="true"
+      className="intro-overlay fixed inset-0 z-[100] flex items-center justify-center bg-[var(--background)]"
     >
       <style>{`
         @keyframes spot1 {
@@ -225,7 +261,7 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
             </div>
           ))}
 
-          {!allDone && (
+          {!allDone && loadState === 'typing' && (
             <div className="flex items-center" style={{ color: 'var(--foreground)' }}>
               <span style={{ whiteSpace: 'pre' }}>{displayTyping}</span>
               <span
@@ -236,6 +272,10 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
           )}
         </div>
       </div>
+
+      <p className="absolute bottom-8 left-0 right-0 text-center font-mono text-[11px] tracking-wide text-[var(--muted-foreground)]">
+        click or press any key to skip
+      </p>
     </div>}
     </>
   );
