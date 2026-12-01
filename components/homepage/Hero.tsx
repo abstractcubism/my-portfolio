@@ -22,6 +22,11 @@ export default function Hero() {
   const NAVBAR_HEIGHT = 64;
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [canAnimate, setCanAnimate] = useState(false);
+  // Read after mount so server and client render the same markup first
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    setReduceMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }, []);
 
   useEffect(() => {
     // Wait for load animation to complete before starting scramble
@@ -44,7 +49,7 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!canAnimate) return;
+    if (!canAnimate || reduceMotion) return;
 
     const timers: ReturnType<typeof setTimeout>[] = [];
     const intervals: ReturnType<typeof setInterval>[] = [];
@@ -77,7 +82,7 @@ export default function Hero() {
       timers.forEach(clearTimeout);
       intervals.forEach(clearInterval);
     };
-  }, [canAnimate]);
+  }, [canAnimate, reduceMotion]);
 
   return (
     <>
@@ -139,6 +144,9 @@ export default function Hero() {
 
           <h2 className="text-xl md:text-2xl text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
             <span>your next</span>
+            {reduceMotion ? (
+              <span>software engineer.</span>
+            ) : (
             <Typewriter
               options={{
                 strings: [
@@ -155,6 +163,7 @@ export default function Hero() {
                 cursorClassName: 'inline-block',
               }}
             />
+            )}
           </h2>
         </div>
       </div>

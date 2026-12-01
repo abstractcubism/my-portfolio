@@ -39,9 +39,10 @@ export default function AsciiCube() {
 
   useEffect(() => {
     let ax = 0.5, ay = 0.3;
-    let rafId: number;
+    let rafId = 0;
+    let running = false;
 
-    const frame = () => {
+    const render = () => {
       const buf = new Array<string>(COLS * ROWS).fill(' ');
       const zbuf = new Float32Array(COLS * ROWS).fill(-Infinity);
 
@@ -77,15 +78,39 @@ export default function AsciiCube() {
         out += buf.slice(r * COLS, (r + 1) * COLS).join('') + '\n';
       }
       if (preRef.current) preRef.current.textContent = out;
+    };
 
+    // Reduced motion: draw one still frame
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      render();
+      return;
+    }
+
+    const frame = () => {
+      render();
       const speed = isHovering.current ? 4.5 : 1;
       ax += 0.007 * speed;
       ay += 0.011 * speed;
       rafId = requestAnimationFrame(frame);
     };
 
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
+    // Only spin while the cube is on screen
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !running) {
+        running = true;
+        rafId = requestAnimationFrame(frame);
+      } else if (!entry.isIntersecting && running) {
+        running = false;
+        cancelAnimationFrame(rafId);
+      }
+    });
+    render();
+    if (preRef.current) io.observe(preRef.current);
+
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (

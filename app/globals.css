@@ -142,3 +142,16 @@ html.dark .theme-fade-right {
 #contact * {
   transition: color 0.28s ease;
 }
+
+/* Intro overlay: hidden before first paint when the inline script in layout.tsx
+   marks the intro as already seen (or reduced motion is on). */
+html[data-intro-done] .intro-overlay {
+  display: none;
+}
+
+/* No-JS visitors should never be stuck behind the intro. */
+@media (scripting: none) {
+  .intro-overlay {
+    display: none;
+  }
+}
