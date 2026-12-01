@@ -22,7 +22,23 @@ export default function History() {
       ),
     },
     {
-      title: "June 2026 – Present",
+      title: "September 2026 – Present",
+      content: (
+        <div>
+          <h3 className="text-lg font-semibold text-[var(--color-accent)]">
+            AI &amp; Enterprise Data Analytics Co-Op
+          </h3>
+          <p className="text-[var(--muted-foreground)]">Macy&apos;s</p>
+          <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
+            <li>Extended into a part-time role based on Summer 2026 internship performance</li>
+            <li>Investigated and resolved a critical pricing-recommendation edge case in the pre-event pipeline, tracing data lineage in GCP</li>
+            <li>Collaborate in an Agile environment using bi-weekly sprints to deliver production-ready features across data engineering, AI, and machine learning services</li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      title: "June 2026 – August 2026",
       content: (
         <div>
           <h3 className="text-lg font-semibold text-[var(--color-accent)]">
@@ -32,9 +48,6 @@ export default function History() {
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
             <li>Architected and deployed a multi-agentic AI chatbot using Vertex AI Reasoning Engine, BigQuery, and GCP, enabling 200+ merchants to query real-time event metrics; reduced data lookup latency from over 4 minutes to under 60 seconds</li>
             <li>Developed an 11-source medallion-architecture data pipeline (BigQuery SQL) to ensure data reliability for agentic projects</li>
-            <li>Investigated and resolved a critical pricing-recommendation edge case in the pre-event pipeline, tracing data lineage in GCP</li>
-            <li>Collaborated in an Agile environment using bi-weekly sprints to deliver production-ready features across data engineering, AI, and machine learning services</li>
-            <li>Extended into a part-time role based on Summer 2026 internship performance</li>
           </ul>
         </div>
       ),
@@ -56,19 +69,32 @@ export default function History() {
       ),
     },
     {
-      title: "June 2025 – May 2026",
+      title: "October 2025 – May 2026",
       content: (
         <div>
           <h3 className="text-lg font-semibold text-[var(--color-accent)]">
-            AI Engineer Intern → AI Technician Co-Op
+            AI Technician Co-Op
           </h3>
           <p className="text-[var(--muted-foreground)]">Construction Specialties Group</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
+            <li>Extended into a part-time co-op role following the Summer 2025 internship</li>
             <li>Designed and integrated a multi-agent ITSM proof-of-concept using Microsoft AI Foundry, SerpAPI, MCP, and Microsoft Fabric, featuring a custom Microsoft Graph API MCP server for automated agentic workflows and appointment scheduling</li>
+            <li>Researched and documented AI tools, MCP, RAG, and vectorization, establishing technical documentation and reproducibility frameworks for future enterprise AI initiatives</li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      title: "June 2025 – August 2025",
+      content: (
+        <div>
+          <h3 className="text-lg font-semibold text-[var(--color-accent)]">
+            AI Engineer Intern
+          </h3>
+          <p className="text-[var(--muted-foreground)]">Construction Specialties Group</p>
+          <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
             <li>Independently ideated, built, and deployed a multi-agent analytics app (Python ADK, Microsoft AI Foundry), turning raw Fabric data into interactive dashboards with self-service access to real-time metrics and charts</li>
             <li>Built an HR policy chatbot (GPT-4o-mini) with strict data privacy guardrails and response validation</li>
-            <li>Researched and documented AI tools, MCP, RAG, and vectorization, establishing technical documentation and reproducibility frameworks for future enterprise AI initiatives</li>
-            <li>Extended into a part-time co-op role following the Summer 2025 internship</li>
           </ul>
         </div>
       ),
