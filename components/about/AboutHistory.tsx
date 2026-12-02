@@ -12,10 +12,27 @@ export default function History() {
             Rutgers, The State University of New Jersey
           </h3>
           <p className="text-[var(--muted-foreground)]">Rutgers Business School</p>
-          <p className="italic text-[var(--muted-foreground)]">GPA: 3.5 — Dean’s List Sophomore Year, Fall of Junior Year</p>
+          <p className="italic text-[var(--muted-foreground)]">GPA: 3.6 — Dean’s List Sophomore – Junior Year</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Bachelor in Business Analytics and IT (BAIT) and Computer Science</li>
-            <li>Courses: Data Structures, Python, SQL, R, Statistics, Business Fundamentals</li>
+            <li>Double major: Computer Science and Business Analytics &amp; IT (BAIT)</li>
+            <li>Coursework: Algorithms, Data Structures, Database Design, Software Methodology</li>
+            <li>Road to Silicon Valley marketing committee; Startup Grind 2024 and 2025</li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      title: "September 2026 – Present",
+      content: (
+        <div>
+          <h3 className="text-lg font-semibold text-[var(--color-accent)]">
+            AI &amp; Enterprise Data Analytics Co-Op
+          </h3>
+          <p className="text-[var(--muted-foreground)]">Macy&apos;s</p>
+          <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
+            <li>Extended part-time after the summer internship</li>
+            <li>Debugged a critical pricing-recommendation edge case in GCP</li>
+            <li>Ship data engineering and AI features in bi-weekly Agile sprints</li>
           </ul>
         </div>
       ),
@@ -25,12 +42,12 @@ export default function History() {
       content: (
         <div>
           <h3 className="text-lg font-semibold text-[var(--color-accent)]">
-            Technology Intern
+            AI &amp; Enterprise Data Analytics Intern
           </h3>
           <p className="text-[var(--muted-foreground)]">Macy&apos;s</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Upcoming for Summer 2026!</li>
-            <li>AI and Data Analytics team</li>
+            <li>Built a multi-agent chatbot on Vertex AI for 200+ merchants, cutting data lookups from 4+ min to under 60s</li>
+            <li>Built an 11-source BigQuery data pipeline for agentic projects</li>
           </ul>
         </div>
       ),
@@ -40,13 +57,13 @@ export default function History() {
       content: (
         <div>
           <h3 className="text-lg font-semibold text-[var(--color-accent)]">
-            Full Stack Developer (Freelance)
+            Full Stack Developer
           </h3>
-          <p className="text-[var(--muted-foreground)]">Taxflow - An unannounced startup</p>
+          <p className="text-[var(--muted-foreground)]">TaxFlow · Stealth Startup</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Redesign and implement web application using React</li>
-            <li>Establish connections to SupaBase, Stripe, Clerk, and other third-party services</li>
-            <li>Develop identification LLM connected to an AI based on confidence scores</li>
+            <li>Building a full-stack transaction classification app (Supabase, Vercel, Railway)</li>
+            <li>Integrated Stripe Financial Connections for bank data</li>
+            <li>Developed a hybrid ML + LLM transaction categorization engine</li>
           </ul>
         </div>
       ),
@@ -60,14 +77,15 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Construction Specialties Group</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Developed a multi-agentic ITSM solution for managing and optimizing IT services</li>
-            <li>Developed and connected to an MCP server for modifying Outlook Calendar and Fabric tables</li>
+            <li>Extended part-time after the summer internship</li>
+            <li>Built a multi-agent ITSM proof-of-concept with a custom Microsoft Graph MCP server</li>
+            <li>Documented MCP, RAG, and vectorization for future AI projects</li>
           </ul>
         </div>
       ),
     },
     {
-      title: "June 2025 – Aug 2025",
+      title: "June 2025 – August 2025",
       content: (
         <div>
           <h3 className="text-lg font-semibold text-[var(--color-accent)]">
@@ -75,9 +93,8 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Construction Specialties Group</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Built internal Data Analytics Assistant in Microsoft AI Foundry with access to SuperScreen DB + Microsoft Fabric</li>
-            <li>Wrote sample SQL queries for large purchase order datasets</li>
-            <li>Developed HR LLM in Python + Flask web app</li>
+            <li>Built and deployed a multi-agent analytics app turning Fabric data into dashboards</li>
+            <li>Built an HR policy chatbot with privacy guardrails</li>
           </ul>
         </div>
       ),
@@ -91,8 +108,8 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Rutgers Office of Information Technology</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Lead Help Desk operations, supervise 200+ consultants</li>
-            <li>Resolve advanced hardware/software/network issues via ServiceNow</li>
+            <li>Lead and train a 200-consultant IT help desk team</li>
+            <li>Oversee 1,000+ daily ServiceNow tickets for 100K+ users</li>
             <li>Managed outages independently during late shifts</li>
           </ul>
         </div>
@@ -139,8 +156,8 @@ export default function History() {
           <p className="text-[var(--muted-foreground)]">Voorhees High School</p>
           <p className="italic text-[var(--muted-foreground)]">GPA: 3.7 — National Technical Honors Society</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>1 of 25 students selected for 4-year technical program</li>
-            <li>Completed projects in programming, ML, data analytics, networking, cybersecurity</li>
+            <li>1 of 25 students in a four-year technical program</li>
+            <li>Girls Who Code mentor, weekly Java workshops</li>
           </ul>
         </div>
       ),
