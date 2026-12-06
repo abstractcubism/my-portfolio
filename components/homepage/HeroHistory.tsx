@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import WipeReveal from '@/components/WipeReveal';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
@@ -19,25 +20,11 @@ const ITEMS = [
 
 export default function HeroHistory() {
   const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const lineRef    = useRef<HTMLDivElement>(null);
   const itemsRef   = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        headingRef.current,
-        { y: 24, opacity: 0 },
-        {
-          y: 0, opacity: 1, duration: 0.7, ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 82%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
       gsap.fromTo(
         lineRef.current,
         { scaleX: 0, transformOrigin: 'left center' },
@@ -77,7 +64,6 @@ export default function HeroHistory() {
         {/* heading row */}
         <div className="flex items-baseline justify-between mb-14">
           <h2
-            ref={headingRef}
             style={{
               fontFamily: 'var(--font-display)',
               fontStyle: 'italic',
@@ -85,7 +71,7 @@ export default function HeroHistory() {
               lineHeight: 1,
             }}
           >
-            experience &amp; education
+            <WipeReveal>experience &amp; education</WipeReveal>
           </h2>
           <Link
             href="/about"

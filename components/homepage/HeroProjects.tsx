@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
+import WipeReveal from '@/components/WipeReveal';
 import { PROJECTS } from '@/lib/projects';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -82,7 +83,7 @@ export default function Projects() {
                 letterSpacing: '-0.01em',
               }}
             >
-              projects
+              <WipeReveal>projects</WipeReveal>
             </h2>
           </div>
         </div>
