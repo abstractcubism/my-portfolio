@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa';
-import { LAB_PROJECTS, type LabProject } from './labData';
+import { PROJECTS, type Project } from '@/lib/projects';
 
 const LAYOUT = [
   { left: '3%', top: '9%', rot: -2 },
@@ -22,11 +22,11 @@ const FILE_NAMES: Record<string, string> = {
   'Coming Soon': 'untitled.tmp',
 };
 
-/** D: a little desktop. Drag the windows around; open one to full size. */
-export default function DesktopWindows() {
+/** A little desktop. Drag the windows around; open one to full size. */
+export default function ProjectsDesktop() {
   const deskRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const [order, setOrder] = useState(LAB_PROJECTS.map((_, i) => i));
+  const [order, setOrder] = useState(PROJECTS.map((_, i) => i));
   const [open, setOpen] = useState<number | null>(null);
 
   const focus = (i: number) => setOrder((o) => [...o.filter((x) => x !== i), i]);
@@ -45,10 +45,10 @@ export default function DesktopWindows() {
         {/* menu bar */}
         <div className="absolute inset-x-0 top-0 z-[60] flex h-8 items-center justify-between border-b border-[var(--border)] bg-[var(--background)]/80 px-4 font-mono text-[11px] text-[var(--muted-foreground)] backdrop-blur">
           <span>leah&apos;s desktop</span>
-          <span>projects · {LAB_PROJECTS.length} items</span>
+          <span>projects · {PROJECTS.length} items</span>
         </div>
 
-        {LAB_PROJECTS.map((p, i) => (
+        {PROJECTS.map((p, i) => (
           <motion.div
             key={p.title}
             drag={!reduce}
@@ -70,7 +70,7 @@ export default function DesktopWindows() {
 
         {/* dock */}
         <div className="absolute bottom-4 left-1/2 z-[60] flex -translate-x-1/2 gap-2 rounded-2xl border border-[var(--border)] bg-[var(--background)]/85 px-3 py-2 backdrop-blur">
-          {LAB_PROJECTS.map((p, i) => (
+          {PROJECTS.map((p, i) => (
             <button
               key={p.title}
               onClick={() => setOpen(i)}
@@ -99,7 +99,7 @@ export default function DesktopWindows() {
                 className="w-full max-w-3xl"
                 onClick={(e) => e.stopPropagation()}
               >
-                <Window p={LAB_PROJECTS[open]} expanded onClose={() => setOpen(null)} />
+                <Window p={PROJECTS[open]} expanded onClose={() => setOpen(null)} />
               </motion.div>
             </motion.div>
           )}
@@ -110,7 +110,8 @@ export default function DesktopWindows() {
   );
 }
 
-function Window({ p, expanded, onOpen, onClose }: { p: LabProject; expanded?: boolean; onOpen?: () => void; onClose?: () => void }) {
+function Window({ p, expanded, onOpen, onClose }: { p: Project; expanded?: boolean; onOpen?: () => void; onClose?: () => void }) {
+  const preview = p.images[0] ?? null;
   return (
     <div
       onDoubleClick={onOpen}
@@ -138,8 +139,8 @@ function Window({ p, expanded, onOpen, onClose }: { p: LabProject; expanded?: bo
         <span className="ml-2 font-mono text-[11px] text-[var(--muted-foreground)]">{FILE_NAMES[p.title] ?? p.title}</span>
       </div>
       <div className={`relative ${expanded ? 'aspect-[16/9]' : 'aspect-[16/8]'} bg-[var(--muted)]`}>
-        {p.preview ? (
-          <Image src={p.preview} alt={`${p.title} preview`} fill sizes={expanded ? '768px' : '416px'} className="pointer-events-none object-cover object-left-top" draggable={false} />
+        {preview ? (
+          <Image src={preview} alt={`${p.title} preview`} fill sizes={expanded ? '768px' : '416px'} className="pointer-events-none object-cover object-left-top" draggable={false} />
         ) : (
           <div className="flex h-full items-center justify-center font-mono text-sm text-[var(--muted-foreground)]">
             {p.comingSoon ? (
@@ -169,8 +170,15 @@ function Window({ p, expanded, onOpen, onClose }: { p: LabProject; expanded?: bo
                 {t}
               </span>
             ))}
+            <a
+              href={`#project-${p.number}`}
+              onClick={onClose}
+              className="ml-auto font-mono text-xs text-[var(--color-accent)] hover:underline"
+            >
+              full write-up ↓
+            </a>
             {p.github && (
-              <a href={p.github} target="_blank" rel="noopener noreferrer" className="ml-auto text-[var(--muted-foreground)] hover:text-[var(--color-accent)]">
+              <a href={p.github} target="_blank" rel="noopener noreferrer" className=" text-[var(--muted-foreground)] hover:text-[var(--color-accent)]">
                 <FaGithub className="h-5 w-5" />
               </a>
             )}

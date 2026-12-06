@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaExternalLinkAlt, FaGithub, FaLock, FaChevronDown } from 'react-icons/fa';
 import FooterBottom from '@/components/FooterBottom';
 import { PROJECTS } from '@/lib/projects';
+import ProjectsDesktop from './ProjectsDesktop';
 import HeroCursorGlow from '@/components/homepage/HeroCursorGlow';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -208,6 +209,11 @@ export default function ProjectsClient() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* ── Desktop of windows ────────────────────────────────────────── */}
+        <section aria-label="Projects desktop" className="border-b border-[var(--border)] py-16">
+          <ProjectsDesktop />
         </section>
 
         {/* ── Project sections ──────────────────────────────────────────── */}

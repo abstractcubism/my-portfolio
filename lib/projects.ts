@@ -15,19 +15,6 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     number: '01',
-    title: 'Portfolio Website',
-    description:
-      'The site you\'re on. Built with Next.js 15, Tailwind CSS v4, GSAP, and Framer Motion. Features a terminal load animation, ASCII cube renderer, and GSAP horizontal scroll.',
-    details:
-      'Designed with a focus on interactive animation and clean design. Features a custom terminal boot sequence, a real-time ASCII cube rendered in a React component, and GSAP animations. Deployed on Vercel.',
-    tags: ['Next.js', 'TypeScript', 'GSAP', 'Tailwind'],
-    github: 'https://github.com/abstractcubism/my-portfolio',
-    live: 'https://leahhami.dev',
-    private: false,
-    images: [],
-  },
-  {
-    number: '02',
     title: 'reroot',
     description:
       'reroot lets students match their way, whether it\'s the right roommate, the right home, or both, powered by adaptive AI.',
@@ -37,8 +24,21 @@ export const PROJECTS: Project[] = [
     github: 'https://github.com/abstractcubism/reroot-app',
     live: null,
     private: false,
-    images: [],
+    images: ['/projects/reroot.jpg'],
     video: '/demoVideos/ReRootDemo.mov',
+  },
+  {
+    number: '02',
+    title: 'Portfolio Website',
+    description:
+      'The site you\'re on. Built with Next.js 15, Tailwind CSS v4, GSAP, and Framer Motion. Features a terminal load animation, ASCII cube renderer, and GSAP horizontal scroll.',
+    details:
+      'Designed with a focus on interactive animation and clean design. Features a custom terminal boot sequence, a real-time ASCII cube rendered in a React component, and GSAP animations. Deployed on Vercel.',
+    tags: ['Next.js', 'TypeScript', 'GSAP', 'Tailwind'],
+    github: 'https://github.com/abstractcubism/my-portfolio',
+    live: 'https://leahhami.dev',
+    private: false,
+    images: ['/projects/portfolio.jpg'],
   },
   {
     number: '03',

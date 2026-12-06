@@ -17,8 +17,8 @@ const STEPS = [
   { kicker: 'the result', title: 'top 5 at techstart 2026.', body: 'Built solo inside a 4-person team in March and judged by industry professionals.' },
 ];
 
-/** E: laptop pinned center; scrolling scrubs the reroot demo while the story steps through. */
-export default function ScrubDemo() {
+/** Featured project: laptop pinned center; scrolling scrubs the reroot demo while the story steps through. */
+export default function ProjectDemo() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const images = useRef<HTMLImageElement[]>([]);
@@ -50,7 +50,7 @@ export default function ScrubDemo() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const state = { frame: 0 };
         const tl = gsap.timeline({
           scrollTrigger: {
