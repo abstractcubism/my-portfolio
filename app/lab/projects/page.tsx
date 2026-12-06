@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MenuPolaroid from '@/components/lab/MenuPolaroid';
 import Scrapbook from '@/components/lab/Scrapbook';
 import ReceiptPrinter from '@/components/lab/ReceiptPrinter';
 import MatchaMenu from '@/components/lab/MatchaMenu';
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 const SECTIONS = [
+  { n: '5 + 17', id: 'menu-polaroid', name: 'café menu + polaroid', note: 'Hover a drink: its polaroid clips onto the board and develops into a preview. Click to read more.', C: MenuPolaroid },
   { n: 2, id: 'scrapbook', name: 'scrapbook', note: 'Keep scrolling: the notebook pins and the pages turn, one project per spread.', C: Scrapbook },
   { n: 4, id: 'receipt', name: 'receipt printer', note: 'Pick an order on the left and it prints out.', C: ReceiptPrinter },
   { n: 5, id: 'matcha', name: 'matcha menu', note: 'Hover a drink: the cup fills and the description shows.', C: MatchaMenu },
