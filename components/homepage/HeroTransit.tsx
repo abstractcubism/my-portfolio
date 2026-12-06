@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { Caveat } from 'next/font/google';
 import gsap from 'gsap';
 
@@ -24,9 +23,7 @@ export type Stop = {
 
 export const STOPS: Stop[] = [
   { name: 'voorhees cs academy', year: "'19–'23", detail: 'four-year technical program: java, python, sql, ml' },
-  { name: 'bloomberg women in data', year: "'25", detail: 'credit card churn models at the invitational' },
   { name: 'construction specialties', year: "'25–'26", detail: 'ai engineer intern: multi-agent itsm + analytics app' },
-  { name: 'reroot', year: "'26", detail: 'housing + roommate matching with an llm ranking engine', note: 'hackathon finalist!' },
   { name: 'taxflow', year: "'26–", detail: 'full-stack: stripe + ml/llm transaction classifier' },
   { name: "macy's", year: "'26–", detail: 'agents for 200+ merchants, lookups 4 min → under 60 s' },
   { name: 'rutgers oit', year: "'24–", detail: 'head supervisor of a 200-consultant help desk' },
@@ -72,13 +69,11 @@ function route(w: number, h: number) {
 
   // [point, label side]
   const stations: [Pt, Side][] = [
-    [xAt(pts[0], pts[1], pad + w * 0.02), 'below'],
-    [xAt(pts[0], pts[1], pad + (x1 - pad) * 0.5), 'below'],
-    [xAt(pts[0], pts[1], x1 - w * 0.02), 'below'],
-    [lerp(pts[3], pts[4], 0.22), 'above'],
-    [lerp(pts[3], pts[4], 0.78), 'below'],
-    [lerp(pts[5], pts[6], 0.2), 'left'],
-    [lerp(pts[5], pts[6], 0.75), 'left'],
+    [xAt(pts[0], pts[1], pad + w * 0.03), 'below'],
+    [xAt(pts[0], pts[1], pad + (x1 - pad) * 0.62), 'below'],
+    [lerp(pts[3], pts[4], 0.25), 'above'],
+    [lerp(pts[3], pts[4], 0.75), 'above'],
+    [lerp(pts[5], pts[6], 0.5), 'left'],
     [lerp(pts[7], pts[8], 0.18), 'below'],
   ];
 
@@ -314,16 +309,12 @@ function Terminus({ p }: { p: Pt }) {
   return (
     <div className="pointer-events-auto absolute" style={{ left: p.x, top: p.y }}>
       <a href="#projects" data-late className="group absolute -translate-x-1/2 -translate-y-1/2 block" aria-label="next stop: your team. see my work">
-        <Image
-          src="/stickers/matchasticker.png"
-          alt=""
-          width={120}
-          height={120}
-          priority
-          className="h-[5.5rem] w-[5.5rem] max-w-none rotate-[8deg] drop-shadow-[0_6px_8px_rgba(0,0,0,0.2)] transition-transform duration-300 group-hover:rotate-[-4deg] group-hover:scale-110"
-        />
+        <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[var(--color-accent)] opacity-25 motion-safe:animate-ping" />
+        <span className="relative grid h-[2.6rem] w-[2.6rem] place-items-center rounded-full border-[0.25rem] border-[#3a3833] bg-[#fffdf8] transition-transform duration-300 group-hover:scale-110">
+          <span className="h-[1.05rem] w-[1.05rem] rounded-full bg-[var(--color-accent)]" />
+        </span>
       </a>
-      <div data-late className="absolute left-0 top-[3.2rem] -translate-x-1/2 rotate-[-2deg]">
+      <div data-late className="absolute left-0 top-[2.1rem] -translate-x-1/2 rotate-[-2deg]">
         <span className="relative block w-max rounded-[0.2rem] bg-[#fffdf8] px-4 pt-2.5 pb-2 text-center shadow-[0_3px_8px_rgba(60,45,20,0.14)]">
           <span aria-hidden="true" className="absolute -top-[0.45rem] left-1/2 h-[0.9rem] w-[3rem] -translate-x-1/2 rotate-[3deg] bg-[var(--color-accent)]/30" />
           <span className="block font-mono text-[0.65rem] tracking-[0.18em] text-[var(--color-accent)]">NEXT STOP</span>
@@ -333,7 +324,7 @@ function Terminus({ p }: { p: Pt }) {
       <span
         data-late
         aria-hidden="true"
-        className={`${hand.className} absolute left-[3.6rem] -top-[3.4rem] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] rotate-[-6deg]`}
+        className={`${hand.className} absolute left-[1.6rem] -top-[2.8rem] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] rotate-[-6deg]`}
       >
         ↙ {TERMINUS.note}
       </span>
@@ -345,7 +336,7 @@ function Terminus({ p }: { p: Pt }) {
 export function TransitStrip() {
   return (
     <ol data-no-glow className="lg:hidden relative mt-10 ml-[0.45rem] border-l-[0.6rem] border-[var(--color-accent)] pl-6 space-y-3" aria-label="the leah line: my path so far">
-      {STOPS.slice(3).map(s => (
+      {STOPS.slice(2).map(s => (
         <li key={s.name} className="relative">
           <span aria-hidden="true" className="absolute -left-[2.35rem] top-[0.15rem] h-[1.1rem] w-[1.1rem] rounded-full border-[0.2rem] border-[#3a3833] bg-[#fffdf8]" />
           <span className="block text-[0.95rem] font-semibold leading-tight">{s.name}</span>
@@ -353,7 +344,7 @@ export function TransitStrip() {
         </li>
       ))}
       <li className="relative -ml-[0.6rem] border-l-[0.6rem] border-dotted border-[var(--background)] pl-[0.6rem] pt-1">
-        <Image src="/stickers/matchasticker.png" alt="" width={80} height={80} className="absolute -left-[3.6rem] -top-[0.4rem] h-[3.2rem] w-[3.2rem] max-w-none rotate-[8deg] drop-shadow-[0_4px_6px_rgba(0,0,0,0.2)]" />
+        <span aria-hidden="true" className="absolute -left-[2.85rem] top-[0.2rem] grid h-[1.9rem] w-[1.9rem] place-items-center rounded-full border-[0.22rem] border-[#3a3833] bg-[#fffdf8]"><span className="h-[0.75rem] w-[0.75rem] rounded-full bg-[var(--color-accent)]" /></span>
         <span className="block font-mono text-[0.65rem] tracking-[0.18em] text-[var(--color-accent)]">NEXT STOP</span>
         <span className="block font-[family-name:var(--font-display)] italic font-bold text-[1.6rem] leading-none text-[var(--color-accent)]">{TERMINUS.name}</span>
       </li>
