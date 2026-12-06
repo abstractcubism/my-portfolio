@@ -4,7 +4,7 @@ import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
 import HeroCursorGlow from './HeroCursorGlow';
 import Typewriter from 'typewriter-effect';
-import HeroTransit, { TransitStrip, type Shape } from './HeroTransit';
+import HeroTransit, { TransitStrip } from './HeroTransit';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -13,12 +13,6 @@ export default function Hero() {
   const NAVBAR_HEIGHT = 64;
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [canAnimate, setCanAnimate] = useState(false);
-  // TEMP while Leah picks a shape: ?line=loop|switchback|frame|stairs
-  const [shape, setShape] = useState<Shape>('loop');
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('line');
-    if (q === 'switchback' || q === 'frame' || q === 'stairs' || q === 'loop') setShape(q);
-  }, []);
   // Read after mount so server and client render the same markup first
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
@@ -105,7 +99,7 @@ export default function Hero() {
       />
 
       {/* The leah line (lg+): bends around the hero */}
-      <HeroTransit key={shape} start={canAnimate} shape={shape} />
+      <HeroTransit start={canAnimate} />
 
       {/* Text Content */}
       <div className="relative z-10 flex-1 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto flex">
