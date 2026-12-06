@@ -132,7 +132,7 @@ function DesignGallery() {
             className="relative max-h-[85vh] max-w-[85vw]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative overflow-hidden rounded-sm shadow-2xl" style={{ width: 'min(520px, 85vw)', height: 'min(75vh, 693px)' }}>
+            <div className="relative overflow-hidden rounded-sm shadow-2xl" style={{ width: 'min(32.5rem, 85vw)', height: 'min(75vh, 43.3125rem)' }}>
               <Image
                 src={lightbox.src}
                 alt={lightbox.title}
@@ -142,8 +142,8 @@ function DesignGallery() {
               />
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#c4b5fd]">{lightbox.kind}</p>
-              <p className="font-mono text-[10px] text-[var(--muted-foreground)]">{lightbox.title}</p>
+              <p className="font-mono text-[0.625rem] uppercase tracking-[0.2em] text-[#c4b5fd]">{lightbox.kind}</p>
+              <p className="font-mono text-[0.625rem] text-[var(--muted-foreground)]">{lightbox.title}</p>
             </div>
             <button
               onClick={() => setLightbox(null)}
@@ -178,7 +178,7 @@ function DesignGallery() {
                 sizes="130px"
               />
             </div>
-            <p className="mt-1.5 font-mono text-[7.5px] text-[var(--muted-foreground)] truncate w-[130px]">
+            <p className="mt-1.5 font-mono text-[0.4688rem] text-[var(--muted-foreground)] truncate w-[8.125rem]">
               {piece.kind}
             </p>
           </motion.button>
@@ -220,7 +220,7 @@ function ConcertPolaroids() {
                 sizes="108px"
               />
             </div>
-            <p className="mt-1 truncate text-center font-mono text-[6.5px] leading-tight text-gray-600 px-0.5">
+            <p className="mt-1 truncate text-center font-mono text-[0.4062rem] leading-tight text-gray-600 px-0.5">
               {photo.artist}
             </p>
           </div>
@@ -332,7 +332,7 @@ function InfoPanel({
   shouldReduceMotion: boolean | null;
 }) {
   return (
-    <div className="relative min-h-[260px]">
+    <div className="relative min-h-[16.25rem]">
       <AnimatePresence mode="wait">
         {interest ? (
           <motion.div
@@ -365,7 +365,7 @@ function InfoPanel({
             </p>
 
             {interest.credit && (
-              <p className="mt-3 font-mono text-[9px] text-[var(--muted-foreground)] opacity-60">
+              <p className="mt-3 font-mono text-[0.5625rem] text-[var(--muted-foreground)] opacity-60">
                 sticker art by{' '}
                 <a
                   href={interest.credit.url}
@@ -438,8 +438,8 @@ export default function AboutInterests() {
       <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
 
         {/* ── Left: info panel ── */}
-        <motion.div {...fade()} className="relative z-20 lg:h-[560px] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.28em] text-[var(--color-accent)]">
+        <motion.div {...fade()} className="relative z-20 lg:h-[35rem] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <p className="mb-5 font-mono text-[0.6875rem] uppercase tracking-[0.28em] text-[var(--color-accent)]">
             interests
           </p>
           <InfoPanel interest={activeInterest} shouldReduceMotion={shouldReduceMotion} />
@@ -448,7 +448,7 @@ export default function AboutInterests() {
         {/* ── Right: laptop + stickers ── */}
         <motion.div
           {...fade(0.1)}
-          className="relative min-h-[380px] lg:min-h-[560px]"
+          className="relative min-h-[23.75rem] lg:min-h-[35rem]"
         >
           {/* Glow blob */}
           <motion.div

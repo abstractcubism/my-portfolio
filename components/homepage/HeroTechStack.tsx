@@ -48,7 +48,7 @@ const PILLS: Pill[] = [
 function PillLabel({ pill }: { pill: Pill }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 font-mono text-[11px] px-3 py-1.5 rounded-full border shrink-0 select-none whitespace-nowrap"
+      className="inline-flex items-center gap-1.5 font-mono text-[0.6875rem] px-3 py-1.5 rounded-full border shrink-0 select-none whitespace-nowrap"
       style={{
         borderColor: 'var(--border)',
         background: 'var(--background)',
@@ -160,7 +160,7 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
       {/* Bottom spacer — pills pile up here; pointer-events none so pills stay grabbable */}
       <div style={{ height: 220, pointerEvents: 'none', position: 'relative', zIndex: 10 }}>
         <p
-          className="absolute bottom-16 left-1/2 -translate-x-1/2 text-center font-mono text-[10px] leading-relaxed pointer-events-none select-none"
+          className="absolute bottom-16 left-1/2 -translate-x-1/2 text-center font-mono text-[0.625rem] leading-relaxed pointer-events-none select-none"
           style={{ color: 'var(--color-accent)', opacity: 0.6, whiteSpace: 'nowrap' }}
         >
           oops... my skills got away from me.<br />

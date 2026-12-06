@@ -132,7 +132,7 @@ export default function AsciiCube() {
       <pre
         ref={preRef}
         className="block w-fit font-mono text-[var(--color-accent)] select-none leading-tight"
-        style={{ fontSize: 'clamp(10px, 1.5vw, 16px)', lineHeight: 1.18 }}
+        style={{ fontSize: 'clamp(10px, 1.5vw, 1rem)', lineHeight: 1.18 }}
         aria-hidden
       />
 
@@ -151,7 +151,7 @@ export default function AsciiCube() {
           className="text-[var(--color-accent)]"
           style={{ width: '2.8rem', height: '2.8rem' }}
         />
-        <span className="font-mono text-[11px] tracking-[0.22em] uppercase text-[var(--color-accent)] mt-2">
+        <span className="font-mono text-[0.6875rem] tracking-[0.22em] uppercase text-[var(--color-accent)] mt-2">
           github
         </span>
       </div>

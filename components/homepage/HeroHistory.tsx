@@ -106,7 +106,7 @@ export default function HeroHistory() {
 
           {/* horizontal scroll wrapper for small screens */}
           <div className="overflow-x-auto -mx-6 px-6 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
-            <div className="grid grid-cols-7 gap-4 min-w-[640px]">
+            <div className="grid grid-cols-7 gap-4 min-w-[40rem]">
               {ITEMS.map((item, i) => (
                 <div
                   key={i}
@@ -115,19 +115,19 @@ export default function HeroHistory() {
                 >
                   {/* dot sits on the connector line */}
                   <div
-                    className={`w-[10px] h-[10px] shrink-0 rounded-full ring-2 ring-[var(--background)] mb-5 ${
+                    className={`w-[0.625rem] h-[0.625rem] shrink-0 rounded-full ring-2 ring-[var(--background)] mb-5 ${
                       item.edu
                         ? 'bg-[var(--color-accent)]'
                         : 'bg-[var(--muted-foreground)] opacity-50'
                     }`}
                   />
-                  <span className="font-mono text-[10px] leading-tight text-[var(--color-accent)] mb-1">
+                  <span className="font-mono text-[0.625rem] leading-tight text-[var(--color-accent)] mb-1">
                     {item.period}
                   </span>
-                  <span className="text-[12px] font-semibold text-[var(--foreground)] leading-snug mb-0.5">
+                  <span className="text-[0.75rem] font-semibold text-[var(--foreground)] leading-snug mb-0.5">
                     {item.role}
                   </span>
-                  <span className="text-[11px] text-[var(--muted-foreground)] italic leading-tight">
+                  <span className="text-[0.6875rem] text-[var(--muted-foreground)] italic leading-tight">
                     {item.org}
                   </span>
                 </div>

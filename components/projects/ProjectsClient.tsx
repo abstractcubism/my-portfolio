@@ -203,7 +203,7 @@ export default function ProjectsClient() {
                 just some things I&apos;ve built :)
               </p>
               <div className="scroll-hint flex flex-col items-center gap-1.5 text-[var(--muted-foreground)] shrink-0 opacity-0">
-                <span className="font-mono text-[9px] tracking-widest uppercase">scroll</span>
+                <span className="font-mono text-[0.5625rem] tracking-widest uppercase">scroll</span>
                 <FaChevronDown className="w-3 h-3" />
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function ProjectsClient() {
                     {project.number}
                   </span>
                   {project.private && (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[var(--muted-foreground)] border border-[var(--border)] rounded-full px-2.5 py-0.5">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] text-[var(--muted-foreground)] border border-[var(--border)] rounded-full px-2.5 py-0.5">
                       <FaLock className="w-2.5 h-2.5" /> private
                     </span>
                   )}
@@ -295,7 +295,7 @@ export default function ProjectsClient() {
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="proj-tag font-mono text-[11px] border rounded-full px-3 py-1"
+                      className="proj-tag font-mono text-[0.6875rem] border rounded-full px-3 py-1"
                       style={{
                         color: 'var(--color-accent)',
                         borderColor: 'var(--color-accent-muted)',
@@ -377,7 +377,7 @@ export default function ProjectsClient() {
                         </span>
                       </div>
                       {/* Terminal body */}
-                      <div className="flex-1 px-5 py-5 font-mono text-[13px] leading-6 bg-[var(--background)]">
+                      <div className="flex-1 px-5 py-5 font-mono text-[0.8125rem] leading-6 bg-[var(--background)]">
                         {[
                           '* context loaded',
                           '* dependencies resolved',
@@ -442,7 +442,7 @@ export default function ProjectsClient() {
                             {project.title}
                           </p>
                           <p
-                            className="font-mono text-[9px] tracking-widest uppercase"
+                            className="font-mono text-[0.5625rem] tracking-widest uppercase"
                             style={{ color: 'var(--muted-foreground)', opacity: 0.4 }}
                           >
                             demo · preview
@@ -463,7 +463,7 @@ export default function ProjectsClient() {
                 </div>
 
                 {/* Caption below media */}
-                <p className="mt-3 font-mono text-[10px] tracking-widest uppercase text-[var(--muted-foreground)] opacity-40 text-right">
+                <p className="mt-3 font-mono text-[0.625rem] tracking-widest uppercase text-[var(--muted-foreground)] opacity-40 text-right">
                   {project.video ? 'demo' : project.images?.[0] ? 'screenshot' : 'preview pending'}
                 </p>
               </div>

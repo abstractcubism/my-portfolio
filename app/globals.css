@@ -155,3 +155,15 @@ html[data-intro-done] .intro-overlay {
     display: none;
   }
 }
+
+/* Large-screen scaling.
+   Tailwind sizes (text, spacing, max-w-*) are all rem-based, so growing the
+   root font size scales type, spacing and container widths together, like a
+   gentle browser zoom. 16px up to 1440px wide; above that it tracks the
+   smaller of width (16px per 1440px) and height (16px per 900px) so ultrawide
+   monitors don't blow up vertically. Capped at 24px (1.5x). */
+@media (min-width: 1440px) {
+  html {
+    font-size: clamp(16px, min(1.1111vw, 1.7778vh), 24px);
+  }
+}

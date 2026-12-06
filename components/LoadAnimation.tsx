@@ -254,7 +254,7 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
         </div>
 
         {/* Terminal body */}
-        <div className="px-5 py-5 font-mono text-[13px] leading-6 min-h-[218px] bg-[var(--background)]">
+        <div className="px-5 py-5 font-mono text-[0.8125rem] leading-6 min-h-[13.625rem] bg-[var(--background)]">
           {completedLines.map((line, i) => (
             <div key={i} style={{ color: 'var(--muted-foreground)' }}>
               {line}
@@ -273,7 +273,7 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
         </div>
       </div>
 
-      <p className="absolute bottom-8 left-0 right-0 text-center font-mono text-[11px] tracking-wide text-[var(--muted-foreground)]">
+      <p className="absolute bottom-8 left-0 right-0 text-center font-mono text-[0.6875rem] tracking-wide text-[var(--muted-foreground)]">
         click or press any key to skip
       </p>
     </div>}
