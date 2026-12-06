@@ -9,6 +9,16 @@ import { MdOutlineEmail } from 'react-icons/md';
 import History from './AboutHistory';
 import TechStack from './AboutTechStack';
 import Interests from './AboutInterests';
+import StickerSwapHeadline, { type StickerWord } from '@/components/StickerSwapHeadline';
+
+// Leah's own stickers (also used in the interests section below).
+const STICKER_WORDS: StickerWord[] = [
+  { word: 'designer', sticker: '/stickers/adobesticker.png', alt: 'Adobe sticker' },
+  { word: 'concert-goer', sticker: '/stickers/TAMEIMPALASTICKER.png', alt: 'Tame Impala sticker' },
+  { word: 'matcha enjoyer', sticker: '/stickers/matchasticker.png', alt: 'Matcha sticker' },
+  { word: 'gamer', sticker: '/stickers/profilesticker.png', alt: 'Overwatch Juno sticker' },
+  { word: 'foodie', sticker: '/stickers/recieptsticker.png', alt: 'Restaurant receipt sticker' },
+];
 
 type Polaroid = {
   src: string;
@@ -182,6 +192,16 @@ export default function About() {
           </motion.div>
 
           <motion.div {...fade(0.12)} className="space-y-5">
+            <StickerSwapHeadline
+              lead="certified"
+              words={STICKER_WORDS}
+              className="pb-2 leading-[1.1] text-[var(--foreground)]"
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontStyle: 'italic',
+                fontSize: 'clamp(2.4rem, 4.5vw, 3.75rem)',
+              }}
+            />
             <motion.p
               className="text-lg leading-relaxed text-[var(--foreground)]"
               initial={shouldReduceMotion ? undefined : { opacity: 0, y: 18 }}
