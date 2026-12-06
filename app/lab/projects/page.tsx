@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import StackedCards from '@/components/lab/StackedCards';
-import HoverList from '@/components/lab/HoverList';
-import InkShowcase from '@/components/lab/InkShowcase';
+import DesktopWindows from '@/components/lab/DesktopWindows';
+import ScrubDemo from '@/components/lab/ScrubDemo';
+import PosterWall from '@/components/lab/PosterWall';
 
 // Scratch page for comparing projects-section directions. Remove before merging.
 export const metadata: Metadata = {
@@ -24,12 +24,12 @@ function Label({ letter, name, note }: { letter: string; name: string; note: str
 export default function ProjectsLab() {
   return (
     <main className="mt-16 bg-[var(--background)] text-[var(--foreground)]">
-      <Label letter="A" name="stacked sticky cards" note="Scroll: each card sticks, and the next slides over it while it shrinks back." />
-      <StackedCards />
-      <Label letter="B" name="editorial hover list" note="Hover a title (desktop): the preview floats after your cursor." />
-      <HoverList />
-      <Label letter="C" name="ink-reveal showcase" note="Scroll: previews develop in with an ink-wash edge; titles un-liquify." />
-      <InkShowcase />
+      <Label letter="1" name="desktop of windows" note="Drag the windows around. Double-click one, hit the green dot, or use the dock to open it." />
+      <DesktopWindows />
+      <Label letter="2" name="scroll-scrubbed demo" note="Keep scrolling: the laptop pins and the reroot demo plays with your scroll while the story steps through." />
+      <ScrubDemo />
+      <Label letter="3" name="poster wall" note="The wall tilts as you scroll. Hover a poster to peel it up and see the details." />
+      <PosterWall />
       <div className="h-[40vh]" />
     </main>
   );

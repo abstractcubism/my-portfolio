@@ -42,6 +42,31 @@ export const PROJECTS: Project[] = [
   },
   {
     number: '03',
+    title: 'DJ Y',
+    description:
+      'An MCP server that turns Spotify and Last.fm into a personal DJ, with a two-hop recommendation engine that sorts picks by how familiar they\'ll feel.',
+    details:
+      'Built in Summer 2026. DJ Y exposes a two-hop music recommendation engine over MCP, with familiarity bucketing so suggestions range from safe bets to deep cuts, plus Spotify functions for acting on the results.',
+    tags: ['Python', 'MCP', 'Spotify API', 'Last.fm API'],
+    github: 'https://github.com/abstractcubism/dj-y',
+    live: null,
+    private: false,
+    images: [],
+  },
+  {
+    number: '04',
+    title: 'OIT Walk-in Tracker',
+    description:
+      'A walk-in tracker for the Rutgers OIT help desk. (Placeholder: Leah to send a one-line description.)',
+    details: 'Placeholder: Leah to send details.',
+    tags: ['JavaScript'],
+    github: 'https://github.com/abstractcubism/oit-walkin-tracker',
+    live: null,
+    private: false,
+    images: [],
+  },
+  {
+    number: '05',
     title: 'Coming Soon',
     description: 'Something new is in the works... generating description...',
     details: 'Stay tuned!',
