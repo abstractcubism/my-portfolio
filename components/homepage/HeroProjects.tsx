@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -14,6 +14,23 @@ export default function Projects() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef   = useRef<HTMLDivElement>(null);
   const cardsRef   = useRef<(HTMLElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+
+  // Phones swipe through the cards natively; we only track which one is centred.
+  const visible = PROJECTS.filter((p) => !p.comingSoon);
+  const onTrackScroll = () => {
+    const track = trackRef.current;
+    if (!track || window.innerWidth >= 768) return;
+    const first = cardsRef.current[0];
+    const step = first ? first.offsetWidth + 16 : track.clientWidth;
+    setActive(Math.min(visible.length - 1, Math.round(track.scrollLeft / step)));
+  };
+  const goTo = (i: number) => {
+    const card = cardsRef.current[i];
+    const track = trackRef.current;
+    if (!card || !track) return;
+    track.scrollTo({ left: card.offsetLeft - track.offsetLeft - 24, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -22,23 +39,16 @@ export default function Projects() {
 
     const mm = gsap.matchMedia(section);
 
-    // Phones: no pinning. Cards stack in one column and rise in as they scroll into view.
+    // Phones: no pinning. The track is a native swipe carousel; it slides in once.
     mm.add('(max-width: 767px)', () => {
-      cardsRef.current.forEach((card) => {
-        if (!card) return;
-        gsap.fromTo(
-          card,
-          { y: 60, opacity: 0, scale: 0.96 },
-          {
-            y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 88%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
-      });
+      gsap.fromTo(
+        track,
+        { x: 80, opacity: 0 },
+        {
+          x: 0, opacity: 1, duration: 0.8, ease: 'power3.out',
+          scrollTrigger: { trigger: section, start: 'top 70%', toggleActions: 'play none none reverse' },
+        }
+      );
     });
 
     // Tablet and up: pinned horizontal scroll.
@@ -89,7 +99,7 @@ export default function Projects() {
       <section
         ref={sectionRef}
         id="projects"
-        className="bg-[var(--background)] overflow-hidden relative z-[5]"
+        className="snap-section bg-[var(--background)] overflow-hidden relative z-[5] max-md:flex max-md:flex-col max-md:justify-center"
       >
         {/* Section label */}
         <div className="md:absolute md:top-8 left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:pt-0">
@@ -111,7 +121,8 @@ export default function Projects() {
         {/* Scrolling track */}
         <div
           ref={trackRef}
-          className="flex flex-col md:flex-row items-stretch md:items-center gap-5 md:gap-6 px-6 pt-8 pb-20 md:py-0 md:pl-[10vw] md:pr-[10vw] md:h-screen md:w-[var(--track-w)]"
+          onScroll={onTrackScroll}
+          className="flex items-stretch md:items-center gap-4 md:gap-6 px-6 pt-8 pb-4 md:py-0 md:pl-[10vw] md:pr-[10vw] md:h-screen md:w-[var(--track-w)] max-md:overflow-x-auto max-md:snap-x max-md:snap-mandatory max-md:scroll-px-6 [&::-webkit-scrollbar]:hidden"
           style={{ '--track-w': `${PROJECTS.length * 80 + 20}vw` } as React.CSSProperties}
         >
           {PROJECTS.map((p, i) => (
@@ -119,7 +130,7 @@ export default function Projects() {
               key={p.number}
               ref={(el) => { cardsRef.current[i] = el; }}
               onClick={() => router.push(`/projects#project-${p.number}`)}
-              className={`group relative flex-shrink-0 w-full md:w-[70vw] max-w-2xl md:h-[60vh] md:max-h-[520px] gap-6 rounded-2xl border border-[var(--border)] bg-[var(--background)] flex-col justify-between p-6 md:p-10 cursor-pointer hover:border-[var(--color-accent)] transition-colors duration-300 ${p.comingSoon ? 'hidden md:flex' : 'flex'}`}
+              className={`group relative flex-shrink-0 w-[84vw] md:w-[70vw] max-w-2xl min-h-[58svh] md:min-h-0 snap-start ${i === active ? '' : 'max-md:scale-[0.94] max-md:opacity-70'} md:h-[60vh] md:max-h-[520px] gap-6 rounded-2xl border border-[var(--border)] bg-[var(--background)] flex-col justify-between p-6 md:p-10 cursor-pointer hover:border-[var(--color-accent)] md:transition-colors md:duration-300 max-md:transition-all max-md:duration-500 ${p.comingSoon ? 'hidden md:flex' : 'flex'}`}
               style={{ boxShadow: '0 16px 48px oklch(0.1 0 0 / 0.06)' }}
             >
               {/* Top row */}
@@ -184,6 +195,24 @@ export default function Projects() {
               </div>
             </article>
           ))}
+        </div>
+
+        {/* Phone carousel dots */}
+        <div className="md:hidden flex items-center justify-center gap-2 pb-6" role="tablist" aria-label="Projects">
+          {visible.map((p, i) => (
+            <button
+              key={p.number}
+              type="button"
+              role="tab"
+              aria-selected={i === active}
+              aria-label={`Show ${p.title}`}
+              onClick={() => goTo(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                i === active ? 'w-6 bg-[var(--color-accent)]' : 'w-1.5 bg-[var(--muted-foreground)] opacity-40'
+              }`}
+            />
+          ))}
+          <span className="ml-3 font-mono text-[10px] text-[var(--muted-foreground)]">swipe →</span>
         </div>
       </section>
 

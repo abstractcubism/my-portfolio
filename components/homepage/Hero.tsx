@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
+import Link from 'next/link';
 import HeroCursorGlow from './HeroCursorGlow';
 
 const AsciiCube = dynamic(() => import('./AsciiCube'), {
@@ -89,11 +90,8 @@ export default function Hero() {
     <HeroCursorGlow />
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
-      style={{
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-        marginTop: `${NAVBAR_HEIGHT}px`,
-      }}
+      className="snap-section relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] mt-14 sm:mt-[var(--nav-h)] h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-var(--nav-h))]"
+      style={{ '--nav-h': `${NAVBAR_HEIGHT}px` } as React.CSSProperties}
     >
       {/* Paper texture overlay */}
       <div
@@ -165,7 +163,32 @@ export default function Hero() {
             />
             )}
           </h2>
+
+          {/* Phones: app-style actions under the intro */}
+          <div data-no-glow className="sm:hidden mt-10 flex flex-col gap-3">
+            <a
+              href="#projects"
+              className="flex items-center justify-center rounded-full bg-[var(--color-accent)] py-3.5 font-mono text-[12px] tracking-[0.18em] text-[var(--background)] active:scale-[0.97] transition-transform"
+            >
+              see my work ↓
+            </a>
+            <Link
+              href="/resume"
+              className="flex items-center justify-center rounded-full border border-[var(--color-accent-muted)] py-3.5 font-mono text-[12px] tracking-[0.18em] text-[var(--color-accent)] active:scale-[0.97] transition-transform"
+            >
+              resume
+            </Link>
+          </div>
         </div>
+      </div>
+
+      {/* Phones: scroll hint */}
+      <div
+        aria-hidden="true"
+        className="sm:hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 font-mono text-[9px] tracking-[0.2em] text-[var(--muted-foreground)] opacity-70"
+      >
+        scroll
+        <span className="block h-6 w-px bg-[var(--muted-foreground)] motion-safe:animate-pulse" />
       </div>
     </section>
     </>

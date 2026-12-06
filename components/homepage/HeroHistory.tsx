@@ -103,9 +103,9 @@ export default function HeroHistory() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-16 md:py-20 overflow-hidden transition-colors duration-500"
+      className="snap-section max-sm:flex max-sm:flex-col max-sm:justify-center relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-16 md:py-20 overflow-hidden transition-colors duration-500"
     >
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto w-full">
         {/* heading row */}
         <div className="flex items-baseline justify-between mb-10 md:mb-14">
           <h2

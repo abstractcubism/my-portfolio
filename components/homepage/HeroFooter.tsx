@@ -5,14 +5,14 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden bg-[var(--background)] px-6 pt-28"
+      className="snap-section max-sm:flex max-sm:flex-col max-sm:justify-between relative overflow-hidden bg-[var(--background)] px-6 pt-20 sm:pt-28"
     >
       {/* Faint decorative rule at top */}
       <div className="absolute left-6 right-6 top-0 h-px bg-[var(--border)]" />
 
       {/* Spotlight-visible zone — no z-index so the blob shines over this content.
           Text turns white via JS; the green glow is visible on the cream background. */}
-      <div className="mx-auto max-w-5xl pb-20">
+      <div className="mx-auto w-full max-w-5xl pb-20 max-sm:my-auto">
         <h2
           className="mb-10 text-[var(--foreground)] leading-[0.95]"
           style={{

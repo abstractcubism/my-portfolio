@@ -155,3 +155,29 @@ html[data-intro-done] .intro-overlay {
     display: none;
   }
 }
+
+/* ── Phones: app-like layout ─────────────────────────────────────────────
+   Room for the floating bottom tab bar, and full-screen sections on the
+   home page that settle into place (proximity, so tall sections still
+   scroll freely). MobileSnap toggles html.snap-home on the home route. */
+@media (max-width: 639px) {
+  body {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
+  html.snap-home {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 3.5rem;
+  }
+
+  html.snap-home .snap-section {
+    scroll-snap-align: start;
+    min-height: calc(100svh - 3.5rem);
+  }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  html.snap-home {
+    scroll-snap-type: none;
+  }
+}
