@@ -147,18 +147,23 @@ export default function Hero() {
             </Link>
           </div>
 
-          {/* station-style sign for the line */}
-          <div data-no-glow className="mt-7 hidden lg:flex w-fit items-center gap-3 rounded-[0.4rem] bg-[#141413] py-2 pl-2 pr-5 text-[#f8f2e6] shadow-[0_6px_16px_rgba(0,0,0,0.15)]">
-            <span
-              aria-hidden="true"
-              className="grid h-[2.1rem] w-[2.1rem] place-items-center rounded-full bg-[var(--color-accent)] text-[1.15rem] font-bold text-[#f8f2e6]"
-            >
-              L
-            </span>
-            <span className="leading-tight">
-              <span className="block text-[0.95rem] font-semibold">the leah line</span>
-              <span className="block text-[0.72rem] text-[#f8f2e6]/65">new jersey ⇄ your team · hover a stop</span>
-            </span>
+          {/* ticket stub for the line, scrapbook style */}
+          <div data-no-glow className="mt-7 hidden lg:[@media(min-height:780px)]:flex w-fit rotate-[-1.5deg] items-stretch bg-[#fffdf8] shadow-[0_6px_14px_rgba(60,45,20,0.14)]">
+            <div className="flex items-center gap-3 py-2.5 pl-3 pr-5">
+              <span
+                aria-hidden="true"
+                className="grid h-[2.1rem] w-[2.1rem] place-items-center rounded-full bg-[var(--color-accent)] text-[1.1rem] font-bold text-[#f8f2e6]"
+              >
+                L
+              </span>
+              <span className="leading-tight">
+                <span className="block font-[family-name:var(--font-display)] text-[1.35rem] font-bold italic text-[var(--color-accent)]">the leah line</span>
+                <span className="block font-mono text-[0.66rem] tracking-wide text-[#77726a]">new jersey → your team · hover a stop</span>
+              </span>
+            </div>
+            <div aria-hidden="true" className="flex items-center border-l-2 border-dashed border-[#d9cfbd] px-3 font-mono text-[0.6rem] tracking-[0.2em] text-[#77726a] [writing-mode:vertical-rl]">
+              ADMIT ONE
+            </div>
           </div>
 
           <TransitStrip />
