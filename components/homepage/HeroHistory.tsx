@@ -22,6 +22,8 @@ export default function HeroHistory() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const lineRef    = useRef<HTMLDivElement>(null);
   const itemsRef   = useRef<(HTMLDivElement | null)[]>([]);
+  const vLineRef   = useRef<HTMLDivElement>(null);
+  const vItemsRef  = useRef<(HTMLLIElement | null)[]>([]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -63,6 +65,36 @@ export default function HeroHistory() {
           },
         }
       );
+      // Phone timeline: the rail draws downward as the section scrolls past,
+      // and each entry slides in when it reaches the lower part of the screen.
+      gsap.fromTo(
+        vLineRef.current,
+        { scaleY: 0, transformOrigin: 'center top' },
+        {
+          scaleY: 1, ease: 'none',
+          scrollTrigger: {
+            trigger: vLineRef.current,
+            start: 'top 80%',
+            end: 'bottom 60%',
+            scrub: 0.6,
+          },
+        }
+      );
+
+      vItemsRef.current.filter(Boolean).forEach((el) => {
+        gsap.fromTo(
+          el,
+          { x: -16, opacity: 0 },
+          {
+            x: 0, opacity: 1, duration: 0.5, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -71,11 +103,11 @@ export default function HeroHistory() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-20 overflow-hidden transition-colors duration-500"
+      className="relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-16 md:py-20 overflow-hidden transition-colors duration-500"
     >
       <div className="max-w-6xl mx-auto">
         {/* heading row */}
-        <div className="flex items-baseline justify-between mb-14">
+        <div className="flex items-baseline justify-between mb-10 md:mb-14">
           <h2
             ref={headingRef}
             style={{
@@ -89,14 +121,56 @@ export default function HeroHistory() {
           </h2>
           <Link
             href="/about"
-            className="font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors duration-200 hidden sm:block"
+            className="font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors duration-200 hidden md:block"
           >
             full timeline →
           </Link>
         </div>
 
-        {/* timeline */}
-        <div className="relative">
+        {/* phone timeline: vertical, newest first */}
+        <div className="relative md:hidden">
+        <div
+          ref={vLineRef}
+          aria-hidden="true"
+          className="absolute left-[4px] top-2 bottom-2 w-px bg-[var(--border)]"
+        />
+        <ol className="relative pl-6">
+          {[...ITEMS].reverse().map((item, i) => (
+            <li
+              key={item.period + item.role}
+              ref={el => { vItemsRef.current[i] = el; }}
+              className="relative pb-7 last:pb-0"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute -left-6 top-[5px] w-[9px] h-[9px] rounded-full ring-4 ring-[var(--background)] ${
+                  item.edu
+                    ? 'bg-[var(--color-accent)]'
+                    : 'bg-[var(--muted-foreground)] opacity-60'
+                }`}
+              />
+              <span className="block font-mono text-[11px] text-[var(--color-accent)] mb-1">
+                {item.period}
+              </span>
+              <span className="block text-[15px] font-semibold text-[var(--foreground)] leading-snug">
+                {item.role}
+              </span>
+              <span className="block text-[13px] text-[var(--muted-foreground)] italic">
+                {item.org}
+              </span>
+            </li>
+          ))}
+        </ol>
+        </div>
+        <Link
+          href="/about"
+          className="md:hidden mt-8 inline-block font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors duration-200"
+        >
+          full timeline →
+        </Link>
+
+        {/* desktop timeline */}
+        <div className="relative hidden md:block">
           {/* connecting line – scaleX animated left→right */}
           <div
             ref={lineRef}

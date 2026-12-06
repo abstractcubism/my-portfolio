@@ -20,9 +20,30 @@ export default function Projects() {
     const track   = trackRef.current;
     if (!section || !track) return;
 
-    const totalScroll = track.scrollWidth - window.innerWidth;
+    const mm = gsap.matchMedia(section);
 
-    const ctx = gsap.context(() => {
+    // Phones: no pinning. Cards stack in one column and rise in as they scroll into view.
+    mm.add('(max-width: 767px)', () => {
+      cardsRef.current.forEach((card) => {
+        if (!card) return;
+        gsap.fromTo(
+          card,
+          { y: 60, opacity: 0, scale: 0.96 },
+          {
+            y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 88%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      });
+    });
+
+    // Tablet and up: pinned horizontal scroll.
+    mm.add('(min-width: 768px)', () => {
+      const totalScroll = track.scrollWidth - window.innerWidth;
       const trackTween = gsap.to(track, {
         x: -totalScroll,
         ease: 'none',
@@ -58,9 +79,9 @@ export default function Projects() {
           }
         );
       });
-    }, section);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
@@ -71,7 +92,7 @@ export default function Projects() {
         className="bg-[var(--background)] overflow-hidden relative z-[5]"
       >
         {/* Section label */}
-        <div className="absolute top-8 left-0 right-0 z-10 pointer-events-none px-6">
+        <div className="md:absolute md:top-8 left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:pt-0">
           <div className="max-w-5xl mx-auto">
             <h2
               className="text-[var(--foreground)] leading-none"
@@ -90,15 +111,15 @@ export default function Projects() {
         {/* Scrolling track */}
         <div
           ref={trackRef}
-          className="flex items-center gap-6 pl-[5vw] pr-[5vw] md:pl-[10vw] md:pr-[10vw] h-screen"
-          style={{ width: `${PROJECTS.length * 80 + 20}vw` }}
+          className="flex flex-col md:flex-row items-stretch md:items-center gap-5 md:gap-6 px-6 pt-8 pb-20 md:py-0 md:pl-[10vw] md:pr-[10vw] md:h-screen md:w-[var(--track-w)]"
+          style={{ '--track-w': `${PROJECTS.length * 80 + 20}vw` } as React.CSSProperties}
         >
           {PROJECTS.map((p, i) => (
             <article
               key={p.number}
               ref={(el) => { cardsRef.current[i] = el; }}
               onClick={() => router.push(`/projects#project-${p.number}`)}
-              className="group relative flex-shrink-0 w-[82vw] md:w-[70vw] max-w-2xl h-[60vh] max-h-[520px] rounded-2xl border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between p-6 md:p-10 cursor-pointer hover:border-[var(--color-accent)] transition-colors duration-300"
+              className={`group relative flex-shrink-0 w-full md:w-[70vw] max-w-2xl md:h-[60vh] md:max-h-[520px] gap-6 rounded-2xl border border-[var(--border)] bg-[var(--background)] flex-col justify-between p-6 md:p-10 cursor-pointer hover:border-[var(--color-accent)] transition-colors duration-300 ${p.comingSoon ? 'hidden md:flex' : 'flex'}`}
               style={{ boxShadow: '0 16px 48px oklch(0.1 0 0 / 0.06)' }}
             >
               {/* Top row */}
