@@ -1,4 +1,5 @@
 import Hero from '@/components/homepage/Hero';
+import Gallery from '@/components/homepage/HeroGallery';
 import History from '@/components/homepage/HeroHistory';
 import TechStack from '@/components/homepage/HeroTechStack';
 import Projects from '@/components/homepage/HeroProjects';
@@ -8,6 +9,7 @@ export default function HomePage() {
   return (
     <main>
       <Hero />
+      <Gallery />
       <TechStack>
         <History />
       </TechStack>
