@@ -17,9 +17,9 @@ export const PROJECTS: Project[] = [
     number: '01',
     title: 'Portfolio Website',
     description:
-      'The site you\'re on. Built with Next.js 15, Tailwind CSS v4, GSAP, and Framer Motion. Features a terminal load animation, ASCII cube renderer, and GSAP horizontal scroll.',
+      'The site you\'re on. Built with Next.js 15, Tailwind CSS v4, GSAP, and Framer Motion. Features a terminal load animation, a subway-map hero that redraws itself to any screen, and GSAP horizontal scroll.',
     details:
-      'Designed with a focus on interactive animation and clean design. Features a custom terminal boot sequence, a real-time ASCII cube rendered in a React component, and GSAP animations. Deployed on Vercel.',
+      'Designed with a focus on interactive animation and clean design. Features a custom terminal boot sequence, a subway-map hero ("the leah line") drawn with SVG and GSAP, and GSAP animations. Deployed on Vercel.',
     tags: ['Next.js', 'TypeScript', 'GSAP', 'Tailwind'],
     github: 'https://github.com/abstractcubism/my-portfolio',
     live: 'https://leahhami.dev',
