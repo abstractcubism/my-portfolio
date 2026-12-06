@@ -48,14 +48,14 @@ export default function MobileTabBar() {
                 href={href}
                 prefetch
                 aria-current={isActive ? 'page' : undefined}
-                className="relative z-10 flex flex-col items-center gap-0.5 py-1.5 font-mono text-[9px] tracking-[0.12em] transition-colors duration-200"
+                className="relative z-10 flex flex-col items-center gap-0.5 py-1.5 font-mono text-[0.5625rem] tracking-[0.12em] transition-colors duration-200"
                 style={{ color: isActive ? 'var(--color-accent)' : 'var(--muted-foreground)' }}
               >
                 <motion.span
                   whileTap={reduceMotion ? undefined : { scale: 0.82 }}
                   className="inline-flex"
                 >
-                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
                 </motion.span>
                 {label}
               </Link>

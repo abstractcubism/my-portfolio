@@ -143,19 +143,19 @@ export default function HeroHistory() {
             >
               <span
                 aria-hidden="true"
-                className={`absolute -left-6 top-[5px] w-[9px] h-[9px] rounded-full ring-4 ring-[var(--background)] ${
+                className={`absolute -left-6 top-[0.3125rem] w-[0.5625rem] h-[0.5625rem] rounded-full ring-4 ring-[var(--background)] ${
                   item.edu
                     ? 'bg-[var(--color-accent)]'
                     : 'bg-[var(--muted-foreground)] opacity-60'
                 }`}
               />
-              <span className="block font-mono text-[11px] text-[var(--color-accent)] mb-1">
+              <span className="block font-mono text-[0.6875rem] text-[var(--color-accent)] mb-1">
                 {item.period}
               </span>
-              <span className="block text-[15px] font-semibold text-[var(--foreground)] leading-snug">
+              <span className="block text-[0.9375rem] font-semibold text-[var(--foreground)] leading-snug">
                 {item.role}
               </span>
-              <span className="block text-[13px] text-[var(--muted-foreground)] italic">
+              <span className="block text-[0.8125rem] text-[var(--muted-foreground)] italic">
                 {item.org}
               </span>
             </li>
