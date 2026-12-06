@@ -102,8 +102,8 @@ type School = {
   school: string;
   sub: string;
   degree: string;
-  /** label → text lines under the degree */
-  facts: [string, string][];
+  /** a few short sentences, read like a note rather than a spec sheet */
+  story: string[];
 };
 
 const EDUCATION: School[] = [
@@ -111,24 +111,23 @@ const EDUCATION: School[] = [
     year: '2027',
     date: 'expected May 2027',
     school: 'Rutgers University',
-    sub: 'The State University of New Jersey · Rutgers Business School',
+    sub: 'Rutgers Business School, The State University of New Jersey',
     degree: 'Bachelor in Business Analytics and IT (BAIT) and Computer Science',
-    facts: [
-      ['gpa', '3.5'],
-      ['honors', 'Dean’s List, sophomore year and fall of junior year'],
-      ['coursework', 'Data Structures, Python, SQL, R, Statistics, Business Fundamentals'],
+    story: [
+      'GPA 3.5.',
+      'Dean’s List sophomore year and fall of junior year.',
+      'Coursework in data structures, Python, SQL, R, statistics and business fundamentals.',
     ],
   },
   {
     year: '2023',
     date: 'June 2023',
-    school: 'Voorhees High School',
-    sub: 'Computer Science & Applied Engineering Academy',
-    degree: '1 of 25 students selected for a 4-year technical program',
-    facts: [
-      ['gpa', '3.7'],
-      ['honors', 'National Technical Honors Society'],
-      ['projects', 'Programming, ML, data analytics, networking, cybersecurity'],
+    school: 'Computer Science & Applied Engineering Academy',
+    sub: 'Voorhees High School',
+    degree: 'One of 25 students selected for a four-year technical program',
+    story: [
+      'GPA 3.7, National Technical Honors Society.',
+      'Projects in programming, machine learning, data analytics, networking and cybersecurity.',
     ],
   },
 ];
@@ -279,54 +278,51 @@ export default function History() {
         <h2 className="mb-10 mt-24 leading-none text-[var(--foreground)]" style={headingStyle}>
           <WipeReveal>education</WipeReveal>
         </h2>
-        <div className="border-b border-[var(--border)]">
-          {EDUCATION.map((item) => (
+        <div className="grid md:grid-cols-2 md:divide-x md:divide-[var(--border)]">
+          {EDUCATION.map((item, i) => (
             <motion.article
               key={item.school}
               initial="hidden"
               whileInView="shown"
-              viewport={{ once: true, amount: 0.4 }}
-              className="relative grid gap-x-12 gap-y-3 py-10 md:grid-cols-[13rem_1fr]"
+              viewport={{ once: true, amount: 0.35 }}
+              className={`relative pb-14 ${i === 0 ? 'md:pr-12' : 'md:pl-12'} ${i > 0 ? 'max-md:border-t max-md:border-[var(--border)] max-md:pt-10' : ''}`}
             >
-              {/* hairline that draws across as the row arrives */}
-              <motion.span
-                aria-hidden
-                variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1, transition: { duration: 0.8, ease: [0.65, 0, 0.35, 1] } } }}
-                className="absolute inset-x-0 top-0 h-px origin-left bg-[var(--border)]"
-              />
-              <motion.div variants={rise(0.1)}>
-                <p
-                  className="leading-none text-[var(--color-accent)]"
-                  style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(3rem, 6vw, 4.5rem)' }}
+              {/* oversized outlined year, rising out of a mask */}
+              <div className="overflow-hidden" aria-hidden>
+                <motion.p
+                  variants={{ hidden: { y: '100%' }, shown: { y: '0%', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } }}
+                  className="select-none leading-[0.85] text-transparent"
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontStyle: 'italic',
+                    fontSize: 'clamp(6rem, 13vw, 10rem)',
+                    WebkitTextStroke: '1.5px var(--color-accent)',
+                  }}
                 >
                   {item.year}
-                </p>
-                <p className="mt-2 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">{item.date}</p>
-              </motion.div>
-
-              <div>
-                <motion.h3
-                  variants={{ hidden: { clipPath: 'inset(0 100% 0 0)' }, shown: { clipPath: 'inset(0 0% 0 0)', transition: { duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] } } }}
-                  className="leading-[1.05] text-[var(--foreground)]"
-                  style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(2rem, 3.6vw, 2.75rem)' }}
-                >
-                  {item.school}
-                </motion.h3>
-                <motion.p variants={rise(0.25)} className="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
-                  {item.sub}
                 </motion.p>
-                <motion.p variants={rise(0.32)} className="mt-4 max-w-xl text-lg text-[var(--foreground)]">
-                  {item.degree}
-                </motion.p>
-                <motion.dl variants={rise(0.4)} className="mt-4 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-1.5 text-[var(--muted-foreground)]">
-                  {item.facts.map(([label, text]) => (
-                    <div key={label} className="contents">
-                      <dt className="pt-[0.2em] font-mono text-xs lowercase tracking-wide">{label}</dt>
-                      <dd className="text-[var(--foreground)]">{text}</dd>
-                    </div>
-                  ))}
-                </motion.dl>
               </div>
+
+              <motion.p variants={rise(0.2)} className="mt-4 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">
+                {item.date}
+              </motion.p>
+              <motion.h3
+                variants={{ hidden: { clipPath: 'inset(0 100% 0 0)' }, shown: { clipPath: 'inset(0 0% 0 0)', transition: { duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] } } }}
+                className="mt-1 leading-[1.05] text-[var(--foreground)]"
+                style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(1.875rem, 3vw, 2.5rem)' }}
+              >
+                {item.school}
+              </motion.h3>
+              <motion.p variants={rise(0.35)} className="mt-1 text-[var(--muted-foreground)]">
+                {item.sub}
+              </motion.p>
+
+              <motion.p variants={rise(0.45)} className="mt-6 border-l-2 border-[var(--color-accent)] pl-4 text-lg leading-snug text-[var(--foreground)]">
+                {item.degree}
+              </motion.p>
+              <motion.p variants={rise(0.55)} className="mt-4 max-w-md leading-relaxed text-[var(--muted-foreground)]">
+                {item.story.join(' ')}
+              </motion.p>
             </motion.article>
           ))}
         </div>
