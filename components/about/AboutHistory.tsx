@@ -16,7 +16,8 @@ export default function History() {
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
             <li>Double major: Computer Science and Business Analytics &amp; IT (BAIT)</li>
             <li>Coursework: Algorithms, Data Structures, Database Design, Software Methodology</li>
-            <li>Road to Silicon Valley marketing committee; Startup Grind 2024 and 2025</li>
+            <li>Road to Silicon Valley marketing committee member</li>
+            <li>Attended San Francisco Startup Grind 2024 and 2025</li>
           </ul>
         </div>
       ),
@@ -30,9 +31,9 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Macy&apos;s</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Extended part-time after the summer internship</li>
             <li>Debugged a critical pricing-recommendation edge case in GCP</li>
             <li>Ship data engineering and AI features in bi-weekly Agile sprints</li>
+            <li>Extended part-time after the summer internship</li>
           </ul>
         </div>
       ),
@@ -46,7 +47,8 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Macy&apos;s</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Built a multi-agent chatbot on Vertex AI for 200+ merchants, cutting data lookups from 4+ min to under 60s</li>
+            <li>Built a Vertex AI multi-agent chatbot for 200+ merchants</li>
+            <li>Cut data lookups from 4+ minutes to under 60 seconds</li>
             <li>Built an 11-source BigQuery data pipeline for agentic projects</li>
           </ul>
         </div>
@@ -61,7 +63,7 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">TaxFlow · Stealth Startup</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Building a full-stack transaction classification app (Supabase, Vercel, Railway)</li>
+            <li>Building a full-stack transaction classification app</li>
             <li>Integrated Stripe Financial Connections for bank data</li>
             <li>Developed a hybrid ML + LLM transaction categorization engine</li>
           </ul>
@@ -77,9 +79,9 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Construction Specialties Group</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Extended part-time after the summer internship</li>
-            <li>Built a multi-agent ITSM proof-of-concept with a custom Microsoft Graph MCP server</li>
+            <li>Built a multi-agent ITSM proof-of-concept with a custom Graph MCP server</li>
             <li>Documented MCP, RAG, and vectorization for future AI projects</li>
+            <li>Extended part-time after the summer internship</li>
           </ul>
         </div>
       ),
@@ -93,7 +95,7 @@ export default function History() {
           </h3>
           <p className="text-[var(--muted-foreground)]">Construction Specialties Group</p>
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-            <li>Built and deployed a multi-agent analytics app turning Fabric data into dashboards</li>
+            <li>Deployed a multi-agent analytics app turning Fabric data into dashboards</li>
             <li>Built an HR policy chatbot with privacy guardrails</li>
           </ul>
         </div>
@@ -126,7 +128,7 @@ export default function History() {
           <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
             <li>Supervised 10+ staff, maintained 4.6 Google rating</li>
             <li>Designed menus with Adobe InDesign, Illustrator, Photoshop</li>
-            <li>Handled customer service challenges in high-pressure environment</li>
+            <li>Handled customer service in a high-pressure environment</li>
           </ul>
         </div>
       ),
