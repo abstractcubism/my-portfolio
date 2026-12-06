@@ -4,7 +4,14 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { motion } from 'motion/react';
 import WipeReveal from '@/components/WipeReveal';
+
+/** fade-up variant for an education row's parts */
+const rise = (delay: number) => ({
+  hidden: { opacity: 0, y: 14 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.5, delay, ease: 'easeOut' as const } },
+});
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -89,28 +96,37 @@ const EXPERIENCE: Entry[] = [
   },
 ];
 
-const EDUCATION: Entry[] = [
+type School = {
+  year: string;
+  date: string;
+  school: string;
+  sub: string;
+  degree: string;
+  stamps: string[];
+  listLabel: string;
+  list: string[];
+};
+
+const EDUCATION: School[] = [
   {
-    date: 'May 2027',
     year: '2027',
-    role: 'Rutgers, The State University of New Jersey',
-    org: 'Rutgers Business School',
-    note: 'GPA: 3.5 — Dean’s List Sophomore Year, Fall of Junior Year',
-    bullets: [
-      'Bachelor in Business Analytics and IT (BAIT) and Computer Science',
-      'Courses: Data Structures, Python, SQL, R, Statistics, Business Fundamentals',
-    ],
+    date: 'expected May 2027',
+    school: 'Rutgers University',
+    sub: 'The State University of New Jersey · Rutgers Business School',
+    degree: 'Bachelor in Business Analytics and IT (BAIT) and Computer Science',
+    stamps: ['GPA 3.5', 'Dean’s List · Sophomore Year', 'Dean’s List · Fall Junior Year'],
+    listLabel: 'coursework',
+    list: ['Data Structures', 'Python', 'SQL', 'R', 'Statistics', 'Business Fundamentals'],
   },
   {
-    date: 'June 2023',
     year: '2023',
-    role: 'Computer Science & Applied Engineering Academy',
-    org: 'Voorhees High School',
-    note: 'GPA: 3.7 — National Technical Honors Society',
-    bullets: [
-      '1 of 25 students selected for 4-year technical program',
-      'Completed projects in programming, ML, data analytics, networking, cybersecurity',
-    ],
+    date: 'June 2023',
+    school: 'Voorhees High School',
+    sub: 'Computer Science & Applied Engineering Academy',
+    degree: '1 of 25 students selected for a 4-year technical program',
+    stamps: ['GPA 3.7', 'National Technical Honors Society'],
+    listLabel: 'projects in',
+    list: ['Programming', 'ML', 'Data analytics', 'Networking', 'Cybersecurity'],
   },
 ];
 
@@ -209,9 +225,6 @@ export default function History() {
               >
                 <YearRoller year={EXPERIENCE[active].year} />
               </div>
-              <p className="mt-3 font-mono text-xs tabular-nums text-[var(--muted-foreground)]">
-                {String(active + 1).padStart(2, '0')} / {String(EXPERIENCE.length).padStart(2, '0')}
-              </p>
             </div>
           </div>
 
@@ -263,25 +276,61 @@ export default function History() {
         <h2 className="mb-10 mt-24 leading-none text-[var(--foreground)]" style={headingStyle}>
           <WipeReveal>education</WipeReveal>
         </h2>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="border-b border-[var(--border)]">
           {EDUCATION.map((item) => (
-            <article
-              key={item.role}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 transition-colors duration-300 hover:border-[var(--color-accent)]"
+            <motion.article
+              key={item.school}
+              initial="hidden"
+              whileInView="shown"
+              viewport={{ once: true, amount: 0.4 }}
+              className="relative grid gap-x-12 gap-y-3 py-10 md:grid-cols-[13rem_1fr]"
             >
-              <p className="mb-2 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">{item.date}</p>
-              <h3 className="text-lg font-semibold text-[var(--color-accent)]">{item.role}</h3>
-              <p className="text-[var(--muted-foreground)]">{item.org}</p>
-              {item.note && <p className="italic text-[var(--muted-foreground)]">{item.note}</p>}
-              <ul className="mt-3 space-y-1.5 text-[var(--foreground)]">
-                {item.bullets.map((b) => (
-                  <li key={b} className="flex gap-2">
-                    <span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent)]" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
+              {/* hairline that draws across as the row arrives */}
+              <motion.span
+                aria-hidden
+                variants={{ hidden: { scaleX: 0 }, shown: { scaleX: 1, transition: { duration: 0.8, ease: [0.65, 0, 0.35, 1] } } }}
+                className="absolute inset-x-0 top-0 h-px origin-left bg-[var(--border)]"
+              />
+              <motion.div variants={rise(0.1)}>
+                <p
+                  className="leading-none text-[var(--color-accent)]"
+                  style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(3rem, 6vw, 4.5rem)' }}
+                >
+                  {item.year}
+                </p>
+                <p className="mt-2 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">{item.date}</p>
+              </motion.div>
+
+              <div>
+                <motion.h3
+                  variants={{ hidden: { clipPath: 'inset(0 100% 0 0)' }, shown: { clipPath: 'inset(0 0% 0 0)', transition: { duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] } } }}
+                  className="leading-[1.05] text-[var(--foreground)]"
+                  style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(2rem, 3.6vw, 2.75rem)' }}
+                >
+                  {item.school}
+                </motion.h3>
+                <motion.p variants={rise(0.25)} className="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                  {item.sub}
+                </motion.p>
+                <motion.p variants={rise(0.32)} className="mt-4 max-w-xl text-lg text-[var(--foreground)]">
+                  {item.degree}
+                </motion.p>
+                <motion.div variants={rise(0.4)} className="mt-4 flex flex-wrap gap-2">
+                  {item.stamps.map((s) => (
+                    <span
+                      key={s}
+                      className="rounded-full bg-[var(--color-accent-subtle)] px-3 py-1 font-mono text-xs text-[var(--color-accent)]"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </motion.div>
+                <motion.p variants={rise(0.48)} className="mt-4 text-sm text-[var(--muted-foreground)]">
+                  <span className="mr-2 font-mono text-xs uppercase tracking-[0.12em]">{item.listLabel}</span>
+                  {item.list.join(' · ')}
+                </motion.p>
+              </div>
+            </motion.article>
           ))}
         </div>
       </div>
