@@ -57,8 +57,9 @@ export const PROJECTS: Project[] = [
     number: '04',
     title: 'OIT Walk-in Tracker',
     description:
-      'A walk-in tracker for the Rutgers OIT help desk. (Placeholder: Leah to send a one-line description.)',
-    details: 'Placeholder: Leah to send details.',
+      'An in-house tool used at the Rutgers OIT help desk to manage walk-in users, handling intake and reporting.',
+    details:
+      'Built for and used at my job at Rutgers Office of Information Technology. The tracker manages walk-in users at the help desk, from intake through reporting.',
     tags: ['JavaScript'],
     github: 'https://github.com/abstractcubism/oit-walkin-tracker',
     live: null,
