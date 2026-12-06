@@ -10,6 +10,10 @@ export type Project = {
   images: string[];
   video?: string | null;
   comingSoon?: boolean;
+  /** AI use in development: 'assisted' (AI tools helped write code) or 'none'. Unset = not labelled yet. */
+  ai?: 'assisted' | 'none';
+  /** optional short note shown with the AI flag, e.g. what the AI helped with */
+  aiNote?: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -39,6 +43,8 @@ export const PROJECTS: Project[] = [
     live: 'https://leahhami.dev',
     private: false,
     images: ['/projects/portfolio.jpg'],
+    ai: 'assisted',
+    aiNote: 'built with help from Claude Code',
   },
   {
     number: '03',

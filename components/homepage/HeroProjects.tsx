@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
-import Link from 'next/link';
 import { PROJECTS } from '@/lib/projects';
 import WipeReveal from '@/components/WipeReveal';
 import ProjectDemo from './ProjectDemo';
-import ProjectPosters from './ProjectPosters';
+import ProjectsMenu from './ProjectsMenu';
+import AiFlag from '@/components/AiFlag';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -103,6 +103,7 @@ export default function Projects() {
                   {p.number}
                 </span>
                 <div className="flex items-center gap-3">
+                  <AiFlag p={p} />
                   {p.private && (
                     <span className="flex items-center gap-1.5 font-mono text-xs text-[var(--muted-foreground)] border border-[var(--border)] rounded-full px-3 py-1">
                       <FaLock className="w-3 h-3" /> private
@@ -179,16 +180,12 @@ export default function Projects() {
           <span className="ml-3 font-mono text-[10px] text-[var(--muted-foreground)]">swipe →</span>
         </div>
 
-        {/* Tablet and up: featured reroot demo, then the poster wall */}
+        {/* Tablet and up: featured reroot demo on the laptop, then the café menu of everything */}
         <div className="hidden md:block">
           <ProjectDemo />
-          <div className="mx-auto flex max-w-6xl items-baseline justify-between px-6 pt-10">
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--muted-foreground)]">more things i&apos;ve built</p>
-            <Link href="/projects" className="font-mono text-xs text-[var(--muted-foreground)] transition-colors hover:text-[var(--color-accent)]">
-              all projects →
-            </Link>
+          <div className="pt-16 pb-24">
+            <ProjectsMenu />
           </div>
-          <ProjectPosters projects={PROJECTS.filter((p) => p.title !== 'reroot')} />
         </div>
       </section>
 
