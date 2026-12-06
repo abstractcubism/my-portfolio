@@ -27,7 +27,7 @@ function Shot({ p }: { p: Project }) {
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-200">
       {src ? (
-        <Image src={src} alt={`${p.title} screenshot`} fill sizes="22rem" className="object-cover object-left-top" />
+        <Image src={src} alt={`${p.title} screenshot`} fill sizes="22rem" loading="eager" className="object-cover object-left-top" />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-center">
           <span className="text-4xl text-[#4d7c2c]" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
@@ -50,17 +50,18 @@ export default function ProjectsMenu() {
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // quick swap: short drop, ~0.5s develop, caption right behind it
       gsap
         .timeline()
-        .fromTo('[data-pol]', { y: -40, rotate: -10, opacity: 0 }, { y: 0, rotate: -3, opacity: 1, duration: 0.55, ease: 'back.out(1.8)' })
+        .fromTo('[data-pol]', { y: -16, rotate: -6, opacity: 0 }, { y: 0, rotate: -3, opacity: 1, duration: 0.3, ease: 'back.out(1.6)' })
         .fromTo(
           '[data-pol-film]',
-          { filter: 'blur(6px) saturate(0) brightness(1.6) contrast(0.6) sepia(0.4)' },
-          { filter: 'blur(0px) saturate(1) brightness(1) contrast(1) sepia(0)', duration: 1.6, ease: 'power1.in' },
-          0.2
+          { filter: 'blur(3px) saturate(0.2) brightness(1.3) sepia(0.3)' },
+          { filter: 'blur(0px) saturate(1) brightness(1) sepia(0)', duration: 0.5, ease: 'power2.out' },
+          0.05
         )
-        .fromTo('[data-pol-veil]', { opacity: 0.95 }, { opacity: 0, duration: 1.4, ease: 'power2.in' }, 0.2)
-        .fromTo('[data-pol-caption]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.7, ease: 'power2.out' }, 1.0);
+        .fromTo('[data-pol-veil]', { opacity: 0.6 }, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.05)
+        .fromTo('[data-pol-caption]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.35, ease: 'power2.out' }, 0.1);
     },
     { dependencies: [active], scope: ref, revertOnUpdate: true }
   );
@@ -138,6 +139,12 @@ export default function ProjectsMenu() {
               <p className="mt-2 font-sans text-[0.8125rem] leading-snug text-neutral-600">{p.description}</p>
               {p.aiNote && <p className="mt-1 font-sans text-[0.6875rem] italic text-neutral-500">{p.aiNote}</p>}
             </div>
+          </div>
+          {/* keep every screenshot decoded so switching never waits on the network */}
+          <div aria-hidden className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
+            {ITEMS.filter((x) => x.images[0]).map((x) => (
+              <Image key={x.title} src={x.images[0]} alt="" width={352} height={264} sizes="22rem" loading="eager" />
+            ))}
           </div>
           <Link
             href={`/projects#project-${p.number}`}

@@ -102,9 +102,8 @@ type School = {
   school: string;
   sub: string;
   degree: string;
-  stamps: string[];
-  listLabel: string;
-  list: string[];
+  /** label → text lines under the degree */
+  facts: [string, string][];
 };
 
 const EDUCATION: School[] = [
@@ -114,9 +113,11 @@ const EDUCATION: School[] = [
     school: 'Rutgers University',
     sub: 'The State University of New Jersey · Rutgers Business School',
     degree: 'Bachelor in Business Analytics and IT (BAIT) and Computer Science',
-    stamps: ['GPA 3.5', 'Dean’s List · Sophomore Year', 'Dean’s List · Fall Junior Year'],
-    listLabel: 'coursework',
-    list: ['Data Structures', 'Python', 'SQL', 'R', 'Statistics', 'Business Fundamentals'],
+    facts: [
+      ['gpa', '3.5'],
+      ['honors', 'Dean’s List, sophomore year and fall of junior year'],
+      ['coursework', 'Data Structures, Python, SQL, R, Statistics, Business Fundamentals'],
+    ],
   },
   {
     year: '2023',
@@ -124,9 +125,11 @@ const EDUCATION: School[] = [
     school: 'Voorhees High School',
     sub: 'Computer Science & Applied Engineering Academy',
     degree: '1 of 25 students selected for a 4-year technical program',
-    stamps: ['GPA 3.7', 'National Technical Honors Society'],
-    listLabel: 'projects in',
-    list: ['Programming', 'ML', 'Data analytics', 'Networking', 'Cybersecurity'],
+    facts: [
+      ['gpa', '3.7'],
+      ['honors', 'National Technical Honors Society'],
+      ['projects', 'Programming, ML, data analytics, networking, cybersecurity'],
+    ],
   },
 ];
 
@@ -315,20 +318,14 @@ export default function History() {
                 <motion.p variants={rise(0.32)} className="mt-4 max-w-xl text-lg text-[var(--foreground)]">
                   {item.degree}
                 </motion.p>
-                <motion.div variants={rise(0.4)} className="mt-4 flex flex-wrap gap-2">
-                  {item.stamps.map((s) => (
-                    <span
-                      key={s}
-                      className="rounded-full bg-[var(--color-accent-subtle)] px-3 py-1 font-mono text-xs text-[var(--color-accent)]"
-                    >
-                      {s}
-                    </span>
+                <motion.dl variants={rise(0.4)} className="mt-4 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-1.5 text-[var(--muted-foreground)]">
+                  {item.facts.map(([label, text]) => (
+                    <div key={label} className="contents">
+                      <dt className="pt-[0.2em] font-mono text-xs lowercase tracking-wide">{label}</dt>
+                      <dd className="text-[var(--foreground)]">{text}</dd>
+                    </div>
                   ))}
-                </motion.div>
-                <motion.p variants={rise(0.48)} className="mt-4 text-sm text-[var(--muted-foreground)]">
-                  <span className="mr-2 font-mono text-xs uppercase tracking-[0.12em]">{item.listLabel}</span>
-                  {item.list.join(' · ')}
-                </motion.p>
+                </motion.dl>
               </div>
             </motion.article>
           ))}
