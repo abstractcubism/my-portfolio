@@ -30,6 +30,7 @@ export const PROJECTS: Project[] = [
     private: false,
     images: ['/projects/reroot.jpg'],
     video: '/demoVideos/ReRootDemo.mov',
+    ai: 'assisted',
   },
   {
     number: '02',
@@ -71,6 +72,7 @@ export const PROJECTS: Project[] = [
     live: null,
     private: false,
     images: [],
+    ai: 'assisted',
   },
   {
     number: '05',

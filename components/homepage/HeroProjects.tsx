@@ -7,7 +7,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { PROJECTS } from '@/lib/projects';
 import WipeReveal from '@/components/WipeReveal';
-import ProjectDemo from './ProjectDemo';
 import ProjectsMenu from './ProjectsMenu';
 import AiFlag from '@/components/AiFlag';
 
@@ -180,9 +179,8 @@ export default function Projects() {
           <span className="ml-3 font-mono text-[10px] text-[var(--muted-foreground)]">swipe →</span>
         </div>
 
-        {/* Tablet and up: featured reroot demo on the laptop, then the café menu of everything */}
+        {/* Tablet and up: the café menu of everything */}
         <div className="hidden md:block">
-          <ProjectDemo />
           <div className="pt-16 pb-24">
             <ProjectsMenu />
           </div>
