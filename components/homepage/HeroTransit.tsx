@@ -33,55 +33,73 @@ export const STOPS: Stop[] = [
 export const TERMINUS = { name: 'your team', note: 'this is where you come in' };
 
 type Pt = { x: number; y: number };
-type Side = 'above' | 'below' | 'left';
+type Side = 'above' | 'below' | 'left' | 'right';
 type Placed = { x: number; y: number; side: Side; len: number };
 
 const CORNER = 36;
 
 /** Build the route polyline for a hero of size w×h. */
-function route(w: number, h: number) {
+export type Shape = 'loop' | 'switchback' | 'frame' | 'stairs';
+
+const lerp = (a: Pt, b: Pt, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
+/**
+ * Build the route for a hero of size w×h. Each shape returns the polyline
+ * (ending at the terminus), the index where the solid part ends, and the
+ * stations as [segment index, t along it, label side].
+ */
+function route(w: number, h: number, shape: Shape) {
   const pad = Math.max(32, w * 0.06);
-  const y1 = h * 0.78; // bottom run
-  const yTop = h * 0.24; // top run
-  const x1 = w * 0.42; // where the line turns up
-  const rise = y1 - yTop;
-  const c = Math.min(h * 0.08, 70); // 45° corner on the right side
   const xR = w - pad * 1.6;
-  // 45° part, leaving the top run at least ~28% of the width; any extra rise is vertical
-  let dx = Math.max(0, Math.min(rise, w * 0.26, xR - c - x1 - w * 0.28));
-  if (rise - dx < 48) dx = rise;
-  const xEnd = x1 + w * 0.12;
+  const c = Math.min(h * 0.08, 70);
+  let pts: Pt[];
+  let at: [number, number, Side][];
 
-  const pts: Pt[] = [
-    { x: -40, y: y1 }, // 0 enters from the left edge
-    { x: x1, y: y1 }, // 1
-    { x: x1 + dx, y: y1 - dx }, // 2
-    { x: x1 + dx, y: yTop }, // 3
-    { x: xR - c, y: yTop }, // 4
-    { x: xR, y: yTop + c }, // 5
-    { x: xR, y: y1 - c }, // 6
-    { x: xR - c, y: y1 }, // 7
-    { x: xEnd, y: y1 }, // 8 terminus
-  ];
+  if (shape === 'switchback') {
+    // snakes down the right side: top run ←, hairpin, middle run →, hairpin, bottom run ←
+    const yT = h * 0.2, yM = h * 0.5, yB = h * 0.8, xL = w * 0.5;
+    pts = [
+      { x: w + 40, y: yT }, { x: xL, y: yT }, { x: xL, y: yM }, { x: xR, y: yM }, { x: xR, y: yB }, { x: w * 0.5, y: yB },
+    ];
+    at = [[0, 0.3, 'above'], [0, 0.72, 'above'], [2, 0.28, 'below'], [2, 0.72, 'below'], [3, 0.5, 'left'], [4, 0.22, 'below']];
+  } else if (shape === 'frame') {
+    // runs around the edge of the screen, then cuts in toward the middle
+    const yB = h * 0.84, yT = h * 0.16, xS = w * 0.58, d = h * 0.24;
+    pts = [
+      { x: -40, y: yB }, { x: xR - c, y: yB }, { x: xR, y: yB - c }, { x: xR, y: yT + c }, { x: xR - c, y: yT }, { x: xS, y: yT }, { x: xS - d, y: yT + d },
+    ];
+    at = [[0, 0.18, 'above'], [0, 0.5, 'above'], [2, 0.25, 'left'], [2, 0.75, 'left'], [4, 0.15, 'below'], [4, 0.75, 'below']];
+  } else if (shape === 'stairs') {
+    // climbs up and to the right in three steps
+    const dy = h * 0.17, y0 = h * 0.8;
+    const f1 = w * 0.24, f2 = w * 0.4, f3 = w * 0.56;
+    pts = [
+      { x: -40, y: y0 }, { x: f1, y: y0 }, { x: f1 + dy, y: y0 - dy }, { x: f2, y: y0 - dy },
+      { x: f2 + dy, y: y0 - 2 * dy }, { x: f3, y: y0 - 2 * dy }, { x: f3 + dy, y: y0 - 3 * dy }, { x: w - pad * 1.8, y: y0 - 3 * dy },
+    ];
+    at = [[0, 0.4, 'below'], [0, 0.85, 'below'], [2, 0.5, 'below'], [4, 0.5, 'below'], [6, 0.15, 'below'], [6, 0.55, 'below']];
+  } else {
+    // loop: in from the left, up at 45°, across the top, down the right, back along the bottom
+    const y1 = h * 0.78, yTop = h * 0.24, x1 = w * 0.42;
+    const rise = y1 - yTop;
+    let dx = Math.max(0, Math.min(rise, w * 0.26, xR - c - x1 - w * 0.28));
+    if (rise - dx < 48) dx = rise;
+    pts = [
+      { x: -40, y: y1 }, { x: x1, y: y1 }, { x: x1 + dx, y: y1 - dx }, { x: x1 + dx, y: yTop }, { x: xR - c, y: yTop },
+      { x: xR, y: yTop + c }, { x: xR, y: y1 - c }, { x: xR - c, y: y1 }, { x: x1 + w * 0.12, y: y1 },
+    ];
+    const s0 = (pad + w * 0.03 + 40) / (x1 + 40), s1 = (pad + (x1 - pad) * 0.62 + 40) / (x1 + 40);
+    at = [[0, s0, 'below'], [0, s1, 'below'], [3, 0.25, 'above'], [3, 0.75, 'above'], [5, 0.5, 'left'], [7, 0.18, 'below']];
+  }
 
-  const lerp = (a: Pt, b: Pt, t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-  const xAt = (a: Pt, b: Pt, x: number) => lerp(a, b, (x - a.x) / (b.x - a.x));
-
-  // [point, label side]
-  const stations: [Pt, Side][] = [
-    [xAt(pts[0], pts[1], pad + w * 0.03), 'below'],
-    [xAt(pts[0], pts[1], pad + (x1 - pad) * 0.62), 'below'],
-    [lerp(pts[3], pts[4], 0.25), 'above'],
-    [lerp(pts[3], pts[4], 0.75), 'above'],
-    [lerp(pts[5], pts[6], 0.5), 'left'],
-    [lerp(pts[7], pts[8], 0.18), 'below'],
-  ];
-
+  const stations: [Pt, Side][] = at.map(([i, t, side]) => [lerp(pts[i], pts[i + 1], t), side]);
   // solid line runs to the last station (rutgers); a dotted run continues to the terminus
+  const [li] = at[at.length - 1];
   const last = stations[stations.length - 1][0];
-  const solid = [...pts.slice(0, 8), last];
-  const dotted = [last, pts[8]];
-  return { pts, stations, solid, dotted };
+  const solid = [...pts.slice(0, li + 1), last];
+  const dotted = [last, ...pts.slice(li + 1)];
+  const endNote: 'right' | 'left' = shape === 'stairs' ? 'left' : 'right';
+  return { stations, solid, dotted, endNote };
 }
 
 /** Polyline → SVG path with rounded corners. */
@@ -118,7 +136,7 @@ function lengthAt(path: SVGPathElement, p: Pt) {
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-export default function HeroTransit({ start }: { start: boolean }) {
+export default function HeroTransit({ start, shape = 'loop' }: { start: boolean; shape?: Shape }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const dotRef = useRef<SVGPathElement>(null);
@@ -140,7 +158,7 @@ export default function HeroTransit({ start }: { start: boolean }) {
     return () => ro.disconnect();
   }, []);
 
-  const geo = size ? route(size.w, size.h) : null;
+  const geo = size ? route(size.w, size.h, shape) : null;
   const lineW = size ? Math.max(10, Math.min(22, size.h * 0.018)) : 14;
   const d = geo ? roundedPath(geo.solid, CORNER) : '';
   const dDot = geo ? roundedPath(geo.dotted, CORNER) : '';
@@ -150,7 +168,7 @@ export default function HeroTransit({ start }: { start: boolean }) {
     const path = pathRef.current;
     if (!geo || !path) return;
     setPlaced(geo.stations.map(([p, side]) => ({ ...p, side, len: lengthAt(path, p) })));
-    setEnd(geo.dotted[1]);
+    setEnd(geo.dotted[geo.dotted.length - 1]);
   }, [d]);
 
   // Draw-in animation, once
@@ -245,7 +263,7 @@ export default function HeroTransit({ start }: { start: boolean }) {
         ))}
         {end && (
           <li className="contents">
-            <Terminus p={end} />
+            <Terminus p={end} noteLeft={geo?.endNote === 'left'} />
           </li>
         )}
       </ol>
@@ -256,14 +274,15 @@ export default function HeroTransit({ start }: { start: boolean }) {
 function labelPos(side: Side): React.CSSProperties {
   if (side === 'above') return { left: '50%', bottom: '1.5rem', transform: 'translateX(-50%)', textAlign: 'center' };
   if (side === 'left') return { right: '1.7rem', top: '50%', transform: 'translateY(-50%)', textAlign: 'right' };
+  if (side === 'right') return { left: '1.7rem', top: '50%', transform: 'translateY(-50%)', textAlign: 'left' };
   return { left: '50%', top: '1.5rem', transform: 'translateX(-50%)', textAlign: 'center' };
 }
 
 /** where a handwritten note sits: on the opposite side from the tag */
 function notePos(side: Side): React.CSSProperties {
   if (side === 'above') return { left: '-2rem', bottom: '5.4rem' };
-  if (side === 'left') return { left: '1.6rem', top: '-0.9rem' };
-  return { left: '3.6rem', top: '2.2rem' };
+  if (side === 'left' || side === 'right') return { left: '1.6rem', top: '-0.9rem' };
+  return { left: '-3rem', top: '4.4rem' };
 }
 
 const TILT = [-2, 1.5, -1, 2, -1.5, 1, -2, 1.5];
@@ -305,7 +324,7 @@ function Station({ stop, p, i }: { stop: Stop; p: Placed; i: number }) {
   );
 }
 
-function Terminus({ p }: { p: Pt }) {
+function Terminus({ p, noteLeft }: { p: Pt; noteLeft?: boolean }) {
   return (
     <div className="pointer-events-auto absolute" style={{ left: p.x, top: p.y }}>
       <a href="#projects" data-late className="group absolute -translate-x-1/2 -translate-y-1/2 block" aria-label="next stop: your team. see my work">
@@ -324,9 +343,9 @@ function Terminus({ p }: { p: Pt }) {
       <span
         data-late
         aria-hidden="true"
-        className={`${hand.className} absolute left-[1.6rem] -top-[2.8rem] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] rotate-[-6deg]`}
+        className={`${hand.className} absolute ${noteLeft ? 'right-[1.4rem] text-right' : 'left-[1.6rem]'} -top-[2.8rem] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] rotate-[-6deg]`}
       >
-        ↙ {TERMINUS.note}
+        {noteLeft ? `${TERMINUS.note} ↘` : `↙ ${TERMINUS.note}`}
       </span>
     </div>
   );

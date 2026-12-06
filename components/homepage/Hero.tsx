@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
 import HeroCursorGlow from './HeroCursorGlow';
-import HeroTransit, { TransitStrip } from './HeroTransit';
+import Typewriter from 'typewriter-effect';
+import HeroTransit, { TransitStrip, type Shape } from './HeroTransit';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -12,6 +13,12 @@ export default function Hero() {
   const NAVBAR_HEIGHT = 64;
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [canAnimate, setCanAnimate] = useState(false);
+  // TEMP while Leah picks a shape: ?line=loop|switchback|frame|stairs
+  const [shape, setShape] = useState<Shape>('loop');
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('line');
+    if (q === 'switchback' || q === 'frame' || q === 'stairs' || q === 'loop') setShape(q);
+  }, []);
   // Read after mount so server and client render the same markup first
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
@@ -98,7 +105,7 @@ export default function Hero() {
       />
 
       {/* The leah line (lg+): bends around the hero */}
-      <HeroTransit start={canAnimate} />
+      <HeroTransit key={shape} start={canAnimate} shape={shape} />
 
       {/* Text Content */}
       <div className="relative z-10 flex-1 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto flex">
@@ -128,9 +135,27 @@ export default function Hero() {
             ))}
           </h1>
 
-          <h2 className="mt-5 text-xl md:text-[1.6rem] leading-snug font-medium text-[var(--foreground)]">
-            data scientist and ai engineer. every stop on the line, i shipped something.
+          <h2 className="mt-4 text-xl md:text-[1.6rem] leading-snug text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
+            <span>your next</span>
+            {reduceMotion ? (
+              <span className="text-[var(--foreground)]">data scientist.</span>
+            ) : (
+              <span className="text-[var(--foreground)]">
+                <Typewriter
+                  options={{
+                    strings: ['data scientist.', 'ai engineer.', 'software engineer.', 'intern.'],
+                    autoStart: true,
+                    loop: true,
+                    delay: 50,
+                    deleteSpeed: 30,
+                    wrapperClassName: 'inline-block',
+                    cursorClassName: 'inline-block',
+                  }}
+                />
+              </span>
+            )}
           </h2>
+          <p className="mt-2 text-base md:text-lg text-[var(--muted-foreground)]">every stop on the line, i shipped something.</p>
 
           <div data-no-glow className="mt-7 flex flex-wrap items-center gap-3">
             <a
