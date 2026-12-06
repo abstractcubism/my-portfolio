@@ -114,9 +114,9 @@ const EDUCATION: School[] = [
     sub: 'Rutgers Business School, The State University of New Jersey',
     degree: 'Bachelor in Business Analytics and IT (BAIT) and Computer Science',
     story: [
-      'GPA 3.5.',
-      'Dean’s List sophomore year and fall of junior year.',
-      'Coursework in data structures, Python, SQL, R, statistics and business fundamentals.',
+      'GPA 3.5',
+      'Dean’s List, sophomore year and fall of junior year',
+      'Coursework: data structures, Python, SQL, R, statistics, business fundamentals',
     ],
   },
   {
@@ -126,8 +126,9 @@ const EDUCATION: School[] = [
     sub: 'Voorhees High School',
     degree: 'One of 25 students selected for a four-year technical program',
     story: [
-      'GPA 3.7, National Technical Honors Society.',
-      'Projects in programming, machine learning, data analytics, networking and cybersecurity.',
+      'GPA 3.7',
+      'National Technical Honors Society',
+      'Projects in programming, machine learning, data analytics, networking, cybersecurity',
     ],
   },
 ];
@@ -181,7 +182,7 @@ export default function History() {
           const role = entry.querySelector('[data-tl-role]');
           const rest = entry.querySelectorAll('[data-tl-rest]');
 
-          gsap.set(role, { clipPath: 'inset(0 100% 0 0)' });
+          gsap.set(role, { clipPath: 'inset(-0.2em 100% -0.3em -0.1em)' });
           gsap.set(rest, { opacity: 0, y: 14 });
           gsap.set(node, { scale: 0.6, backgroundColor: 'var(--background)' });
 
@@ -196,7 +197,7 @@ export default function History() {
               },
             })
             .to(node, { scale: 1, backgroundColor: 'var(--color-accent)', duration: 0.3, ease: 'back.out(3)' })
-            .to(role, { clipPath: 'inset(0 0% 0 0)', duration: 0.6, ease: 'power3.out' }, 0.05)
+            .to(role, { clipPath: 'inset(-0.2em -0.5em -0.3em -0.1em)', duration: 0.6, ease: 'power3.out' }, 0.05)
             .to(rest, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' }, 0.2);
         });
       });
@@ -221,7 +222,7 @@ export default function History() {
           <div className="hidden md:block">
             <div className="sticky top-32">
               <div
-                className="relative h-[1.1em] overflow-hidden leading-none text-[var(--color-accent)]"
+                className="relative h-[1.3em] overflow-hidden pr-[0.15em] leading-[1.15] text-[var(--color-accent)]"
                 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '5.5rem' }}
                 aria-hidden="true"
               >
@@ -288,7 +289,7 @@ export default function History() {
               className={`relative pb-14 ${i === 0 ? 'md:pr-12' : 'md:pl-12'} ${i > 0 ? 'max-md:border-t max-md:border-[var(--border)] max-md:pt-10' : ''}`}
             >
               {/* oversized outlined year, rising out of a mask */}
-              <div className="overflow-hidden" aria-hidden>
+              <div className="overflow-hidden pb-[0.18em] pr-[0.2em]" aria-hidden>
                 <motion.p
                   variants={{ hidden: { y: '100%' }, shown: { y: '0%', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } }}
                   className="select-none leading-[0.85] text-transparent"
@@ -307,7 +308,7 @@ export default function History() {
                 {item.date}
               </motion.p>
               <motion.h3
-                variants={{ hidden: { clipPath: 'inset(0 100% 0 0)' }, shown: { clipPath: 'inset(0 0% 0 0)', transition: { duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] } } }}
+                variants={{ hidden: { clipPath: 'inset(-0.2em 100% -0.3em -0.1em)' }, shown: { clipPath: 'inset(-0.2em -0.5em -0.3em -0.1em)', transition: { duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] } } }}
                 className="mt-1 leading-[1.05] text-[var(--foreground)]"
                 style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(1.875rem, 3vw, 2.5rem)' }}
               >
@@ -320,9 +321,13 @@ export default function History() {
               <motion.p variants={rise(0.45)} className="mt-6 border-l-2 border-[var(--color-accent)] pl-4 text-lg leading-snug text-[var(--foreground)]">
                 {item.degree}
               </motion.p>
-              <motion.p variants={rise(0.55)} className="mt-4 max-w-md leading-relaxed text-[var(--muted-foreground)]">
-                {item.story.join(' ')}
-              </motion.p>
+              <motion.ul variants={rise(0.55)} className="mt-5 space-y-2 text-[var(--foreground)]">
+                {item.story.map((line) => (
+                  <li key={line} className="leading-snug">
+                    {line}
+                  </li>
+                ))}
+              </motion.ul>
             </motion.article>
           ))}
         </div>
