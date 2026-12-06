@@ -8,8 +8,9 @@ import Footer from '@/components/homepage/HeroFooter';
 export default function HomePage() {
   return (
     <main>
-      <Hero />
-      <Gallery />
+      <Gallery>
+        <Hero />
+      </Gallery>
       <TechStack>
         <History />
       </TechStack>

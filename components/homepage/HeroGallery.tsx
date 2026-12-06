@@ -22,35 +22,36 @@ type GalleryPhoto = {
   rot: number;
 };
 
-// Same photos as the About page polaroids + concert gallery.
+// Professional photos only (Leah will add more later).
 const PHOTOS: GalleryPhoto[] = [
-  { src: '/me.jpg', caption: 'leah :)', w: 3648, h: 2432, layer: 3, pos: { left: '15vw', top: '21%' }, width: 11.5, rot: -4 },
-  { src: '/concertPhotos/twice.JPEG', caption: 'twice', w: 2160, h: 3840, layer: 2, pos: { left: '29%', top: '15%' }, width: 9.2, rot: 5 },
-  { src: '/microsoftAI.jpg', caption: 'microsoft ai conference 2026', w: 2048, h: 1536, layer: 1, pos: { left: '36%', top: '3%' }, width: 11.5, rot: -2 },
-  { src: '/concertPhotos/tame.JPEG', caption: 'tame impala', w: 3840, h: 2160, layer: 2, pos: { right: '30%', top: '11%' }, width: 7.6, rot: 6 },
-  { src: '/bloomberg.jpg', caption: 'bloomberg: women in data 2025', w: 2000, h: 1333, layer: 3, pos: { right: '7%', top: '28%' }, width: 13.2, rot: 4 },
-  { src: '/concertPhotos/pink.JPEG', caption: 'pinkpantheress', w: 2160, h: 3840, layer: 1, pos: { right: '3.5%', bottom: '32%' }, width: 4.7, rot: -6 },
-  { src: '/rerootPresentation.JPEG', caption: 'techstart competition 2026', w: 1450, h: 1260, layer: 3, pos: { left: '16%', bottom: '13.5%' }, width: 10.5, rot: -7 },
-  { src: '/concertPhotos/jane.JPEG', caption: 'baby jane', w: 2160, h: 3840, layer: 2, pos: { left: '29%', bottom: '24%' }, width: 5.9, rot: 8 },
-  { src: '/startup2025CloseUp.jpg', caption: 'startup grind 2025', w: 3600, h: 2400, layer: 1, pos: { left: '7.5%', bottom: '46%' }, width: 5.2, rot: 3 },
-  { src: '/microsoftRSVP.jpg', caption: 'microsoft 2024', w: 4032, h: 3024, layer: 3, pos: { right: '15%', bottom: '5.5%' }, width: 15, rot: -3 },
-  { src: '/concertPhotos/tyler.JPEG', caption: 'tyler, the creator', w: 2160, h: 3840, layer: 2, pos: { right: '38%', bottom: '10.5%' }, width: 8.3, rot: 5 },
-  { src: '/concertPhotos/ian.JPEG', caption: 'dpr ian', w: 2160, h: 3840, layer: 1, pos: { right: '4%', top: '5%' }, width: 6.1, rot: -5 },
+  { src: '/me.jpg', caption: 'leah :)', w: 3648, h: 2432, layer: 3, pos: { left: '7%', top: '12%' }, width: 13, rot: -4 },
+  { src: '/microsoftAI.jpg', caption: 'microsoft ai conference 2026', w: 2048, h: 1536, layer: 1, pos: { left: '34%', top: '4%' }, width: 11, rot: -2 },
+  { src: '/startup2025CloseUp.jpg', caption: 'startup grind 2025', w: 3600, h: 2400, layer: 2, pos: { right: '31%', top: '9%' }, width: 8.5, rot: 5 },
+  { src: '/bloomberg.jpg', caption: 'bloomberg: women in data 2025', w: 2000, h: 1333, layer: 3, pos: { right: '7%', top: '16%' }, width: 14, rot: 4 },
+  { src: '/rerootPresentation.JPEG', caption: 'techstart competition 2026', w: 1450, h: 1260, layer: 2, pos: { left: '13%', bottom: '9%' }, width: 11, rot: -6 },
+  { src: '/startup2025.jpg', caption: 'startup grind 2025', w: 3600, h: 2399, layer: 1, pos: { left: '41%', bottom: '5%' }, width: 9, rot: 3 },
+  { src: '/microsoftRSVP.jpg', caption: 'microsoft 2024', w: 4032, h: 3024, layer: 3, pos: { right: '11%', bottom: '7%' }, width: 15, rot: -3 },
 ];
 
 // How far back each layer starts. Front layer starts closest.
 const START_Z: Record<GalleryPhoto['layer'], number> = { 3: -700, 2: -1300, 1: -1900 };
-const START_OPACITY: Record<GalleryPhoto['layer'], number> = { 3: 0.6, 2: 0.4, 1: 0.2 };
 
-export default function HeroGallery() {
-  const sectionRef = useRef<HTMLElement>(null);
+/**
+ * Wraps the hero. On sm+ the hero is pinned and, as you scroll, it falls
+ * back and fades while photos fly out of the distance past the viewer,
+ * landing on "out & about" before the next section scrolls in.
+ * On phones the photos are their own snap section below the hero.
+ */
+export default function HeroGallery({ children }: { children: React.ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
-      // Desktop / tablet: pinned, scroll-scrubbed fly-through.
+      // Desktop / tablet: pinned hero → photo fly-through transition.
       mm.add('(min-width: 640px) and (prefers-reduced-motion: no-preference)', () => {
         const items = gsap.utils.toArray<HTMLElement>('[data-zoom-item]');
         const heading = stageRef.current?.querySelector<HTMLElement>('[data-zoom-heading]');
@@ -58,33 +59,34 @@ export default function HeroGallery() {
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: '+=220%',
+            trigger: rootRef.current,
+            start: 'top 64px', // just under the fixed navbar
+            end: '+=250%',
             scrub: 1,
-            pin: stageRef.current,
+            pin: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
 
+        // Hero recedes.
+        tl.to(sceneRef.current, { scale: 0.86, opacity: 0, filter: 'blur(6px)', duration: 0.35, ease: 'power1.in' }, 0);
+
         items.forEach((item) => {
           const layer = Number(item.dataset.layer) as GalleryPhoto['layer'];
-          const startZ = START_Z[layer];
-          // Every photo travels the same distance, so the front layer
-          // flies past the viewer first and the back layer last.
-          const endZ = startZ + 2300;
+          const startZ = START_Z[layer] - 500;
+          const endZ = startZ + 2700;
+          const fadeOutAt = 0.82 - (3 - layer) * 0.05;
 
-          gsap.set(item, { z: startZ, opacity: START_OPACITY[layer] });
+          gsap.set(item, { z: startZ, opacity: 0 });
           tl.to(item, { z: endZ, duration: 1 }, 0);
-          tl.to(item, { opacity: 1, duration: 0.35 }, 0);
-          // Fade out just before the photo would pass through the camera.
-          tl.to(item, { opacity: 0, duration: 0.2, ease: 'power1.in' }, 0.8 - (3 - layer) * 0.06);
+          tl.to(item, { opacity: 1, duration: 0.25, ease: 'power1.out' }, 0.05 + (3 - layer) * 0.04);
+          tl.to(item, { opacity: 0, duration: 0.15, ease: 'power1.in' }, fadeOutAt);
         });
 
         if (heading) {
-          gsap.set(heading, { z: -2000, opacity: 0.1 });
-          tl.to(heading, { z: 0, opacity: 1, duration: 1, ease: 'power2.out' }, 0);
+          gsap.set(heading, { z: -2000, opacity: 0 });
+          tl.to(heading, { z: 0, opacity: 1, duration: 0.7, ease: 'power2.out' }, 0.3);
         }
       });
 
@@ -105,7 +107,7 @@ export default function HeroGallery() {
         });
 
         ScrollTrigger.create({
-          trigger: sectionRef.current,
+          trigger: stageRef.current,
           start: 'top bottom',
           end: 'bottom top',
           onToggle: ({ isActive }) => loops.forEach((l) => (isActive ? l.play() : l.pause())),
@@ -114,47 +116,44 @@ export default function HeroGallery() {
 
       return () => mm.revert();
     },
-    { scope: sectionRef }
+    { scope: rootRef }
   );
 
   return (
-    <section
-      ref={sectionRef}
-      id="gallery"
-      aria-label="Photos: out and about"
-      className="snap-section relative z-[5] bg-[var(--background)] text-[var(--foreground)]"
-    >
+    <div ref={rootRef} className="relative">
+      <div ref={sceneRef} className="origin-center will-change-transform">
+        {children}
+      </div>
+
+      {/* Photo stage: overlays the hero on sm+, its own section on phones.
+          z-[7] keeps the photos above the site-wide grain canvas (z 6). */}
       <div
         ref={stageRef}
-        className="relative h-[calc(100svh-3.5rem)] w-full overflow-hidden sm:h-[100svh]"
+        id="gallery"
+        aria-label="Photos: out and about"
+        className="snap-section pointer-events-none relative z-[7] h-[calc(100svh-3.5rem)] w-full overflow-hidden sm:absolute sm:inset-0 sm:h-auto"
         style={{ perspective: '100svh' }}
       >
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center sm:z-0 [&_a]:pointer-events-auto">
-        <div
-          data-zoom-heading
-          className="flex flex-col items-center whitespace-nowrap text-center"
-        >
-          <span className="mb-3 font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--muted-foreground)] sm:text-[11px] sm:tracking-[0.25em]">
-            conferences · competitions · concerts
-          </span>
-          <h2
-            className="leading-none text-[var(--foreground)]"
-            style={{
-              textShadow: '0 0 24px var(--background), 0 0 8px var(--background)',
-              fontFamily: 'var(--font-display)',
-              fontStyle: 'italic',
-              fontSize: 'clamp(3.25rem, 7vw, 6.5rem)',
-            }}
-          >
-            out &amp; about
-          </h2>
-          <Link
-            href="/about"
-            className="mt-4 font-mono text-xs text-[var(--muted-foreground)] transition-colors duration-200 hover:text-[var(--color-accent)]"
-          >
-            more about me →
-          </Link>
-        </div>
+        <div className="absolute inset-0 z-20 flex items-center justify-center sm:z-0">
+          <div data-zoom-heading className="flex flex-col items-center whitespace-nowrap text-center">
+            <h2
+              className="leading-none text-[var(--foreground)]"
+              style={{
+                textShadow: '0 0 24px var(--background), 0 0 8px var(--background)',
+                fontFamily: 'var(--font-display)',
+                fontStyle: 'italic',
+                fontSize: 'clamp(3.25rem, 7vw, 6.5rem)',
+              }}
+            >
+              out &amp; about
+            </h2>
+            <Link
+              href="/about"
+              className="pointer-events-auto mt-4 font-mono text-xs text-[var(--muted-foreground)] transition-colors duration-200 hover:text-[var(--color-accent)]"
+            >
+              more about me →
+            </Link>
+          </div>
         </div>
 
         {PHOTOS.map((p) => (
@@ -162,7 +161,7 @@ export default function HeroGallery() {
             key={p.src}
             data-zoom-item
             data-layer={p.layer}
-            className="pointer-events-none absolute w-[calc(var(--w)*2.1vw)] max-w-[300px] bg-white p-1.5 pb-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] md:w-[calc(var(--w)*1vw)] md:p-2 md:pb-7"
+            className="absolute w-[calc(var(--w)*2.1vw)] max-w-[300px] bg-white p-1.5 pb-5 shadow-[0_8px_30px_rgba(0,0,0,0.12)] md:w-[calc(var(--w)*1vw)] md:p-2 md:pb-7"
             style={
               {
                 ...p.pos,
@@ -186,6 +185,6 @@ export default function HeroGallery() {
           </figure>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
