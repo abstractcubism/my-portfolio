@@ -29,8 +29,8 @@ const PHOTOS: GalleryPhoto[] = [
   { src: '/bloomberg.jpg', caption: 'bloomberg: women in data 2025', w: 2000, h: 1333, layer: 3, pos: { right: '7%', top: '16%' }, width: 16, rot: 4 },
   { src: '/rerootPresentation.JPEG', caption: 'techstart competition 2026', w: 1450, h: 1260, layer: 2, pos: { left: '13%', bottom: '9%' }, width: 14, rot: -6 },
   { src: '/startup2025.jpg', caption: 'startup grind 2025', w: 3600, h: 2399, layer: 1, pos: { left: '41%', bottom: '5%' }, width: 13, rot: 3 },
-  { src: '/macys.jpg', caption: "macy's mtech", w: 1200, h: 1600, layer: 2, pos: { left: '48%', top: '36%' }, width: 11, rot: 3 },
-  { src: '/oitTeam.jpg', caption: 'rutgers oit help desk', w: 1100, h: 643, layer: 1, pos: { left: '22%', top: '40%' }, width: 15, rot: -3 },
+  { src: '/macys.jpg', caption: "macy's mtech", w: 1200, h: 1600, layer: 2, pos: { left: '25%', top: '13%' }, width: 11, rot: 3 },
+  { src: '/oitTeam.jpg', caption: 'rutgers oit help desk', w: 1100, h: 643, layer: 1, pos: { left: '17%', top: '46%' }, width: 15, rot: -3 },
   { src: '/google.jpg', caption: 'google', w: 960, h: 1280, layer: 2, pos: { right: '24%', top: '42%' }, width: 11, rot: -4 },
   { src: '/microsoftRSVP.jpg', caption: 'microsoft 2024', w: 4032, h: 3024, layer: 3, pos: { right: '11%', bottom: '7%' }, width: 15, rot: -3 },
 ];
@@ -83,6 +83,9 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         const spacer = rootRef.current?.parentElement;
         if (spacer?.classList.contains('pin-spacer')) spacer.style.pointerEvents = 'none';
 
+        // keep the timeline one unit long so tweens map onto the whole pin
+        tl.to({}, { duration: 1 }, 0);
+
         // Hero recedes.
         tl.to(sceneRef.current, { scale: 0.86, opacity: 0, filter: 'blur(6px)', duration: 0.35, ease: 'power1.in' }, 0);
         // once gone, the hero must not catch clicks meant for the projects underneath
@@ -92,12 +95,13 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
           const layer = Number(item.dataset.layer) as GalleryPhoto['layer'];
           const startZ = START_Z[layer] - 500;
           const endZ = startZ + 2700;
-          const fadeOutAt = 0.82 - (3 - layer) * 0.05;
+          // photos clear out before the projects section rises underneath (last half of the pin)
+          const fadeOutAt = 0.6 - (3 - layer) * 0.04;
 
           gsap.set(item, { z: startZ, opacity: 0 });
-          tl.to(item, { z: endZ, duration: 1 }, 0);
+          tl.to(item, { z: endZ, duration: 0.8 }, 0);
           tl.to(item, { opacity: 1, duration: 0.25, ease: 'power1.out' }, 0.05 + (3 - layer) * 0.04);
-          tl.to(item, { opacity: 0, duration: 0.15, ease: 'power1.in' }, fadeOutAt);
+          tl.to(item, { opacity: 0, duration: 0.12, ease: 'power1.in' }, fadeOutAt);
         });
 
       });
