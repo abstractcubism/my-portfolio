@@ -8,7 +8,7 @@ import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { PROJECTS } from '@/lib/projects';
 import ProjectsMenu from './ProjectsMenu';
 import AiFlag from '@/components/AiFlag';
-import TicketRail, { type Look } from './TicketRail';
+import TicketRail, { LOOKS, type Look } from './TicketRail';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,11 +21,11 @@ export default function Projects() {
   const railRef    = useRef<HTMLDivElement>(null);
   const railTrack  = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  // MOCK: ?rail=a|b|c picks the rail look while Leah chooses (default b)
+  // MOCK: ?rail=a|b|c picks the rail look while Leah chooses (default gingham)
   const [look, setLook] = useState<Look | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('rail');
-    setLook(q === 'a' || q === 'c' ? q : 'b');
+    setLook(LOOKS.includes(q as Look) ? (q as Look) : 'gingham');
   }, []);
 
   // Phones swipe through the cards natively; we only track which one is centred.
