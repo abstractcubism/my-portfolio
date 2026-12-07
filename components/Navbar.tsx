@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FaLinkedin, FaGithub, FaBars, FaTimes } from 'react-icons/fa';
-import LiquidDock from '@/components/LiquidDock';
+import NavDock from '@/components/NavDock';
 
 type NavLink = {
   label: string;
@@ -144,7 +144,7 @@ export default function Navbar() {
 
   return (
     <>
-    <LiquidDock visible={showDock} />
+    <NavDock visible={showDock} />
     <nav
       aria-hidden={showDock || undefined}
       inert={showDock || undefined}
