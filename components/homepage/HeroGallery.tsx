@@ -61,7 +61,7 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: rootRef.current,
-            start: 'top 64px', // just under the fixed navbar
+            start: 'top top', // the root sits at the very top (navbar overlays it)
             end: '+=200%',
             scrub: 1,
             pin: true,
@@ -70,11 +70,64 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
           },
         });
 
-        // Hand-off: the projects section rises under the last photos for the
-        // final viewport of the pin instead of leaving an empty screen.
+        // Hand-off: for the last half of the pin the projects section sits
+        // exactly where it will rest (its upward scroll is cancelled out) and
+        // fades/zooms in behind the last photos, so the page never looks like
+        // it is scrolling. When the pin releases it is already in place.
         const projects = document.getElementById('projects');
+        let handoff: ScrollTrigger | undefined;
+        let onRefresh: (() => void) | undefined;
         if (projects) {
-          gsap.set(projects, { marginTop: '-100vh' });
+          const NAV = 64;
+          // Pull projects up so that, the moment the pin releases, its top sits
+          // right under the navbar. The pin end only depends on content above
+          // projects, so this can be re-measured after every refresh.
+          let realigning = false;
+          const align = () => {
+            const st = tl.scrollTrigger;
+            if (!st) return;
+            const cur = parseFloat(getComputedStyle(projects).marginTop) || 0;
+            const y = Number(gsap.getProperty(projects, 'y')) || 0;
+            const naturalDocTop = projects.getBoundingClientRect().top - y + window.scrollY - cur;
+            const next = Math.round(st.end + NAV - naturalDocTop);
+            if (Math.abs(next - cur) > 1) {
+              gsap.set(projects, { marginTop: next });
+              if (!realigning) {
+                realigning = true;
+                ScrollTrigger.refresh();
+                realigning = false;
+              }
+            }
+          };
+          const place = () => {
+            const st = tl.scrollTrigger;
+            if (!st) return;
+            const mid = st.start + (st.end - st.start) / 2;
+            const v = window.scrollY;
+            const q = gsap.utils.clamp(0, 1, (v - mid) / (st.end - mid));
+            const shown = gsap.utils.clamp(0, 1, q / 0.45);
+            // Cancel the scroll so the section holds still (top under the navbar)
+            // until the pin ends. Measured, because content after a pinned
+            // element can sit a few px differently while the pin is active.
+            let y = 0;
+            if (v >= mid && v < st.end) {
+              gsap.set(projects, { y: 0, scale: 1 });
+              y = NAV - projects.getBoundingClientRect().top;
+            }
+            gsap.set(projects, {
+              y,
+              opacity: v < mid ? 0 : shown,
+              scale: 0.94 + 0.06 * shown,
+              transformOrigin: '50% 40%',
+            });
+          };
+          onRefresh = () => { align(); place(); };
+          handoff = ScrollTrigger.create({
+            start: () => tl.scrollTrigger?.start ?? 0,
+            end: () => (tl.scrollTrigger?.end ?? 0) + 2,
+            onUpdate: place,
+          });
+          ScrollTrigger.addEventListener('refresh', onRefresh);
           ScrollTrigger.refresh();
         }
 
@@ -104,6 +157,11 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
           tl.to(item, { opacity: 0, duration: 0.12, ease: 'power1.in' }, fadeOutAt);
         });
 
+        return () => {
+          handoff?.kill();
+          if (onRefresh) ScrollTrigger.removeEventListener('refresh', onRefresh);
+          if (projects) gsap.set(projects, { clearProps: 'marginTop,transform,opacity' });
+        };
       });
 
       // Phones: no pin (the page uses scroll-snap there). The photos drift
@@ -136,7 +194,7 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div ref={rootRef} className="relative sm:pointer-events-none sm:z-[8]">
+    <div ref={rootRef} className="relative flow-root sm:pointer-events-none sm:z-[8]">
       <div ref={sceneRef} className="pointer-events-auto origin-center will-change-transform">
         {children}
       </div>
