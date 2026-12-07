@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import HeroCursorGlow from './HeroCursorGlow';
 import Typewriter from 'typewriter-effect';
-import HeroCafe, { CafeStrip } from './HeroCafe';
+import HeroCafe from './HeroCafe';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -149,7 +149,6 @@ export default function Hero() {
             )}
           </h2>
 
-          <CafeStrip />
         </div>
       </div>
 

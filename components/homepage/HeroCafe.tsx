@@ -12,7 +12,7 @@ const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap
  * "the leah café": the hero is a café counter. Work + school hang as order
  * tickets on the rail, the espresso machine sits on the counter, and the
  * pastry case / tip jar are the contact links. The scene shows at lg and up;
- * below lg the hero shows <CafeStrip /> instead.
+ * the phone hero is left plain on purpose (a separate phone design is planned).
  */
 
 export type Order = { name: string; year: string; detail: string };
@@ -259,47 +259,6 @@ export default function HeroCafe({ start }: { start: boolean }) {
       {/* counter */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-[20vh] h-[1.4rem] border-y-[3px] border-[#2b2a26] bg-[linear-gradient(#cfa676,#b98a5c)]" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[20vh] bg-[repeating-linear-gradient(90deg,#a87a4d_0_2.9rem,#9a6d43_2.9rem_3.1rem)]" />
-    </div>
-  );
-}
-
-/* ---------- below lg ---------- */
-
-export function CafeStrip() {
-  const plugs = [
-    { href: LINKS.linkedin, label: 'linkedin', icon: <FaLinkedin /> },
-    { href: LINKS.github, label: 'github', icon: <FaGithub /> },
-    { href: LINKS.email, label: 'email', icon: <FaEnvelope /> },
-    { href: '/resume', label: 'résumé', icon: <FaFileAlt /> },
-  ];
-  return (
-    <div data-no-glow className="lg:hidden mt-9">
-      <span className="font-mono text-[0.62rem] tracking-[0.22em] text-[#77726a]">ORDERS SO FAR</span>
-      <ol className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label="work and school">
-        {ORDERS.slice(2).map((o, i) => (
-          <li key={o.name} className="bg-[#fffdf8] px-3 pb-2.5 pt-2 shadow-[0_4px_10px_rgba(60,45,20,0.14)]" style={{ rotate: `${TILT[i] / 2}deg` }}>
-            <div className="flex justify-between font-mono text-[0.58rem] tracking-[0.12em] text-[#77726a]"><span>#0{i + 3}</span><span>{o.year}</span></div>
-            <div className={`${hand.className} text-[1.3rem] font-bold leading-none`}>{o.name}</div>
-          </li>
-        ))}
-        <li className="bg-[#fffdf8] px-3 pb-2.5 pt-2 outline-2 outline-dashed outline-[var(--color-accent)] -outline-offset-4" style={{ rotate: '-1deg' }}>
-          <div className="font-mono text-[0.58rem] tracking-[0.12em] text-[#77726a]">#07 · NEXT</div>
-          <div className={`${hand.className} text-[1.3rem] font-bold leading-none text-[var(--color-accent)]`}>your team</div>
-        </li>
-      </ol>
-      <div className="mt-6 flex flex-wrap gap-2.5">
-        {plugs.map((p, i) => (
-          <a
-            key={p.label}
-            href={p.href}
-            {...(p.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className={`${hand.className} inline-flex items-center gap-1.5 border-2 border-[#2b2a26] bg-[#fffdf8] px-3 pb-0.5 text-[1.2rem] font-bold text-[var(--color-accent)] shadow-[0_3px_0_#2b2a26]`}
-            style={{ rotate: `${[-2, 2, -1, 1][i]}deg` }}
-          >
-            <span className="text-[0.95rem]">{p.icon}</span>{p.label}
-          </a>
-        ))}
-      </div>
     </div>
   );
 }
