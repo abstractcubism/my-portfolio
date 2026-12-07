@@ -72,9 +72,9 @@ export default function ProjectsMenu() {
         {/* menu */}
         <div>
           <p className="text-center font-mono text-[0.6875rem] uppercase tracking-[0.35em] text-[#b7d9a8]">~ today&apos;s menu ~</p>
-          <h3 className="mb-8 text-center leading-none" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '3.25rem' }}>
-            the leah café
-          </h3>
+          <h2 className="mb-8 text-center leading-none" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '3.5rem' }}>
+            projects
+          </h2>
           <div role="tablist" aria-label="Projects">
             {ITEMS.map((x, k) => (
               <motion.button
@@ -131,13 +131,14 @@ export default function ProjectsMenu() {
               </div>
               <div data-pol-veil className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#3a3f44] via-[#5d5a52] to-[#8b8577] opacity-0 mix-blend-multiply" />
             </div>
-            <div data-pol-caption className="mt-3">
+            {/* fixed height so the board never resizes between projects */}
+            <div data-pol-caption className="mt-3 h-[8.5rem] overflow-hidden">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-3xl leading-none">{p.title.toLowerCase()}</span>
                 <AiFlag p={p} className="font-sans" />
               </div>
-              <p className="mt-2 font-sans text-[0.8125rem] leading-snug text-neutral-600">{p.description}</p>
-              {p.aiNote && <p className="mt-1 font-sans text-[0.6875rem] italic text-neutral-500">{p.aiNote}</p>}
+              <p className="mt-2 line-clamp-3 font-sans text-[0.8125rem] leading-snug text-neutral-600">{p.description}</p>
+              {p.aiNote && <p className="mt-1 truncate font-sans text-[0.6875rem] italic text-neutral-500">{p.aiNote}</p>}
             </div>
           </div>
           {/* keep every screenshot decoded so switching never waits on the network */}

@@ -169,7 +169,7 @@ export default function Projects() {
           className="max-md:contents md:relative md:flex md:h-[calc(100vh-64px)] md:flex-col md:justify-center md:bg-[var(--background)] md:motion-reduce:h-auto md:motion-reduce:py-20"
         >
         {/* Section label */}
-        <div data-projects-heading className="relative left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:pt-0">
+        <div data-projects-heading className="relative left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:hidden">
           <div className="max-w-5xl md:max-w-6xl md:px-6 mx-auto">
             <h2
               className="text-[var(--foreground)] leading-none"
@@ -284,7 +284,7 @@ export default function Projects() {
 
         {/* Tablet and up: the café menu of everything */}
         <div className="hidden md:block relative z-[8]">
-          <div className="relative z-[8] pt-8">
+          <div className="relative z-[8]">
             <ProjectsMenu />
           </div>
         </div>
