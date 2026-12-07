@@ -124,7 +124,7 @@ export default function DesktopProjects() {
       className="hidden desktop:relative desktop:flex desktop:min-h-[calc(100vh-4rem)] desktop:flex-col desktop:justify-center desktop:bg-[var(--background)] desktop:motion-reduce:py-20"
     >
       {/* Section label */}
-      <div data-projects-heading className="relative left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:pt-0">
+      <div data-projects-heading className="hidden">
         <div className="max-w-5xl md:max-w-6xl md:px-6 mx-auto">
           <h2
             className="text-[var(--foreground)] leading-none"
@@ -139,7 +139,7 @@ export default function DesktopProjects() {
           </h2>
         </div>
       </div>
-      <div className="relative z-[8] pt-8">
+      <div className="relative z-[8]">
         <ProjectsMenu />
       </div>
 
