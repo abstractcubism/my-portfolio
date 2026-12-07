@@ -149,7 +149,6 @@ export default function Hero() {
               </span>
             )}
           </h2>
-          <p className="mt-2 text-base md:text-lg text-[var(--muted-foreground)]">every stop on the line, i shipped something.</p>
 
           <div data-no-glow className="mt-7 flex flex-wrap items-center gap-3">
             <a
