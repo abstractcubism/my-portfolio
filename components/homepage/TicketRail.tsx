@@ -90,25 +90,48 @@ export const TICKETS: Ticket[] = [
 const TILT = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 2, -1];
 const num = (i: number) => `#${String(i + 1).padStart(2, '0')}`;
 
-function Label() {
+/** a push pin stuck in the cork */
+export function Pin({ color = '#d9534f', className = '' }: { color?: string; className?: string }) {
   return (
-    <div className="pointer-events-none relative z-30 px-6 pt-[7vh]">
-      <div className="mx-auto flex max-w-5xl items-baseline justify-between md:max-w-6xl md:px-6">
-        <h2
-          className="leading-none text-[#fbf6ea] [text-shadow:0_2px_10px_rgba(60,35,10,0.45)]"
-          style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(2.5rem, 5vw, 4rem)', letterSpacing: '-0.01em' }}
+    <span aria-hidden className={`pointer-events-none absolute z-40 block h-[1.15rem] w-[1.15rem] ${className}`}>
+      {/* shadow cast on the board */}
+      <span className="absolute left-[0.35rem] top-[0.45rem] h-[1rem] w-[1rem] rounded-full bg-[rgba(50,30,10,0.35)] blur-[2px]" />
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{ background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.85) 0 0.12rem, ${color} 0.3rem, color-mix(in oklab, ${color} 70%, black) 100%)` }}
+      />
+    </span>
+  );
+}
+
+function Header() {
+  return (
+    <div className="relative z-30 pl-[6vw] pt-[5vh]">
+      <h2
+        className="inline-block rotate-[-1.5deg] bg-[#fbfaf3] px-5 pb-2 pt-1 leading-none text-[#2b2a26] shadow-[0_6px_14px_rgba(60,35,10,0.3)]"
+        style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(2.2rem, 4.4vw, 3.6rem)', letterSpacing: '-0.01em' }}
+      >
+        experience &amp; education
+      </h2>
+      <Pin color="#4f8a3c" className="left-[calc(6vw+0.6rem)] top-[calc(5vh-0.4rem)]" />
+    </div>
+  );
+}
+
+function Footer() {
+  return (
+    <div className="pointer-events-none absolute bottom-[5vh] left-0 right-0 z-30 flex items-end justify-between px-[6vw]">
+      <span className={`${hand.className} rotate-[-2deg] bg-[#fbfaf3]/90 px-3 py-0.5 text-[1.5rem] text-[#2b2a26] shadow-[0_3px_8px_rgba(60,35,10,0.25)] motion-reduce:hidden`}>
+        keep scrolling →
+      </span>
+      <div className="relative">
+        <Pin color="#d9534f" className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
+        <Link
+          href="/about"
+          className={`${hand.className} pointer-events-auto block rotate-[2deg] bg-[#fbfaf3] px-6 pb-2 pt-3 text-[1.9rem] font-bold leading-none text-[#2b2a26] shadow-[0_8px_16px_rgba(60,35,10,0.35)] transition-transform hover:rotate-0 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]`}
         >
-          experience &amp; education
-        </h2>
-        <div className="flex items-center gap-6">
-          <span className="font-mono text-xs tracking-[0.2em] text-[#fbf6ea]/80 motion-reduce:hidden">keep scrolling →</span>
-          <Link
-            href="/about"
-            className={`${hand.className} pointer-events-auto inline-flex rotate-[-2deg] items-center gap-2 border-[3px] border-[#2b2a26] bg-[#fbfaf3] px-5 py-1.5 text-[1.7rem] font-bold leading-none text-[#2b2a26] shadow-[0_4px_0_#2b2a26] transition-transform hover:-translate-y-0.5 hover:rotate-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]`}
-          >
-            more about me <span aria-hidden>→</span>
-          </Link>
-        </div>
+          more about me →
+        </Link>
       </div>
     </div>
   );
@@ -169,24 +192,33 @@ function Receipt({ t, i }: { t: Ticket; i: number }) {
 }
 
 /* ── corkboard: cork speckle inside a wooden frame ── */
+const CORK_GRAIN = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">
+    <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="4" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0 0.09  0 0 0 -1.6 1.05"/></filter>
+    <rect width="100%" height="100%" filter="url(#g)"/>
+  </svg>`
+);
+const CORK_FLECK = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340">
+    <filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="9" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0.86  0 0 0 0 0.66  0 0 0 0 0.42  0 0 0 1.6 -0.85"/></filter>
+    <rect width="100%" height="100%" filter="url(#f)"/>
+  </svg>`
+);
 const CORK = {
-  backgroundColor: '#c99a63',
-  backgroundImage: [
-    'radial-gradient(circle at 20% 30%, rgba(90,55,20,0.35) 0 1px, transparent 1.5px)',
-    'radial-gradient(circle at 70% 60%, rgba(90,55,20,0.3) 0 1.2px, transparent 2px)',
-    'radial-gradient(circle at 40% 80%, rgba(255,235,200,0.35) 0 1px, transparent 1.6px)',
-    'radial-gradient(circle at 85% 15%, rgba(120,75,30,0.35) 0 2px, transparent 2.6px)',
-    'radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,225,180,0.25), transparent 70%)',
-  ].join(','),
-  backgroundSize: '7px 7px, 11px 11px, 9px 9px, 23px 23px, 100% 100%',
+  backgroundColor: '#b98551',
+  backgroundImage: `url("data:image/svg+xml,${CORK_GRAIN}"), url("data:image/svg+xml,${CORK_FLECK}"), radial-gradient(ellipse 80% 70% at 50% 40%, rgba(255,220,170,0.22), transparent 75%)`,
+  backgroundSize: '260px 260px, 340px 340px, 100% 100%',
   boxShadow: 'inset 0 0 0 0.9rem #6b4f3a, inset 0 0 0 1.05rem #4f3a2a, inset 0 0 3rem rgba(60,35,10,0.45)',
 } as const;
 
 export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivElement> }) {
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
-      <Label />
-      <div ref={trackRef} data-rail-track className="relative flex min-h-0 w-max flex-1 flex-col justify-center pb-[6vh] will-change-transform">
+      <Header />
+      <Footer />
+      <div ref={trackRef} data-rail-track className="relative mt-[3vh] flex w-max flex-col will-change-transform">
         <span
           aria-hidden="true"
           className="relative z-20 block h-7 rounded-full shadow-[0_10px_18px_rgba(60,35,10,0.35)]"
@@ -197,6 +229,8 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
             <li key={i} className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
               <span aria-hidden className="absolute left-1/2 top-0 z-30 h-6 w-6 -translate-x-1/2 rounded-full shadow-[0_3px_4px_rgba(0,0,0,0.4)]" style={BEARING} />
               <Receipt t={t} i={i} />
+              {i % 3 === 1 && <Pin color={['#e0b43a', '#4a7fc1', '#d9534f'][i % 3]} className="-bottom-12 left-[18%]" />}
+              {i % 4 === 3 && <Pin color="#4f8a3c" className="-bottom-20 right-[12%]" />}
             </li>
           ))}
           <li className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
@@ -206,7 +240,6 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
                 <div className="text-[0.8rem] tracking-[0.18em] text-[#6b6860]">ORDER {num(TICKETS.length)} · NEXT UP</div>
                 <div className={`${hand.className} mt-3 text-[3.3rem] font-bold leading-none text-[var(--color-accent)]`}>your team</div>
                 <div className={`${hand.className} mt-3 text-[1.8rem] leading-tight text-[#b0542e]`}>↙ this is where you come in</div>
-                <Link href="/about" className="mt-5 inline-block border-2 border-[#2b2a26] px-3 py-1 text-[0.75rem] shadow-[0_3px_0_#2b2a26] transition-transform hover:-translate-y-0.5">full story →</Link>
               </div>
               <Tape i={1} />
               <Image src="/stickers/profilesticker.png" alt="" width={130} height={130} className="absolute -bottom-8 -right-8 h-28 w-28 rotate-[-8deg] object-contain" />
