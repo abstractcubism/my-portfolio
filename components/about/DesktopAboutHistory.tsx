@@ -1,0 +1,242 @@
+'use client';
+
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
+import { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { motion, useReducedMotion } from 'motion/react';
+import { EDUCATION, EXPERIENCE } from '@/lib/aboutHistory';
+import WipeReveal from '@/components/WipeReveal';
+
+/** fade-up variant for an education row's parts */
+const rise = (delay: number) => ({
+  hidden: { opacity: 0, y: 14 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.5, delay, ease: 'easeOut' as const } },
+});
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const headingStyle: React.CSSProperties = {
+  fontFamily: 'var(--font-display)',
+  fontStyle: 'italic',
+  fontSize: 'clamp(2.5rem, 5vw, 4rem)',
+  letterSpacing: '-0.01em',
+};
+
+/**
+ * Full timeline. As you scroll, a green line draws down the timeline with a
+ * dot riding its tip; each role lights up and wipes in when the dot reaches
+ * it, and the big year on the left rail rolls to match.
+ */
+export default function DesktopAboutHistory() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const reduceMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(`${DESKTOP_LAYOUT_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        // Progress line + riding dot, scrubbed to scroll.
+        gsap.fromTo(
+          '[data-tl-progress]',
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: track, start: 'top 60%', end: 'bottom 60%', scrub: 0.6 },
+          }
+        );
+        gsap.fromTo(
+          '[data-tl-tip]',
+          { top: '0%' },
+          {
+            top: '100%',
+            ease: 'none',
+            scrollTrigger: { trigger: track, start: 'top 60%', end: 'bottom 60%', scrub: 0.6 },
+          }
+        );
+
+        gsap.utils.toArray<HTMLElement>('[data-tl-entry]').forEach((entry, i) => {
+          const node = entry.querySelector('[data-tl-node]');
+          const role = entry.querySelector('[data-tl-role]');
+          const rest = entry.querySelectorAll('[data-tl-rest]');
+
+          gsap.set(role, { clipPath: 'inset(-0.2em 100% -0.3em -0.1em)' });
+          gsap.set(rest, { opacity: 0, y: 14 });
+          gsap.set(node, { scale: 0.6, backgroundColor: 'var(--background)' });
+
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: entry,
+                start: 'top 60%',
+                toggleActions: 'play none none reverse',
+                onEnter: () => setActive(i),
+                onLeaveBack: () => setActive(Math.max(0, i - 1)),
+              },
+            })
+            .to(node, { scale: 1, backgroundColor: 'var(--color-accent)', duration: 0.3, ease: 'back.out(3)' })
+            .to(role, { clipPath: 'inset(-0.2em -0.5em -0.3em -0.1em)', duration: 0.6, ease: 'power3.out' }, 0.05)
+            .to(rest, { opacity: 1, y: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out' }, 0.2);
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative z-10 hidden desktop:block bg-[var(--background)] px-6 pb-8 pt-24 text-[var(--foreground)] transition-colors duration-500"
+    >
+      <div className="mx-auto max-w-5xl">
+        <h2 className="mb-14 leading-none text-[var(--foreground)]" style={headingStyle}>
+          <WipeReveal>experience</WipeReveal>
+        </h2>
+
+        <div className="grid gap-x-12 md:grid-cols-[13rem_1fr]">
+          {/* Sticky rolling year (desktop) */}
+          <div className="hidden md:block">
+            <div className="sticky top-32">
+              <div
+                className="relative h-[1.3em] overflow-hidden pr-[0.15em] leading-[1.15] text-[var(--color-accent)]"
+                style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '5.5rem' }}
+                aria-hidden="true"
+              >
+                <YearRoller year={EXPERIENCE[active].date.match(/\d{4}/)?.[0] ?? ''} />
+              </div>
+            </div>
+          </div>
+
+          {/* Timeline track */}
+          <div ref={trackRef} className="relative pl-10">
+            <span aria-hidden className="absolute bottom-2 left-[5px] top-2 w-px bg-[var(--border)]" />
+            <span
+              aria-hidden
+              data-tl-progress
+              className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-[var(--color-accent)]"
+            />
+            <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[11px]">
+              <span
+                data-tl-tip
+                className="absolute left-1/2 top-full h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-accent)] shadow-[0_0_0_5px_var(--color-accent-subtle)]"
+              />
+            </span>
+
+            {EXPERIENCE.map((item) => (
+              <article key={item.role + item.date} data-tl-entry className="relative pb-14 last:pb-2">
+                <span
+                  data-tl-node
+                  aria-hidden
+                  className="absolute -left-10 top-1 h-[11px] w-[11px] rounded-full border-2 border-[var(--color-accent)] bg-[var(--color-accent)]"
+                />
+                <p data-tl-rest className="mb-1 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">
+                  {item.date}
+                </p>
+                <h3 data-tl-role className="text-xl font-semibold text-[var(--color-accent)] md:text-2xl">
+                  {item.role}
+                </h3>
+                <p data-tl-rest className="text-[var(--muted-foreground)]">
+                  {item.org}
+                </p>
+                <ul className="mt-3 space-y-1.5 text-[var(--foreground)]">
+                  {item.bullets.map((b) => (
+                    <li data-tl-rest key={b} className="flex gap-2">
+                      <span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent)]" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        {/* Education */}
+        <h2 className="mb-10 mt-24 leading-none text-[var(--foreground)]" style={headingStyle}>
+          <WipeReveal>education</WipeReveal>
+        </h2>
+        <div className="grid md:grid-cols-2 md:divide-x md:divide-[var(--border)]">
+          {EDUCATION.map((item, i) => (
+            <motion.article
+              key={item.role}
+              initial={reduceMotion ? false : "hidden"}
+              whileInView="shown"
+              viewport={{ once: true, amount: 0.35 }}
+              className={`relative pb-14 ${i === 0 ? 'md:pr-12' : 'md:pl-12'} ${i > 0 ? 'max-md:border-t max-md:border-[var(--border)] max-md:pt-10' : ''}`}
+            >
+              {/* oversized outlined year, rising out of a mask */}
+              <div className="overflow-hidden pb-[0.18em] pr-[0.2em]" aria-hidden>
+                <motion.p
+                  variants={{ hidden: { y: '100%' }, shown: { y: '0%', transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } }}
+                  className="select-none leading-[0.85] text-transparent"
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontStyle: 'italic',
+                    fontSize: 'clamp(6rem, 13vw, 10rem)',
+                    WebkitTextStroke: '1.5px var(--color-accent)',
+                  }}
+                >
+                  {item.date.match(/\d{4}/)?.[0]}
+                </motion.p>
+              </div>
+
+              <motion.p variants={rise(0.2)} className="mt-4 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">
+                {item.date}
+              </motion.p>
+              <motion.h3
+                variants={{ hidden: { clipPath: 'inset(-0.2em 100% -0.3em -0.1em)' }, shown: { clipPath: 'inset(-0.2em -0.5em -0.3em -0.1em)', transition: { duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] } } }}
+                className="mt-1 leading-[1.05] text-[var(--foreground)]"
+                style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(1.875rem, 3vw, 2.5rem)' }}
+              >
+                {item.role}
+              </motion.h3>
+              <motion.p variants={rise(0.35)} className="mt-1 text-[var(--muted-foreground)]">
+                {item.org}
+              </motion.p>
+
+              <motion.p variants={rise(0.45)} className="mt-6 border-l-2 border-[var(--color-accent)] pl-4 text-lg leading-snug text-[var(--foreground)]">
+                {item.note}
+              </motion.p>
+              <motion.ul variants={rise(0.55)} className="mt-5 space-y-2 text-[var(--foreground)]">
+                {item.bullets.map((line) => (
+                  <li key={line} className="leading-snug">
+                    {line}
+                  </li>
+                ))}
+              </motion.ul>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Rolls the old year up and out, the new one up and in. */
+function YearRoller({ year }: { year: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const prev = useRef(year);
+
+  useGSAP(
+    () => {
+      if (prev.current === year || !ref.current) return;
+      prev.current = year;
+      gsap.fromTo(ref.current, { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.out' });
+    },
+    { dependencies: [year] }
+  );
+
+  return (
+    <span ref={ref} className="block">
+      {year}
+    </span>
+  );
+}

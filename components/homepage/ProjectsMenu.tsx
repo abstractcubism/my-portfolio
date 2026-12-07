@@ -1,0 +1,151 @@
+'use client';
+
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
+import { useRef, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { motion } from 'motion/react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { PROJECTS, type Project } from '@/lib/projects';
+import { hand } from './handFont';
+
+gsap.registerPlugin(useGSAP);
+
+/** one-line outcome shown on the menu's price line */
+const RESULT: Record<string, string> = {
+  reroot: 'top 5 @ techstart 2026',
+  'Portfolio Website': "you're looking at it",
+};
+
+const ITEMS = PROJECTS.filter((p) => !p.comingSoon).map((project) => ({
+  ...project,
+  images: project.title === 'reroot' ? ['/projects/reroot.jpg'] : ['/projects/portfolio.jpg'],
+})).sort((a, b) => Number(b.title === 'reroot') - Number(a.title === 'reroot'));
+
+function Shot({ p }: { p: Project }) {
+  const src = p.images[0];
+  return (
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-200">
+      {src ? (
+        <Image src={src} alt={`${p.title} screenshot`} fill sizes="22rem" className="object-cover object-left-top" />
+      ) : (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-center">
+          <span className="text-4xl text-[#4d7c2c]" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
+            {p.title.split(' ').map((w) => w[0]).join('').toLowerCase()}
+          </span>
+          <span className="font-mono text-[0.625rem] text-neutral-500">preview coming soon</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Café menu board; picking an item develops its polaroid preview. */
+export default function ProjectsMenu() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const p = ITEMS[active];
+
+  // every switch: polaroid drops in on its clip, then the film develops
+  useGSAP(
+    () => {
+      if (!window.matchMedia(`${DESKTOP_LAYOUT_QUERY} and (prefers-reduced-motion: no-preference)`).matches) return;
+      // quick swap: short drop, ~0.5s develop, caption right behind it
+      gsap
+        .timeline()
+        .fromTo('[data-pol]', { y: -16, rotate: -6, opacity: 0 }, { y: 0, rotate: -3, opacity: 1, duration: 0.3, ease: 'back.out(1.6)' })
+        .fromTo(
+          '[data-pol-film]',
+          { filter: 'blur(3px) saturate(0.2) brightness(1.3) sepia(0.3)' },
+          { filter: 'blur(0px) saturate(1) brightness(1) sepia(0)', duration: 0.5, ease: 'power2.out' },
+          0.05
+        )
+        .fromTo('[data-pol-veil]', { opacity: 0.6 }, { opacity: 0, duration: 0.45, ease: 'power2.out' }, 0.05)
+        .fromTo('[data-pol-caption]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.35, ease: 'power2.out' }, 0.1);
+    },
+    { dependencies: [active], scope: ref, revertOnUpdate: true }
+  );
+
+  return (
+    <div ref={ref} className="mx-auto max-w-6xl px-6">
+      <div data-board className="relative grid gap-10 rounded-[1.75rem] border-[0.625rem] border-[#6b4f3a] bg-[#1f2d24] p-8 text-[#f3efe2] shadow-2xl md:grid-cols-[1.25fr_1fr] md:p-10">
+        {/* menu */}
+        <div>
+          <p className="text-center font-mono text-[0.6875rem] uppercase tracking-[0.35em] text-[#b7d9a8]">~ today&apos;s menu ~</p>
+          <h3 className="mb-8 text-center leading-none" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '3.25rem' }}>
+            the leah café
+          </h3>
+          <div role="tablist" aria-label="Projects">
+            {ITEMS.map((x, k) => (
+              <motion.button
+                key={x.title}
+                type="button"
+                role="tab"
+                aria-selected={active === k}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 0.5, delay: k * 0.1, ease: 'easeOut' }}
+                onMouseEnter={() => setActive(k)}
+                onFocus={() => setActive(k)}
+                onClick={() => setActive(k)}
+                className={`mb-5 block w-full cursor-pointer text-left ${active === k ? '' : '[&>*]:opacity-60 hover:[&>*]:opacity-90'}`}
+              >
+                <div className="flex items-baseline gap-3">
+                  <span className="text-2xl" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
+                    {x.title.toLowerCase()}
+                  </span>
+                  {k === 0 && (
+                    <span className="rotate-[-4deg] rounded-full bg-[#b7d9a8] px-2 py-0.5 font-mono text-[0.5625rem] uppercase text-[#1f2d24]">house special</span>
+                  )}
+                  <span className="flex-1 translate-y-[-0.25rem] border-b-2 border-dotted border-[#f3efe2]/30" />
+                  <span className="font-mono text-xs text-[#b7d9a8]">{RESULT[x.title]}</span>
+                </div>
+                <p className="mt-1 flex items-center gap-2 font-mono text-[0.6875rem] text-[#f3efe2]/60">
+                  {x.tags.join(', ').toLowerCase()}
+                </p>
+              </motion.button>
+            ))}
+          </div>
+          <div className="mt-8 flex items-center justify-between gap-4">
+            <p className="font-mono text-[0.625rem] text-[#f3efe2]/45">hover or tap an item for a preview</p>
+            <Link href="/projects" className="font-mono text-xs text-[#b7d9a8] underline-offset-4 hover:underline">
+              all projects →
+            </Link>
+          </div>
+        </div>
+
+        {/* polaroid preview, clipped to the board */}
+        <div className={`relative flex flex-col items-center justify-center pt-6 ${hand.className}`}>
+          <span className="absolute left-1/2 top-0 z-20 h-12 w-4 -translate-x-1/2 rounded-sm bg-gradient-to-b from-[#c79b6d] to-[#8a6440] shadow-md" />
+          <div
+            key={p.title}
+            data-pol
+            className="w-full max-w-[22rem] bg-white p-3.5 pb-4 text-neutral-800 shadow-[0_0.875rem_2.5rem_rgba(0,0,0,0.45)]"
+            style={{ rotate: '-3deg' }}
+          >
+            <div className="relative">
+              <div data-pol-film>
+                <Shot p={p} />
+              </div>
+              <div data-pol-veil className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#3a3f44] via-[#5d5a52] to-[#8b8577] opacity-0 mix-blend-multiply" />
+            </div>
+            <div data-pol-caption className="mt-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-3xl leading-none">{p.title.toLowerCase()}</span>
+              </div>
+              <p className="mt-2 font-sans text-[0.8125rem] leading-snug text-neutral-600">{p.description}</p>
+            </div>
+          </div>
+          <Link
+            href={`/projects#project-${p.number}`}
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#b7d9a8] px-5 py-2 font-mono text-xs text-[#1f2d24] transition-transform hover:-translate-y-0.5"
+          >
+            view {p.title.toLowerCase()} →
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

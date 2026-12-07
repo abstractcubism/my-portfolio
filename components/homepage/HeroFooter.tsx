@@ -65,7 +65,7 @@ export default function Footer() {
               href="https://www.linkedin.com/in/leahhami"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors duration-200"
+              className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-wide text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors duration-200"
             >
               <FaLinkedin style={{ width: '0.85rem', height: '0.85rem' }} />
               LinkedIn
@@ -74,7 +74,7 @@ export default function Footer() {
               href="https://github.com/abstractcubism"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--color-accent)] hover:opacity-70 transition-opacity duration-200"
+              className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-wide text-[var(--color-accent)] hover:opacity-70 transition-opacity duration-200"
             >
               <FaGithub style={{ width: '0.85rem', height: '0.85rem' }} />
               GitHub
@@ -89,7 +89,7 @@ export default function Footer() {
             >
               leah hamilton
             </span>
-            <span className="font-mono text-[10px] text-[var(--muted-foreground)] opacity-60">
+            <span className="font-mono text-[0.625rem] text-[var(--muted-foreground)] opacity-60">
               © {new Date().getFullYear()}
             </span>
           </div>

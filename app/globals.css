@@ -1,6 +1,12 @@
 
 @import "tailwindcss";
 
+@custom-variant desktop {
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+
 :root {
   --radius: 0.625rem;
   --font-sans: 'Space Grotesk', 'Helvetica', 'Arial', sans-serif;
@@ -153,5 +159,40 @@ html[data-intro-done] .intro-overlay {
 @media (scripting: none) {
   .intro-overlay {
     display: none;
+  }
+}
+
+/* Large-screen scaling.
+   Tailwind sizes (text, spacing, max-w-*) are all rem-based, so growing the
+   root font size scales type, spacing and container widths together, like a
+   gentle browser zoom. 16px up to 1440px wide; above that it tracks the
+   smaller of width (16px per 1440px) and height (16px per 900px) so ultrawide
+   monitors don't blow up vertically. Capped at 24px (1.5x). */
+@media (min-width: 1440px) and (hover: hover) and (pointer: fine) {
+  html {
+    font-size: clamp(16px, min(1.1111vw, 1.7778vh), 24px);
+  }
+}
+
+@keyframes scroll-cue {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  70% { transform: translate(-50%, 0.85rem); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 0; }
+}
+
+/* hero café: steam + espresso drip */
+.cafe-steam { opacity: 0; animation: cafe-steam 3s ease-in-out infinite; }
+.cafe-drip { animation: cafe-drip 0.8s linear infinite; }
+@keyframes cafe-steam { 0% { opacity: 0; transform: translateY(10px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-40px); } }
+@keyframes cafe-drip { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cafe-steam, .cafe-drip { animation: none; } .cafe-steam { opacity: .4; } }
+.cafe-ring { animation: cafe-ring 0.5s ease-in-out; transform-origin: 50% 90%; }
+.cafe-ding { animation: cafe-ding 0.9s ease-out forwards; }
+@keyframes cafe-ring { 0%,100% { rotate: 0deg; } 20% { rotate: -12deg; } 45% { rotate: 10deg; } 70% { rotate: -6deg; } }
+@keyframes cafe-ding { 0% { opacity: 0; transform: translate(-50%, 0.4rem) rotate(-6deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -1rem) rotate(-6deg); } }
+
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  html, body {
+    overflow-x: clip;
   }
 }

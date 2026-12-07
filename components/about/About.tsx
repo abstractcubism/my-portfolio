@@ -7,8 +7,18 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { MdOutlineEmail } from 'react-icons/md';
 
 import History from './AboutHistory';
+import DesktopAboutHistory from './DesktopAboutHistory';
+import StickerSwapHeadline, { type StickerWord } from '@/components/StickerSwapHeadline';
 import TechStack from './AboutTechStack';
 import Interests from './AboutInterests';
+
+const STICKER_WORDS: StickerWord[] = [
+  { word: 'designer', sticker: '/stickers/adobesticker.png', alt: 'Adobe sticker' },
+  { word: 'concert-goer', sticker: '/stickers/TAMEIMPALASTICKER.png', alt: 'Tame Impala sticker' },
+  { word: 'matcha enjoyer', sticker: '/stickers/matchasticker.png', alt: 'Matcha sticker' },
+  { word: 'gamer', sticker: '/stickers/profilesticker.png', alt: 'Overwatch Juno sticker' },
+  { word: 'foodie', sticker: '/stickers/recieptsticker.png', alt: 'Restaurant receipt sticker' },
+];
 
 type Polaroid = {
   src: string;
@@ -104,7 +114,7 @@ export default function About() {
             data-no-glow="true"
             className="relative z-20 flex flex-col items-start gap-6"
           >
-            <div className="relative z-20 mx-auto h-[430px] w-full max-w-[38rem] isolate md:h-[500px] overflow-hidden">
+            <div className="relative z-20 mx-auto h-[26.875rem] w-full max-w-[38rem] isolate md:h-[31.25rem] overflow-hidden">
               <motion.div
                 className="pointer-events-none absolute left-[8%] top-[10%] h-28 w-28 rounded-full bg-[var(--color-accent-subtle)] blur-3xl"
                 animate={shouldReduceMotion ? undefined : { scale: [1, 1.16, 1], opacity: [0.55, 0.8, 0.55] }}
@@ -182,13 +192,19 @@ export default function About() {
           </motion.div>
 
           <motion.div {...fade(0.12)} className="space-y-5">
+            <StickerSwapHeadline
+              lead="certified"
+              words={STICKER_WORDS}
+              className="hidden pb-2 text-[clamp(2.4rem,4.5vw,3.75rem)] leading-[1.1] text-[var(--foreground)] desktop:block"
+              style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}
+            />
             <motion.p
               className="text-lg leading-relaxed text-[var(--foreground)]"
               initial={shouldReduceMotion ? undefined : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: 'easeOut' }}
             >
-              I&apos;m a junior at Rutgers University studying Computer Science and Business Analytics &amp; IT (BAIT). I am a fast learner, and love the ability to solve complex puzzles through programming.
+              I&apos;m a senior at Rutgers University (graduating May 2027) studying Computer Science and Business Analytics &amp; IT (BAIT), and an AI &amp; Enterprise Data Analytics intern at Macy&apos;s. I am a fast learner, and love the ability to solve complex puzzles through programming.
             </motion.p>
             <motion.p
               className="leading-relaxed text-[var(--muted-foreground)]"
@@ -238,7 +254,10 @@ export default function About() {
         </div>
       </section>
       
-      <History />
+      <div id="timeline" className="scroll-mt-24">
+        <History />
+        <DesktopAboutHistory />
+      </div>
       <TechStack />
       <Interests />
     </div>

@@ -12,7 +12,7 @@ export default function ResumePreview({ src }: { src: string }) {
 
   if (!showFrame) {
     return (
-      <div className="flex h-[calc(100dvh-7.75rem)] min-h-[720px] w-full items-center justify-center bg-white">
+      <div className="flex h-[calc(100dvh-7.75rem)] min-h-[45rem] w-full items-center justify-center bg-white">
         <div className="h-12 w-48 animate-pulse rounded-full bg-[var(--border)]" />
       </div>
     );
@@ -22,7 +22,7 @@ export default function ResumePreview({ src }: { src: string }) {
     <iframe
       title="Resume PDF preview"
       src={src}
-      className="h-[calc(100dvh-7.75rem)] min-h-[720px] w-full bg-white"
+      className="h-[calc(100dvh-7.75rem)] min-h-[45rem] w-full bg-white"
     />
   );
 }

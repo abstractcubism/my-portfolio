@@ -19,7 +19,7 @@ export default function FooterBottom() {
           href="https://www.linkedin.com/in/leahhami"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--color-accent)] transition-opacity duration-200 hover:opacity-70"
+          className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-wide text-[var(--color-accent)] transition-opacity duration-200 hover:opacity-70"
           whileHover={iconHoverAnimation}
         >
           <FaLinkedin style={{ width: '0.85rem', height: '0.85rem' }} />
@@ -30,7 +30,7 @@ export default function FooterBottom() {
           target="_blank"
           rel="noopener noreferrer"
           data-no-glow="true"
-          className="flex items-center gap-2 font-mono text-[11px] tracking-wide text-[var(--color-accent)] transition-opacity duration-200 hover:opacity-70"
+          className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-wide text-[var(--color-accent)] transition-opacity duration-200 hover:opacity-70"
           whileHover={iconHoverAnimation}
         >
           <FaGithub style={{ width: '0.85rem', height: '0.85rem' }} />
@@ -49,7 +49,7 @@ export default function FooterBottom() {
         >
           leah hamilton
         </span>
-        <span className="font-mono text-[10px] text-[var(--color-accent)] opacity-60">
+        <span className="font-mono text-[0.625rem] text-[var(--color-accent)] opacity-60">
           (c) {new Date().getFullYear()}
         </span>
       </div>

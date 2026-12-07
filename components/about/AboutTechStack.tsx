@@ -91,7 +91,7 @@ export default function TechStack() {
             >
               {/* Category label */}
               <span
-                className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--muted-foreground)] pt-0.5 opacity-70 group-hover:opacity-100 group-hover:text-[var(--color-accent)] transition-all duration-300"
+                className="font-mono text-[0.625rem] tracking-[0.2em] uppercase text-[var(--muted-foreground)] pt-0.5 opacity-70 group-hover:opacity-100 group-hover:text-[var(--color-accent)] transition-all duration-300"
               >
                 {row.category}
               </span>
