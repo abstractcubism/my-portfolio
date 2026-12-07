@@ -29,6 +29,7 @@ const PHOTOS: GalleryPhoto[] = [
   { src: '/bloomberg.jpg', caption: 'bloomberg: women in data 2025', w: 2000, h: 1333, layer: 3, pos: { right: '7%', top: '16%' }, width: 14, rot: 4 },
   { src: '/rerootPresentation.JPEG', caption: 'techstart competition 2026', w: 1450, h: 1260, layer: 2, pos: { left: '13%', bottom: '9%' }, width: 11, rot: -6 },
   { src: '/startup2025.jpg', caption: 'startup grind 2025', w: 3600, h: 2399, layer: 1, pos: { left: '41%', bottom: '5%' }, width: 9, rot: 3 },
+  { src: '/macys.jpg', caption: "macy's mtech", w: 1200, h: 1600, layer: 2, pos: { left: '48%', top: '36%' }, width: 8, rot: 3 },
   { src: '/microsoftRSVP.jpg', caption: 'microsoft 2024', w: 4032, h: 3024, layer: 3, pos: { right: '11%', bottom: '7%' }, width: 15, rot: -3 },
 ];
 
