@@ -6,7 +6,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { PROJECTS } from '@/lib/projects';
-import WipeReveal from '@/components/WipeReveal';
 import ProjectsMenu from './ProjectsMenu';
 import AiFlag from '@/components/AiFlag';
 
@@ -77,7 +76,7 @@ export default function Projects() {
                 letterSpacing: '-0.01em',
               }}
             >
-              <WipeReveal>projects</WipeReveal>
+              projects
             </h2>
           </div>
         </div>

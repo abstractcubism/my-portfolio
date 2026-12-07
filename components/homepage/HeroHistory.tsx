@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import WipeReveal from '@/components/WipeReveal';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
@@ -71,7 +70,7 @@ export default function HeroHistory() {
               lineHeight: 1,
             }}
           >
-            <WipeReveal>experience &amp; education</WipeReveal>
+            experience &amp; education
           </h2>
           <Link
             href="/about"
