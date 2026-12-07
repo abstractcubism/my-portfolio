@@ -7,6 +7,12 @@
   }
 }
 
+@custom-variant mobile {
+  @media not all and (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+
 :root {
   --radius: 0.625rem;
   --font-sans: 'Space Grotesk', 'Helvetica', 'Arial', sans-serif;

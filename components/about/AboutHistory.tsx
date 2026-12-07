@@ -1,59 +1,70 @@
-"use client";
-import { motion } from "motion/react";
-import { EDUCATION, EXPERIENCE } from "@/lib/aboutHistory";
+import Link from 'next/link';
+import { FaArrowDown, FaArrowRight } from 'react-icons/fa';
+import { EDUCATION, EXPERIENCE } from '@/lib/aboutHistory';
+import s from '@/components/mobile/CafeMobile.module.css';
 
-const entries = [EDUCATION[0], ...EXPERIENCE, EDUCATION[1]];
+type Entry = (typeof EXPERIENCE)[number];
 
-export default function History() {
+const highlights = EXPERIENCE
+  .filter((entry, i, entries) => entries.findIndex(earlier => earlier.org === entry.org) === i)
+  .slice(0, 2);
+
+function TicketLabel({ entry }: { entry: Entry }) {
   return (
-    <section className="desktop:hidden px-6 pb-8 pt-24 scroll-mt-24 bg-[var(--background)] text-[var(--foreground)] relative z-10 overflow-hidden transition-colors duration-500">
-      <div className="max-w-4xl mx-auto">
-        <h2
-          className="text-[var(--foreground)] leading-none mb-12"
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontStyle: 'italic',
-            fontSize: 'clamp(2.5rem, 5vw, 4rem)',
-            letterSpacing: '-0.01em',
-          }}
-        >
-          experience &amp; education
-        </h2>
+    <span className="grid min-w-0 gap-1">
+      <span className="font-mono text-[0.68rem] tracking-wide text-[#665543]">{entry.date}</span>
+      <strong className="text-sm leading-snug text-[#33462b]">{entry.role}</strong>
+      <span className="text-sm leading-snug">{entry.org}</span>
+    </span>
+  );
+}
 
-        {entries.map((item, index) => (
-          <motion.div
-            key={item.date}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.5, delay: index * 0.04, ease: 'easeOut' }}
-            className="group grid grid-cols-[2.5rem_1fr] gap-x-6 py-8 border-t border-[var(--border)]"
-          >
-            <span
-              className="font-mono text-sm pt-0.5 text-[var(--color-accent)] tabular-nums"
-              aria-hidden
-            >
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <div>
-              <span className="inline-block font-mono text-xs text-[var(--muted-foreground)] tracking-wide mb-2">
-                {item.date}
-              </span>
-              <div>
-                <h3 className="text-lg font-semibold text-[var(--color-accent)]">{item.role}</h3>
-                <p className="text-[var(--muted-foreground)]">{item.org}</p>
-                {item.note && <p className="italic text-[var(--muted-foreground)]">{item.note}</p>}
-                <ul className="list-disc list-inside text-[var(--foreground)] mt-2 space-y-1">
-                  {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-                </ul>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+function TicketDetails({ entry }: { entry: Entry }) {
+  return (
+    <details className={s.receipt}>
+      <summary className="group flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <TicketLabel entry={entry} />
+        <FaArrowDown aria-hidden="true" size={12} className="shrink-0 text-[#355233] group-open:rotate-180" />
+      </summary>
+      {entry.note && <p className="mt-3 text-sm italic text-[#604f3f]">{entry.note}</p>}
+      <ul className="mt-3 list-disc space-y-1.5 border-t border-dashed border-[#ad987d] pl-4 pt-3 text-sm leading-relaxed">
+        {entry.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}
+      </ul>
+    </details>
+  );
+}
 
-        <div className="border-t border-[var(--border)]" />
+export function MobileExperiencePreview() {
+  return (
+    <section aria-labelledby="mobile-experience-preview" className={`${s.pageWidth} py-8 desktop:hidden`}>
+      <div className={s.cork}>
+        <h2 id="mobile-experience-preview" className={`${s.corkTitle} mb-5`}>experience</h2>
+        <ul className={s.receiptList}>
+          {highlights.map(entry => (
+            <li key={entry.org} className={s.receipt}><TicketLabel entry={entry} /></li>
+          ))}
+        </ul>
+        <Link href="/about#timeline" className={`${s.contactLink} mt-3 font-mono text-xs font-medium`}>
+          experience &amp; education <FaArrowRight aria-hidden="true" size={12} />
+        </Link>
       </div>
     </section>
   );
 }
 
+export default function AboutHistory() {
+  return (
+    <section aria-labelledby="mobile-about-experience" className={`${s.pageWidth} py-8 desktop:hidden`}>
+      <div className={s.cork}>
+        <h2 id="mobile-about-experience" className={`${s.corkTitle} mb-5`}>experience</h2>
+        <div className={s.receiptList}>
+          {EXPERIENCE.map(entry => <TicketDetails key={entry.date} entry={entry} />)}
+        </div>
+        <h2 className={`${s.corkTitle} mb-5 mt-8`}>education</h2>
+        <div className={s.receiptList}>
+          {EDUCATION.map(entry => <TicketDetails key={entry.date} entry={entry} />)}
+        </div>
+      </div>
+    </section>
+  );
+}

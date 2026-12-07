@@ -1,6 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
+import { MobileProjectCard, MobileProjectsMenu } from '@/components/mobile/MobileProjects';
 import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -42,119 +44,127 @@ function CharReveal({ text, className }: { text: string; className?: string }) {
 
 export default function ProjectsClient() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [desktopMedia, setDesktopMedia] = useState(false);
 
   useGSAP(
     () => {
       const root = containerRef.current!;
 
-      // ── Hero ─────────────────────────────────────────────────────────
-      gsap.fromTo(
-        root.querySelectorAll('.hero-title .char-inner'),
-        { yPercent: 115 },
-        { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.025, delay: 0.05 }
-      );
-      gsap.fromTo(
-        root.querySelectorAll('.hero-fade'),
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.28 }
-      );
-      gsap.fromTo('.scroll-hint', { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.6 });
-      gsap.to('.scroll-hint', {
-        y: 8, repeat: -1, yoyo: true, duration: 1, ease: 'sine.inOut', delay: 1.2,
-      });
+      const media = gsap.matchMedia();
+      media.add(DESKTOP_LAYOUT_QUERY, () => {
+        setDesktopMedia(true);
 
-      // ── Per-section ───────────────────────────────────────────────────
-      root.querySelectorAll<HTMLElement>('.project-section').forEach((section) => {
-        const ghostNum  = section.querySelector('.ghost-num');
-        const chars     = section.querySelectorAll('.proj-title .char-inner');
-        const numLabel  = section.querySelector('.proj-num-label');
-        const rule      = section.querySelector('.proj-rule');
-        const desc      = section.querySelector('.proj-desc');
-        const details   = section.querySelector('.proj-details');
-        const tags      = section.querySelectorAll('.proj-tag');
-        const links     = section.querySelector('.proj-links');
-        const mediaWrap = section.querySelector('.media-wrap');
-        const mediaReveal = section.querySelector('.media-reveal');
-
-        // Ghost number parallax — independent, scrubbed
-        if (ghostNum) {
-          gsap.to(ghostNum, {
-            y: -120,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 2.5,
-            },
-          });
-        }
-
-        // Everything else fires together in one timeline
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 82%',
-            toggleActions: 'play none none none',
-          },
+        // ── Hero ─────────────────────────────────────────────────────────
+        gsap.fromTo(
+          root.querySelectorAll('.hero-title .char-inner'),
+          { yPercent: 115 },
+          { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.025, delay: 0.05 }
+        );
+        gsap.fromTo(
+          root.querySelectorAll('.hero-fade'),
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.28 }
+        );
+        gsap.fromTo('.scroll-hint', { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.6 });
+        gsap.to('.scroll-hint', {
+          y: 8, repeat: -1, yoyo: true, duration: 1, ease: 'sine.inOut', delay: 1.2,
         });
 
-        tl
-          // Media panel slides up and fades in
-          .fromTo(mediaWrap,
-            { y: 48, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
-            0
-          )
-          // Wipe overlay peels away from right → reveals media
-          .fromTo(mediaReveal,
-            { scaleX: 1 },
-            { scaleX: 0, duration: 1.2, ease: 'expo.inOut', transformOrigin: 'right center' },
-            0.25
-          )
-          // Number label slides in
-          .fromTo(numLabel,
-            { opacity: 0, x: -18 },
-            { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' },
-            0
-          )
-          // Title — char mask-reveal
-          .fromTo(chars,
-            { yPercent: 115 },
-            { yPercent: 0, duration: 0.85, ease: 'power4.out', stagger: 0.022 },
-            0.14
-          )
-          // Rule draws left → right
-          .fromTo(rule,
-            { scaleX: 0 },
-            { scaleX: 1, duration: 0.75, ease: 'power3.inOut', transformOrigin: 'left center' },
-            0.52
-          )
-          // Description fades up
-          .fromTo(desc,
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
-            0.6
-          )
-          // Details fades up
-          .fromTo(details,
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
-            0.7
-          )
-          // Tags pop in with stagger
-          .fromTo(tags,
-            { y: 12, opacity: 0, scale: 0.82 },
-            { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', stagger: 0.055 },
-            0.76
-          )
-          // Links fade
-          .fromTo(links ?? [],
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
-            0.96
-          );
+        // ── Per-section ───────────────────────────────────────────────────
+        root.querySelectorAll<HTMLElement>('.project-section').forEach((section) => {
+          const ghostNum  = section.querySelector('.ghost-num');
+          const chars     = section.querySelectorAll('.proj-title .char-inner');
+          const numLabel  = section.querySelector('.proj-num-label');
+          const rule      = section.querySelector('.proj-rule');
+          const desc      = section.querySelector('.proj-desc');
+          const details   = section.querySelector('.proj-details');
+          const tags      = section.querySelectorAll('.proj-tag');
+          const links     = section.querySelector('.proj-links');
+          const mediaWrap = section.querySelector('.media-wrap');
+          const mediaReveal = section.querySelector('.media-reveal');
+
+          // Ghost number parallax — independent, scrubbed
+          if (ghostNum) {
+            gsap.to(ghostNum, {
+              y: -120,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 2.5,
+              },
+            });
+          }
+
+          // Everything else fires together in one timeline
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 82%',
+              toggleActions: 'play none none none',
+            },
+          });
+
+          tl
+            // Media panel slides up and fades in
+            .fromTo(mediaWrap,
+              { y: 48, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
+              0
+            )
+            // Wipe overlay peels away from right → reveals media
+            .fromTo(mediaReveal,
+              { scaleX: 1 },
+              { scaleX: 0, duration: 1.2, ease: 'expo.inOut', transformOrigin: 'right center' },
+              0.25
+            )
+            // Number label slides in
+            .fromTo(numLabel,
+              { opacity: 0, x: -18 },
+              { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' },
+              0
+            )
+            // Title — char mask-reveal
+            .fromTo(chars,
+              { yPercent: 115 },
+              { yPercent: 0, duration: 0.85, ease: 'power4.out', stagger: 0.022 },
+              0.14
+            )
+            // Rule draws left → right
+            .fromTo(rule,
+              { scaleX: 0 },
+              { scaleX: 1, duration: 0.75, ease: 'power3.inOut', transformOrigin: 'left center' },
+              0.52
+            )
+            // Description fades up
+            .fromTo(desc,
+              { y: 22, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+              0.6
+            )
+            // Details fades up
+            .fromTo(details,
+              { y: 22, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
+              0.7
+            )
+            // Tags pop in with stagger
+            .fromTo(tags,
+              { y: 12, opacity: 0, scale: 0.82 },
+              { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', stagger: 0.055 },
+              0.76
+            )
+            // Links fade
+            .fromTo(links ?? [],
+              { opacity: 0, y: 8 },
+              { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
+              0.96
+            );
+        });
+        return () => setDesktopMedia(false);
       });
+      return () => media.revert();
     },
     { scope: containerRef }
   );
@@ -163,8 +173,10 @@ export default function ProjectsClient() {
     <div ref={containerRef} id="projects-page">
       <main className="text-[var(--foreground)]">
 
+        <MobileProjectsMenu />
+
         {/* ── Hero ──────────────────────────────────────────────────────── */}
-        <section id="hero" className="relative flex flex-col justify-center min-h-[65vh] border-b border-[var(--border)] px-8 md:px-20 pt-32 pb-20">
+        <section id="hero" className="relative hidden flex-col justify-center desktop:flex min-h-[65vh] border-b border-[var(--border)] px-8 md:px-20 pt-32 pb-20">
           {/* Ambient glow */}
           <div
             className="pointer-events-none absolute -top-40 -left-24 w-[65vw] h-[65vw] rounded-full opacity-25 blur-[130px]"
@@ -218,11 +230,11 @@ export default function ProjectsClient() {
           <section
             key={project.number}
             id={`project-${project.number}`}
-            className="project-section relative z-[7] overflow-hidden border-b border-[var(--border)] bg-[var(--background)] px-8 md:px-20 py-28 md:py-40"
+            className={`project-section relative z-[7] bg-[var(--background)] mobile:scroll-mt-24 desktop:overflow-hidden desktop:border-b desktop:border-[var(--border)] desktop:px-20 desktop:py-40 ${project.comingSoon ? "hidden desktop:block" : ""}`}
           >
             {/* Massive ghost number — parallaxes upward on scroll */}
             <div
-              className="ghost-num pointer-events-none absolute select-none text-[var(--color-accent)]"
+              className="ghost-num pointer-events-none absolute hidden select-none desktop:block text-[var(--color-accent)]"
               style={{
                 fontFamily: 'var(--font-display)',
                 fontStyle: 'italic',
@@ -237,7 +249,7 @@ export default function ProjectsClient() {
               {+project.number}
             </div>
 
-            <div className="relative mx-auto max-w-7xl grid gap-14 lg:gap-24 lg:grid-cols-2 items-center">
+            <div className="relative mx-auto hidden max-w-7xl items-center gap-14 desktop:grid lg:grid-cols-2 lg:gap-24">
 
               {/* ── Content ── */}
               <div className={`space-y-7 ${i % 2 === 1 ? 'lg:order-2' : 'lg:order-1'}`}>
@@ -349,7 +361,7 @@ export default function ProjectsClient() {
                   {/* Actual media */}
                   {project.video ? (
                     <video
-                      src={project.video}
+                      src={desktopMedia ? project.video : undefined}
                       autoPlay
                       muted
                       loop
@@ -471,11 +483,12 @@ export default function ProjectsClient() {
                 </p>
               </div>
             </div>
+            {!project.comingSoon && <MobileProjectCard project={project} />}
           </section>
         ))}
       </main>
 
-      <footer className="relative z-[5] px-8 md:px-20 pb-14 pt-20 bg-[var(--background)]">
+      <footer className="relative z-[5] px-8 md:px-20 pb-14 pt-20 bg-[var(--background)] mobile:pt-5">
         <div className="mx-auto max-w-7xl">
           <FooterBottom />
         </div>

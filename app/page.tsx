@@ -1,9 +1,9 @@
 import Hero from '@/components/homepage/Hero';
 import HeroGallery from '@/components/homepage/HeroGallery';
 import DesktopProjects from '@/components/homepage/DesktopProjects';
-import History from '@/components/homepage/HeroHistory';
+import { MobileExperiencePreview } from '@/components/about/AboutHistory';
 import TechStack from '@/components/homepage/HeroTechStack';
-import Projects from '@/components/homepage/HeroProjects';
+import { MobileProjectsMenu } from '@/components/mobile/MobileProjects';
 import Footer from '@/components/homepage/HeroFooter';
 
 export default function HomePage() {
@@ -14,15 +14,14 @@ export default function HomePage() {
           <Hero />
         </HeroGallery>
       </div>
-      <div className="desktop:order-2">
-        <TechStack>
-          <History />
-        </TechStack>
-      </div>
       <section id="projects" className="desktop:order-1">
         <DesktopProjects />
-        <Projects />
+        <MobileProjectsMenu onHome />
       </section>
+      <div className="desktop:order-2">
+        <MobileExperiencePreview />
+        <TechStack />
+      </div>
       <div className="desktop:order-3">
         <Footer />
       </div>
