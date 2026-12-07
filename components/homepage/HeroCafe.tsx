@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Caveat } from 'next/font/google';
 import gsap from 'gsap';
 import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
@@ -179,21 +179,46 @@ function PastryCase() {
   );
 }
 
+/** a little desk-bell "ding", synthesized so there's no audio file to load */
+function playDing() {
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return;
+  const ctx = new AC();
+  const now = ctx.currentTime;
+  const out = ctx.createGain();
+  out.gain.value = 0.22;
+  out.connect(ctx.destination);
+  // bell partials: fundamental plus slightly inharmonic overtones
+  [[1568, 1], [3920, 0.45], [5480, 0.22], [7840, 0.1]].forEach(([f, a]) => {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(a, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + (f < 2000 ? 1.6 : 0.7));
+    o.connect(g).connect(out);
+    o.start(now);
+    o.stop(now + 1.7);
+  });
+  setTimeout(() => ctx.close(), 1900);
+}
+
 function Bell() {
   const [ding, setDing] = useState(0);
   return (
     <button
       type="button"
-      onClick={() => setDing(d => d + 1)}
+      onClick={() => { setDing(d => d + 1); playDing(); }}
       aria-label="ring the bell"
-      className="group relative flex flex-col items-center outline-none"
+      className="group relative flex translate-y-[4px] flex-col items-center outline-none"
     >
       {ding > 0 && (
         <span key={ding} aria-hidden="true" className={`${hand.className} cafe-ding absolute -top-[2.4rem] left-1/2 whitespace-nowrap text-[1.4rem] font-bold text-[#b0542e]`}>
           ding!
         </span>
       )}
-      <svg key={`b${ding}`} viewBox="0 0 70 50" className={`w-[3.6rem] ${ding ? 'cafe-ring' : ''} group-hover:-rotate-6 transition-transform group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]`}>
+      <svg key={`b${ding}`} viewBox="0 0 70 46" className={`block w-[3.6rem] ${ding ? 'cafe-ring' : ''} group-hover:-rotate-6 transition-transform group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]`}>
         <rect x="31" y="4" width="8" height="6" rx="2" fill="#dcd8cf" stroke={INK} strokeWidth="3" />
         <path d="M10 38 Q10 12 35 10 Q60 12 60 38z" fill="#e2c46a" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M20 30 Q22 18 32 16" stroke="#fff3c4" strokeWidth="3" fill="none" strokeLinecap="round" />
@@ -235,26 +260,7 @@ function Radio() {
 
 
 
-/* ---------- back wall options ---------- */
-
-const doodles = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='220' height='180' viewBox='0 0 220 180' fill='none' stroke='#23661a' stroke-opacity='0.38' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
-<g transform='translate(20 22) rotate(-12)'><path d='M0 30 q14 -30 28 0'/><path d='M14 30 v24'/><path d='M4 8 q10 -10 20 0 M8 14 q6 -6 12 0'/></g>
-<g transform='translate(120 18) rotate(8)'><path d='M0 18 h34 l-4 26 h-26z'/><path d='M34 24 q10 2 0 12'/><path d='M10 10 q-3 -6 2 -10 M20 10 q-3 -6 2 -10'/></g>
-<g transform='translate(70 100) rotate(-6)'><path d='M0 20 q20 -26 40 0 q-20 22 -40 0z'/><path d='M0 20 h40'/></g>
-<g transform='translate(160 110) rotate(14)'><path d='M0 0 v40 M-8 10 q8 4 8 -6 M8 22 q-8 4 -8 -6 M-8 30 q8 4 8 -6'/></g>
-<circle cx='40' cy='150' r='2.5'/><circle cx='196' cy='70' r='2.5'/><circle cx='100' cy='60' r='2'/>
-</svg>`);
-
-function Mug({ c, r }: { c: string; r: number }) {
-  return (
-    <svg viewBox="0 0 40 46" className="w-[2.6rem]" style={{ rotate: `${r}deg` }} aria-hidden="true">
-      <path d="M20 0 v8" stroke={INK} strokeWidth="2.5" />
-      <path d="M6 10 h26 v22 q0 10 -13 10 q-13 0 -13 -10z" fill={c} stroke={INK} strokeWidth="3" />
-      <path d="M32 16 q8 0 8 7 q0 7 -8 7" fill="none" stroke={INK} strokeWidth="3" />
-    </svg>
-  );
-}
-
+/** green pendant lamp hanging from the top of the hero, with a soft glow */
 function Lamp({ x, h }: { x: string; h: string }) {
   return (
     <div className="absolute top-0 flex flex-col items-center" style={{ left: x }} aria-hidden="true">
@@ -268,81 +274,10 @@ function Lamp({ x, h }: { x: string; h: string }) {
   );
 }
 
-function Wall({ variant }: { variant: string }) {
-  const band = 'absolute inset-x-0 bottom-[calc(20vh+1.4rem)]';
-  if (variant === 'tiles') {
-    return <div aria-hidden="true" className={`${band} h-[25vh]`} style={{ backgroundColor: '#eef0e4', backgroundImage: 'linear-gradient(#d9dccb 2px,transparent 2px),linear-gradient(90deg,#d9dccb 2px,transparent 2px)', backgroundSize: '4rem 2rem' }} />;
-  }
-  if (variant === 'pegboard') {
-    return (
-      <div aria-hidden="true" className={`${band} h-[27vh] border-t-[3px] border-[#2b2a26]`} style={{ backgroundColor: '#dcc29b', backgroundImage: 'radial-gradient(#9a7a52 2.2px, transparent 2.6px)', backgroundSize: '1.6rem 1.6rem' }}>
-        <div className="absolute left-[30vw] top-[1.2rem] flex gap-3"><Mug c="#fffdf8" r={-4} /><Mug c="#c8dcb0" r={3} /><Mug c="#b0542e" r={-2} /></div>
-        <div className="absolute right-[34vw] top-[1rem] flex gap-3"><Mug c="#e2c46a" r={4} /><Mug c="#fffdf8" r={-3} /></div>
-        <svg viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute inset-x-0 -top-[0.2rem] h-[2.2rem] w-full">
-          <path d="M0 4 Q100 30 200 4 Q300 30 400 4" fill="none" stroke={INK} strokeWidth="1.5" />
-          {[20, 60, 100, 140, 180, 220, 260, 300, 340, 380].map((x, i) => {
-            const y = 4 + 26 * Math.sin(((x % 200) / 200) * Math.PI) * 0.92;
-            return <path key={x} d={`M${x - 7} ${y} l7 13 l7 -13z`} fill={['#8fae6b', '#fffdf8', '#b0542e', '#e2c46a'][i % 4]} stroke={INK} strokeWidth="1.2" />;
-          })}
-        </svg>
-      </div>
-    );
-  }
-  if (variant === 'stripes') {
-    return (
-      <>
-        <div aria-hidden="true" className={`${band} h-[44vh]`} style={{ backgroundImage: 'repeating-linear-gradient(90deg,#f3ecdc 0 2.4rem,#dfe8cf 2.4rem 4.8rem)', maskImage: 'linear-gradient(transparent, #000 30%)' }} />
-        <div aria-hidden="true" className={`${band} h-[0.9rem] translate-y-[-11vh] border-y-[3px] border-[#2b2a26] bg-[#b98a5c]`} />
-        <div aria-hidden="true" className={`${band} h-[11vh] bg-[#8fae6b]`} style={{ backgroundImage: 'repeating-linear-gradient(90deg,transparent 0 3.6rem,#6f8f5288 3.6rem 3.8rem)' }} />
-        <Lamp x="35vw" h="18vh" />
-        <Lamp x="44vw" h="12vh" />
-      </>
-    );
-  }
-  if (variant === 'corkboard') {
-    const notes: [string, string, number, string][] = [
-      ['best matcha in nj', '#fffdf8', -4, '60vw'],
-      ['now hiring: you?', '#dfe8cf', 3, '70.5vw'],
-      ['oat milk +$0', '#f4e3b5', -3, '81vw'],
-      ['open mic thurs ♪', '#fffdf8', 4, '89vw'],
-    ];
-    return (
-      <div aria-hidden="true" className={`${band} h-[33vh]`} style={{ backgroundColor: '#f1e7d4' }}>
-        <div className="absolute left-[58vw] right-[3vw] top-[1rem] h-[9rem] rounded-[0.3rem] border-[6px] border-[#9a6d43] bg-[#c89c6c]" style={{ backgroundImage: 'radial-gradient(#a87a4d 1px, transparent 1.4px)', backgroundSize: '0.6rem 0.6rem' }} />
-        {notes.map(([t, c, r, x]) => (
-          <span key={t} className={`${hand.className} absolute top-[1.8rem] w-[8rem] px-2 py-2 text-center text-[1.15rem] leading-tight text-[#2b2a26] shadow-[0_3px_6px_#0002]`} style={{ left: x, background: c, rotate: `${r}deg` }}>
-            <span className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[#2b2a26] bg-[#b0542e]" />
-            {t}
-          </span>
-        ))}
-      </div>
-    );
-  }
-  // wallpaper (default)
-  return (
-    <div
-      aria-hidden="true"
-      className={`${band} h-[46vh]`}
-      style={{
-        backgroundColor: '#eef2e3',
-        backgroundImage: `url("data:image/svg+xml,${doodles}")`,
-        backgroundSize: '13.75rem 11.25rem',
-        maskImage: 'linear-gradient(transparent 8%, #000 55%)',
-      }}
-    />
-  );
-}
-
 /* ---------- scene (lg+) ---------- */
 
 export default function HeroCafe({ start }: { start: boolean }) {
   const rail = useRef<HTMLOListElement>(null);
-  // TEMP: ?wall=… preview switch while Leah picks a backsplash
-  const [wall, setWall] = useState('wallpaper');
-  useEffect(() => {
-    const w = new URLSearchParams(window.location.search).get('wall');
-    if (w) setWall(w);
-  }, []);
 
   useLayoutEffect(() => {
     if (!start || !rail.current) return;
@@ -396,7 +331,19 @@ export default function HeroCafe({ start }: { start: boolean }) {
         </ol>
       </div>
 
-      <Wall variant={wall} />
+      <Lamp x="35vw" h="18vh" />
+      <Lamp x="44vw" h="12vh" />
+
+      {/* back wall tiles */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-[calc(20vh+1.4rem)] h-[25vh]"
+        style={{
+          backgroundColor: '#eef0e4',
+          backgroundImage: 'linear-gradient(#d9dccb 2px,transparent 2px),linear-gradient(90deg,#d9dccb 2px,transparent 2px)',
+          backgroundSize: '4rem 2rem',
+        }}
+      />
 
       {/* things on the counter */}
       <div className="absolute bottom-[calc(20vh+1.4rem)] left-[max(2rem,6vw)] right-[3vw] flex items-end justify-between">
