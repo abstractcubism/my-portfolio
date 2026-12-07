@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
 import HeroCursorGlow from './HeroCursorGlow';
 import Typewriter from 'typewriter-effect';
@@ -150,21 +149,6 @@ export default function Hero() {
             )}
           </h2>
 
-          <div data-no-glow className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#projects"
-              className="rounded-full bg-[var(--color-accent)] px-7 py-3.5 font-mono text-[0.8rem] tracking-[0.16em] text-[var(--background)] transition-colors hover:bg-[var(--color-accent-hover)]"
-            >
-              see my work ↓
-            </a>
-            <Link
-              href="/resume"
-              className="rounded-full border-[1.5px] border-[var(--color-accent-muted)] px-7 py-3.5 font-mono text-[0.8rem] tracking-[0.16em] text-[var(--color-accent)] transition-colors hover:border-[var(--color-accent)]"
-            >
-              resume
-            </Link>
-          </div>
-
           {/* ticket stub for the line, scrapbook style */}
           <div data-no-glow className="mt-7 hidden lg:[@media(min-height:780px)]:flex w-fit rotate-[-1.5deg] items-stretch bg-[#fffdf8] shadow-[0_6px_14px_rgba(60,45,20,0.14)]">
             <div className="flex items-center gap-3 py-2.5 pl-3 pr-5">
@@ -186,6 +170,24 @@ export default function Hero() {
 
           <TransitStrip />
         </div>
+      </div>
+
+      {/* scroll cue */}
+      <div className="relative z-20 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto pb-6 pt-4">
+        <a
+          href="#projects"
+          data-no-glow
+          aria-label="scroll down"
+          className="group inline-flex flex-col items-center gap-1.5 text-[var(--color-accent)]"
+        >
+          <span
+            aria-hidden="true"
+            className="relative block h-[2.6rem] w-[1.6rem] rounded-full border-2 border-current opacity-80 transition-opacity group-hover:opacity-100"
+          >
+            <span className="absolute left-1/2 top-[0.45rem] h-[0.5rem] w-[0.2rem] -translate-x-1/2 rounded-full bg-current motion-safe:animate-[scroll-cue_1.6s_ease-in-out_infinite]" />
+          </span>
+          <span className="font-mono text-[0.62rem] tracking-[0.22em] text-[var(--muted-foreground)]">SCROLL</span>
+        </a>
       </div>
     </section>
     </>

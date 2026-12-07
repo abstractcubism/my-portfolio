@@ -155,3 +155,9 @@ html[data-intro-done] .intro-overlay {
     display: none;
   }
 }
+
+@keyframes scroll-cue {
+  0% { transform: translate(-50%, 0); opacity: 1; }
+  70% { transform: translate(-50%, 0.85rem); opacity: 0; }
+  100% { transform: translate(-50%, 0); opacity: 0; }
+}
