@@ -41,7 +41,7 @@ export default function DesktopProjects() {
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: stage,
-          start: () => 'top ' + 4 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 'px', // right under the navbar, where the gallery hand-off leaves it
+          start: 'top top', // flush with the top: the top bar has handed off to the bottom dock
           end: () => '+=' + Math.round(vh() * 1.55 + panDistance()),
           scrub: 0.5,
           pin: true,
@@ -95,7 +95,7 @@ export default function DesktopProjects() {
       };
       const swingST = ScrollTrigger.create({
         trigger: stage,
-        start: () => 'top ' + 4 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 'px',
+        start: 'top top',
         end: () => '+=' + Math.round(vh() * 1.55 + panDistance()),
         onToggle: ({ isActive }) => {
           prevX = Number(gsap.getProperty(railInner, 'x')) || 0;
@@ -121,7 +121,7 @@ export default function DesktopProjects() {
   return (
     <div
       ref={stageRef}
-      className="hidden desktop:relative desktop:flex desktop:min-h-[calc(100vh-4rem)] desktop:flex-col desktop:justify-center desktop:bg-[var(--background)] desktop:motion-reduce:py-20"
+      className="hidden desktop:relative desktop:flex desktop:min-h-screen desktop:flex-col desktop:justify-center desktop:bg-[var(--background)] desktop:motion-reduce:py-20"
     >
       {/* Section label */}
       <div data-projects-heading className="hidden">

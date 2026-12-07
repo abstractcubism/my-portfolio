@@ -78,7 +78,9 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         let onRefresh: (() => void) | undefined;
         let onRefreshInit: (() => void) | undefined;
         if (projects) {
-          const navbarHeight = () => 4 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+          // The top bar is gone by now (the sticker dock takes over at the bottom), so
+          // projects sits flush with the top of the screen.
+          const navbarHeight = () => 0;
           // Pull projects up so that, the moment the pin releases, its top sits
           // right under the navbar. The pin end only depends on content above
           // projects, so this can be re-measured after every refresh.
@@ -149,6 +151,17 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         const spacer = rootRef.current?.parentElement;
         if (spacer?.classList.contains('pin-spacer')) spacer.style.pointerEvents = 'none';
 
+        // Tell the navbar to hold the sticker dock until the photos have
+        // cleared out, so it doesn't fall through the fly-through.
+        const markNavHold = () => {
+          const st = tl.scrollTrigger;
+          if (!st) return;
+          document.documentElement.dataset.navHold = String(Math.round(st.start + (st.end - st.start) * 0.62));
+          window.dispatchEvent(new Event('scroll'));
+        };
+        ScrollTrigger.addEventListener('refresh', markNavHold);
+        markNavHold();
+
         // keep the timeline one unit long so tweens map onto the whole pin
         tl.to({}, { duration: 1 }, 0);
 
@@ -171,6 +184,8 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         });
 
         return () => {
+          ScrollTrigger.removeEventListener('refresh', markNavHold);
+          delete document.documentElement.dataset.navHold;
           handoff?.kill();
           if (onRefresh) ScrollTrigger.removeEventListener('refresh', onRefresh);
           if (onRefreshInit) ScrollTrigger.removeEventListener('refreshInit', onRefreshInit);

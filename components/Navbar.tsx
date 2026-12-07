@@ -45,6 +45,7 @@ export default function Navbar() {
 
   const [isDesktop, setIsDesktop] = useState(false);
   const [docked, setDocked] = useState(false);
+  const [held, setHeld] = useState(false);
 
   // Same query as the `desktop:` variant in globals.css. Phones keep the top bar.
   useEffect(() => {
@@ -62,13 +63,18 @@ export default function Navbar() {
       setScrolled(y > 1.5 * rem);
       // a little hysteresis so the nav doesn't flicker at the threshold
       setDocked((was) => (was ? y > 1 * rem : y > 3 * rem));
+      // The homepage photo fly-through asks the dock to wait until it's done.
+      const hold = Number(document.documentElement.dataset.navHold) || 0;
+      setHeld(y < hold);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const showDock = isDesktop && docked;
+  // Top bar leaves as soon as you scroll; the dock drops in unless something holds it.
+  const hideTop = isDesktop && docked;
+  const showDock = hideTop && !held;
 
   useEffect(() => {
     router.prefetch('/');
@@ -146,12 +152,12 @@ export default function Navbar() {
     <>
     <NavDock visible={showDock} />
     <nav
-      aria-hidden={showDock || undefined}
-      inert={showDock || undefined}
+      aria-hidden={hideTop || undefined}
+      inert={hideTop || undefined}
       className="fixed top-0 left-0 w-full z-50 transition-[transform,opacity,background,box-shadow] duration-300 ease-out"
       style={{
-        transform: showDock ? 'translateY(-110%)' : 'translateY(0)',
-        opacity: showDock ? 0 : 1,
+        transform: hideTop ? 'translateY(-110%)' : 'translateY(0)',
+        opacity: hideTop ? 0 : 1,
         background: scrolled
           ? 'color-mix(in oklch, var(--background) 55%, transparent)'
           : 'color-mix(in oklch, var(--background) 75%, transparent)',

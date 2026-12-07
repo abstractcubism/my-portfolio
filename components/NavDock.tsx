@@ -10,7 +10,14 @@
  * from-scratch scrapbook take on it.
  */
 
-import { AnimatePresence, motion, useReducedMotion, type TargetAndTransition } from 'motion/react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type TargetAndTransition,
+} from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
@@ -92,40 +99,14 @@ export default function NavDock({ visible }: { visible: boolean }) {
           style={{ transformOrigin: '50% 100%' }}
         >
           <nav aria-label="Site" className="pointer-events-auto flex items-center gap-[0.55rem]">
-            {PAGES.map(({ label, href, bg, ink, tilt }) => {
-              const active = activeHref === href;
-              const restTilt = active ? -3 : tilt;
-              return (
-                <motion.div
-                  key={href}
-                  className="rounded-full"
-                  initial={false}
-                  animate={{
-                    rotate: restTilt,
-                    scale: active ? 1.12 : 1,
-                    y: active ? '-0.2rem' : '0rem',
-                    boxShadow: STICKER_SHADOW,
-                  }}
-                  whileHover={hover(restTilt)}
-                  whileTap={reduceMotion ? undefined : { scale: active ? 1.06 : 0.95 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                >
-                  <Link
-                    href={href}
-                    prefetch
-                    aria-current={active ? 'page' : undefined}
-                    className={`${hand.className} flex h-[2.7rem] items-center rounded-full px-[1.1rem] text-[1.45rem] font-bold leading-none outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2`}
-                    style={{
-                      background: active ? MATCHA : bg,
-                      color: active ? '#fbfff2' : ink,
-                      border: STICKER_EDGE,
-                    }}
-                  >
-                    {label}
-                  </Link>
-                </motion.div>
-              );
-            })}
+            {PAGES.map((page) => (
+              <PeelSticker
+                key={page.href}
+                {...page}
+                active={activeHref === page.href}
+                reduceMotion={!!reduceMotion}
+              />
+            ))}
 
             {SOCIALS.map(({ label, href, Icon, tilt }) => (
               <motion.a
@@ -149,5 +130,76 @@ export default function NavDock({ visible }: { visible: boolean }) {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/* ---------- a sticker whose bottom-right corner peels up on hover ---------- */
+
+const PEEL = 1.3; // rem the corner lifts along the diagonal
+const RADIUS = '0.7rem';
+
+function PeelSticker({
+  label,
+  href,
+  bg,
+  ink,
+  tilt,
+  active,
+  reduceMotion,
+}: Sticker & { active: boolean; reduceMotion: boolean }) {
+  const peel = useSpring(0, { stiffness: 380, damping: 24 });
+  // cut the peeled corner away from the sticker...
+  const mask = useTransform(peel, (p) => {
+    const d = `${(p * PEEL).toFixed(3)}rem`;
+    return `linear-gradient(315deg, transparent ${d}, #000 calc(${d} + 0.5px))`;
+  });
+  // ...and fold it back over the front as the sticker's white backing
+  const flap = useTransform(peel, (p) => `${(p * PEEL * Math.SQRT2).toFixed(3)}rem`);
+  const restTilt = active ? -3 : tilt;
+
+  return (
+    <motion.div
+      className="relative"
+      initial={false}
+      animate={{ rotate: restTilt, scale: active ? 1.12 : 1, y: active ? '-0.2rem' : '0rem' }}
+      whileHover={reduceMotion ? undefined : { y: active ? '-0.4rem' : '-0.2rem' }}
+      whileTap={reduceMotion ? undefined : { scale: active ? 1.06 : 0.95 }}
+      onHoverStart={() => peel.set(1)}
+      onHoverEnd={() => peel.set(0)}
+      onFocus={() => peel.set(1)}
+      onBlur={() => peel.set(0)}
+      transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+      style={{ filter: 'drop-shadow(0 0.25rem 0.3rem rgba(50, 40, 20, 0.28))' }}
+    >
+      <motion.div style={{ WebkitMaskImage: mask, maskImage: mask }}>
+        <Link
+          href={href}
+          prefetch
+          aria-current={active ? 'page' : undefined}
+          className={`${hand.className} flex h-[2.7rem] items-center px-[1.1rem] text-[1.45rem] font-bold leading-none outline-none transition-colors duration-200 focus-visible:underline`}
+          style={{
+            background: active ? MATCHA : bg,
+            color: active ? '#fbfff2' : ink,
+            border: STICKER_EDGE,
+            borderRadius: RADIUS,
+          }}
+        >
+          {label}
+        </Link>
+      </motion.div>
+      {/* the lifted corner: sticker backing, a little shaded where it curls */}
+      <motion.span
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 right-0"
+        style={{
+          width: flap,
+          height: flap,
+          borderTopLeftRadius: '0.35rem',
+          background:
+            'linear-gradient(315deg, transparent 50%, #d9d3c4 50%, #f4f0e6 70%, #ffffff 100%)',
+          filter: 'drop-shadow(-0.08rem -0.08rem 0.12rem rgba(50, 40, 20, 0.25))',
+        }}
+      />
+    </motion.div>
   );
 }
