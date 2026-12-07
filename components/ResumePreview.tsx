@@ -1,13 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 
 export default function ResumePreview({ src }: { src: string }) {
   const [showFrame, setShowFrame] = useState(false);
 
   useEffect(() => {
-    const id = window.setTimeout(() => setShowFrame(true), 0);
-    return () => window.clearTimeout(id);
+    const desktop = window.matchMedia(DESKTOP_LAYOUT_QUERY);
+    const update = () => setShowFrame(desktop.matches);
+    update();
+    desktop.addEventListener('change', update);
+    return () => desktop.removeEventListener('change', update);
   }, []);
 
   if (!showFrame) {

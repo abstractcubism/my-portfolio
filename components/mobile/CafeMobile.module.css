@@ -1,0 +1,157 @@
+.pageWidth {
+  width: min(100% - 2rem, 39rem);
+  margin-inline: auto;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 10vw, 4.25rem);
+  font-style: italic;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+}
+
+.board {
+  background: radial-gradient(ellipse at top left, #314435, #1d2b22 78%);
+  border: 0.4rem solid #735338;
+  border-radius: 1.05rem;
+  box-shadow: 0 0.65rem 1.5rem #2e211426, inset 0 0 0 1px #f2d9ad21;
+  color: #fcf4df;
+  padding: clamp(1.05rem, 5vw, 1.85rem);
+}
+
+.board h1,
+.board h2 {
+  margin-block: 0.25rem 1rem;
+}
+
+.menuList {
+  border-block: 1px dashed #c0d5a16b;
+}
+
+.menuList li + li {
+  border-top: 1px dashed #c0d5a16b;
+}
+
+.menuLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.12rem 0.75rem;
+  min-height: 3.65rem;
+  padding: 0.6rem 0.2rem;
+}
+
+.menuLink strong {
+  font: italic 600 1.45rem / 1.05 var(--font-display);
+}
+
+.menuLink small {
+  color: #d0d9c0;
+  font-size: 0.7rem;
+  grid-column: 1;
+}
+
+.menuLink > span:last-child {
+  color: #d6e7ae;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.board a:focus-visible {
+  outline: 2px solid #d6e7ae;
+  outline-offset: 3px;
+}
+
+.polaroid {
+  position: relative;
+  background: #fffcf1;
+  border-radius: 0.16rem;
+  box-shadow: 0 0.45rem 1.1rem #21180d38;
+  color: #2b2b24;
+  padding: 0.48rem 0.48rem 0.65rem;
+}
+
+.polaroid::before {
+  position: absolute;
+  z-index: 1;
+  inset: -0.52rem auto auto 50%;
+  width: 3.4rem;
+  height: 1rem;
+  background: #d9ba83d9;
+  content: '';
+  pointer-events: none;
+  transform: translateX(-50%) rotate(-5deg);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e7ead9;
+}
+
+.receipt {
+  position: relative;
+  background: #fffbef;
+  color: #302a20;
+  padding: clamp(1rem, 4vw, 1.65rem);
+  box-shadow: 0 0.22rem 0.65rem #35241019;
+  color-scheme: light;
+}
+
+.receipt::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.36rem;
+  background: #fffbef;
+  mask: conic-gradient(from -45deg at bottom, #0000 0deg 1deg, #000 1deg 89deg, #0000 89deg) 50% / 0.72rem 100%;
+  content: '';
+}
+
+.receipt a,
+.receipt summary {
+  text-underline-offset: 0.2em;
+}
+
+.receiptList {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cork {
+  background: radial-gradient(ellipse at top left, #ce9d69, #a56d42);
+  padding: clamp(1.05rem, 5vw, 1.6rem);
+  border: 0.4rem solid #735338;
+  border-radius: 1.05rem;
+  color: #28261d;
+}
+
+.corkTitle {
+  font: italic 600 clamp(2.25rem, 8vw, 3rem) / 0.95 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.contactLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: 0.4rem;
+  text-decoration: underline;
+}
+
+.primaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 0.4rem;
+  background: #314435;
+  color: #fffbef;
+  padding: 0.6rem 1rem;
+}
+
+.receipt :is(a, summary):focus-visible {
+  outline: 2px solid #426237;
+  outline-offset: 3px;
+}

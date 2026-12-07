@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
+import mobileStyles from '@/components/mobile/CafeMobile.module.css';
 import {
   SiPython, SiTypescript, SiJavascript, SiC, SiPostgresql, SiR,
   SiScikitlearn,
@@ -63,9 +65,9 @@ function PillLabel({ pill }: { pill: Pill }) {
 
 // Physics pills only on wide screens with motion allowed. On phones they used
 // to land on top of the timeline, so small screens get a plain list instead.
-const PHYSICS_QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
+const PHYSICS_QUERY = `${DESKTOP_LAYOUT_QUERY} and (prefers-reduced-motion: no-preference)`;
 
-export default function HeroTechStack({ children }: { children?: React.ReactNode }) {
+export default function HeroTechStack() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const gravityRef = useRef<GravityRef>(null);
   const started = useRef(false);
@@ -103,8 +105,8 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
   if (!physics) {
     return (
       <div className="relative border-t border-[var(--border)] bg-[var(--background)] transition-colors duration-500">
-        {children}
-        <section aria-label="Skills" className="px-6 pb-16">
+        <section aria-label="Skills" className="px-6 pb-16 mobile:mx-auto mobile:max-w-[39rem] mobile:pt-8">
+          <h2 className={`${mobileStyles.corkTitle} mb-5 desktop:hidden`}>toolkit</h2>
           <ul className="max-w-6xl mx-auto flex flex-wrap gap-2">
             {PILLS.map((pill) => (
               <li key={pill.name}>
@@ -147,15 +149,6 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
 
       {/* Top spacer — pills start falling through here */}
       <div style={{ height: 100 }} aria-hidden="true" />
-
-      {/* Timeline content — rendered above the physics layer */}
-      {children && (
-        <div className="relative" style={{ zIndex: 10, pointerEvents: 'none' }}>
-          <div style={{ pointerEvents: 'auto' }}>
-            {children}
-          </div>
-        </div>
-      )}
 
       {/* Bottom spacer — pills pile up here; pointer-events none so pills stay grabbable */}
       <div style={{ height: 220, pointerEvents: 'none', position: 'relative', zIndex: 10 }}>

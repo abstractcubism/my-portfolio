@@ -199,8 +199,8 @@ export default function Navbar() {
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center gap-7">
-          <ul className="hidden sm:flex items-center gap-6">
+        <div className="flex items-center gap-7 mobile:gap-3">
+          <ul className="hidden desktop:flex items-center gap-6">
             {NAV_LINKS.map(({ label, href, sectionId }) => {
               const isActive = pathname === href;
               return (
@@ -225,7 +225,7 @@ export default function Navbar() {
             })}
           </ul>
 
-          <span className="hidden sm:block w-px h-3.5 bg-[var(--border)]" />
+          <span className="hidden desktop:block w-px h-3.5 bg-[var(--border)]" />
 
           <div className="flex items-center gap-3.5">
             <motion.a
@@ -252,10 +252,12 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="sm:hidden flex items-center justify-center w-8 h-8 text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors duration-200"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-md px-2 font-mono text-xs text-[var(--color-accent)] desktop:hidden"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
+            <span>menu</span>
             <AnimatePresence mode="wait" initial={false}>
               {mobileMenuOpen ? (
                 <motion.span
@@ -287,13 +289,14 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            className="sm:hidden overflow-hidden border-t border-[var(--border)]"
+            id="mobile-navigation"
+            className="overflow-hidden border-t border-[var(--border)] desktop:hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
           >
-            <nav className="max-w-6xl mx-auto px-6 py-5 flex flex-col gap-1">
+            <div className="mx-auto grid max-w-xl grid-cols-2 gap-2 px-5 py-4">
               {NAV_LINKS.map(({ label, href, sectionId }) => {
                 const isActive = pathname === href;
                 return (
@@ -305,14 +308,15 @@ export default function Navbar() {
                       handleSectionNav(event, href, sectionId);
                       setMobileMenuOpen(false);
                     }}
-                    className="font-mono text-[0.8125rem] tracking-[0.18em] py-3 border-b border-[var(--border)] last:border-0 transition-colors duration-200"
+                    aria-current={isActive ? 'page' : undefined}
+                    className="flex min-h-11 items-center rounded border border-dashed border-[var(--border)] bg-[var(--card)] px-3 font-mono text-xs tracking-wide transition-colors duration-200"
                     style={{ color: isActive ? 'var(--color-accent)' : 'var(--muted-foreground)' }}
                   >
                     {label}
                   </Link>
                 );
               })}
-            </nav>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

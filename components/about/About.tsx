@@ -7,6 +7,7 @@ import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { MdOutlineEmail } from 'react-icons/md';
 
 import History from './AboutHistory';
+import mobileStyles from '@/components/mobile/CafeMobile.module.css';
 import DesktopAboutHistory from './DesktopAboutHistory';
 import StickerSwapHeadline, { type StickerWord } from '@/components/StickerSwapHeadline';
 import TechStack from './AboutTechStack';
@@ -107,12 +108,24 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <section className="border-b border-[var(--border)] px-6 pb-20 pt-36">
-        <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-2">
+      <section className="border-b border-[var(--border)] px-6 pb-20 pt-36 mobile:pb-8 mobile:pt-24">
+        <h1 className={`${mobileStyles.title} mx-auto mb-7 max-w-[36rem] desktop:hidden`}>about me</h1>
+        <div className="mx-auto grid max-w-5xl items-center gap-12 md:grid-cols-2 mobile:max-w-[36rem] mobile:grid-cols-1 mobile:gap-7">
+          <figure className={`${mobileStyles.polaroid} mx-auto w-full max-w-sm desktop:hidden`}>
+            <div className={mobileStyles.photo}>
+              <Image
+                src="/me.jpg"
+                alt="Leah Hamilton"
+                fill
+                sizes="(max-width: 30rem) 90vw, 24rem"
+                className="object-cover object-[center_35%]"
+              />
+            </div>
+          </figure>
           <motion.div
             {...fade()}
             data-no-glow="true"
-            className="relative z-20 flex flex-col items-start gap-6"
+            className="relative z-20 hidden flex-col items-start gap-6 desktop:flex"
           >
             <div className="relative z-20 mx-auto h-[26.875rem] w-full max-w-[38rem] isolate md:h-[31.25rem] overflow-hidden">
               <motion.div
@@ -191,7 +204,7 @@ export default function About() {
             </div>
           </motion.div>
 
-          <motion.div {...fade(0.12)} className="space-y-5">
+          <motion.div {...fade(0.12)} className="space-y-5 mobile:transform-none! mobile:opacity-100!">
             <StickerSwapHeadline
               lead="certified"
               words={STICKER_WORDS}
@@ -199,7 +212,7 @@ export default function About() {
               style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}
             />
             <motion.p
-              className="text-lg leading-relaxed text-[var(--foreground)]"
+              className="text-lg leading-relaxed text-[var(--foreground)] mobile:transform-none! mobile:opacity-100!"
               initial={shouldReduceMotion ? undefined : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: 'easeOut' }}
@@ -207,7 +220,7 @@ export default function About() {
               I&apos;m a senior at Rutgers University (graduating May 2027) studying Computer Science and Business Analytics &amp; IT (BAIT), and an AI &amp; Enterprise Data Analytics intern at Macy&apos;s. I am a fast learner, and love the ability to solve complex puzzles through programming.
             </motion.p>
             <motion.p
-              className="leading-relaxed text-[var(--muted-foreground)]"
+              className="leading-relaxed text-[var(--muted-foreground)] mobile:transform-none! mobile:opacity-100!"
               initial={shouldReduceMotion ? undefined : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.24, ease: 'easeOut' }}
@@ -216,7 +229,7 @@ export default function About() {
             </motion.p>
 
             <motion.div
-              className="flex flex-wrap items-center gap-4 pt-2"
+              className="flex flex-wrap items-center gap-4 pt-2 mobile:transform-none! mobile:opacity-100!"
               initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.32, ease: 'easeOut' }}
