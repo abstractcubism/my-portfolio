@@ -77,6 +77,7 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         const projects = document.getElementById('projects');
         let handoff: ScrollTrigger | undefined;
         let onRefresh: (() => void) | undefined;
+        let onRefreshInit: (() => void) | undefined;
         if (projects) {
           const NAV = 64;
           // Pull projects up so that, the moment the pin releases, its top sits
@@ -87,8 +88,11 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
             const st = tl.scrollTrigger;
             if (!st) return;
             const cur = parseFloat(getComputedStyle(projects).marginTop) || 0;
-            const y = Number(gsap.getProperty(projects, 'y')) || 0;
-            const naturalDocTop = projects.getBoundingClientRect().top - y + window.scrollY - cur;
+            // measure untransformed (the fade-in scale would skew the top edge)
+            const prev = projects.style.transform;
+            projects.style.transform = 'none';
+            const naturalDocTop = projects.getBoundingClientRect().top + window.scrollY - cur;
+            projects.style.transform = prev;
             const next = Math.round(st.end + NAV - naturalDocTop);
             if (Math.abs(next - cur) > 1) {
               gsap.set(projects, { marginTop: next });
@@ -114,11 +118,17 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
               gsap.set(projects, { y: 0, scale: 1 });
               y = NAV - projects.getBoundingClientRect().top;
             }
+            if (v >= st.end) {
+              // past the hand-off: no transform left behind, so the pin
+              // inside projects (menu board → timeline rail) works
+              gsap.set(projects, { clearProps: 'transform,opacity' });
+              return;
+            }
             gsap.set(projects, {
               y,
               opacity: v < mid ? 0 : shown,
               scale: 0.94 + 0.06 * shown,
-              transformOrigin: '50% 40%',
+              transformOrigin: `50% ${Math.round(window.innerHeight * 0.4)}px`, // the visible top screen, not the whole (tall) section
             });
           };
           onRefresh = () => { align(); place(); };
@@ -127,6 +137,10 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
             end: () => (tl.scrollTrigger?.end ?? 0) + 2,
             onUpdate: place,
           });
+          // measure pins with projects untransformed (the pin inside projects
+          // would otherwise freeze at the hand-off's 0.94 scale)
+          onRefreshInit = () => { gsap.set(projects, { clearProps: 'transform' }); };
+          ScrollTrigger.addEventListener('refreshInit', onRefreshInit);
           ScrollTrigger.addEventListener('refresh', onRefresh);
           ScrollTrigger.refresh();
         }
@@ -160,6 +174,7 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         return () => {
           handoff?.kill();
           if (onRefresh) ScrollTrigger.removeEventListener('refresh', onRefresh);
+          if (onRefreshInit) ScrollTrigger.removeEventListener('refreshInit', onRefreshInit);
           if (projects) gsap.set(projects, { clearProps: 'marginTop,transform,opacity' });
         };
       });

@@ -57,7 +57,7 @@ export default function HeroHistory() {
   return (
     <section
       ref={sectionRef}
-      className="relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-20 overflow-hidden transition-colors duration-500"
+      className="relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-20 md:hidden overflow-hidden transition-colors duration-500"
     >
       <div className="max-w-6xl mx-auto">
         {/* heading row */}
