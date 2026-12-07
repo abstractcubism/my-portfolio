@@ -80,7 +80,7 @@ export default function Projects() {
         scrollTrigger: {
           trigger: stage,
           start: 'top 64px', // right under the navbar, where the gallery hand-off leaves it
-          end: () => '+=' + Math.round(vh() * 1.1 + panDistance()),
+          end: () => '+=' + Math.round(vh() * 1.55 + panDistance()),
           scrub: 0.5,
           pin: true,
           anticipatePin: 1,
@@ -102,7 +102,7 @@ export default function Projects() {
         .set(board, { autoAlpha: 0 }, 'fall+=0.4')
         // behind it: the rail, close up
         .fromTo(rail, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power1.out' }, 'fall-=0.12')
-        .to(railInner, { x: () => -panDistance(), duration: pan }, 'fall+=0.3')
+        .to(railInner, { x: () => -panDistance(), duration: pan }, 'fall+=0.75') // a beat on the full board before it starts to pan
         .to({}, { duration: 0.1 }); // settle on the last ticket
 
       // Tickets swing on their clips as the rail pans: each is a damped
@@ -134,7 +134,7 @@ export default function Projects() {
       const swingST = ScrollTrigger.create({
         trigger: stage,
         start: 'top 64px',
-        end: () => '+=' + Math.round(vh() * 1.1 + panDistance()),
+        end: () => '+=' + Math.round(vh() * 1.55 + panDistance()),
         onToggle: ({ isActive }) => {
           prevX = Number(gsap.getProperty(railInner, 'x')) || 0;
           prevVx = 0;
