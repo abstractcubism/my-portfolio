@@ -1,12 +1,12 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { hand } from './handFont';
 
 /**
  * Close-up of the café order rail: every job and school, oldest first.
  * The parent pans the track sideways on scroll; this file is only markup.
- * MOCK: backgrounds picked with ?rail=chalk|gingham|bokeh|doodle while Leah chooses.
  */
 
 type Ticket = {
@@ -90,50 +90,43 @@ export const TICKETS: Ticket[] = [
 const TILT = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 2, -1];
 const num = (i: number) => `#${String(i + 1).padStart(2, '0')}`;
 
-export type Look = 'chalk' | 'gingham' | 'bokeh' | 'doodle';
-export const LOOKS: Look[] = ['chalk', 'gingham', 'bokeh', 'doodle'];
-const DARK: Record<Look, boolean> = { chalk: true, gingham: false, bokeh: true, doodle: false };
-
-function Label({ light }: { light?: boolean }) {
+function Label() {
   return (
-    <div className="pointer-events-none absolute bottom-[5vh] left-0 right-0 z-30 px-6 motion-reduce:hidden">
+    <div className="pointer-events-none relative z-30 px-6 pt-[7vh]">
       <div className="mx-auto flex max-w-5xl items-baseline justify-between md:max-w-6xl md:px-6">
         <h2
-          className={`leading-none ${light ? 'text-[#f3efe2]' : 'text-[#2b2a26]'}`}
+          className="leading-none text-[#fbf6ea] [text-shadow:0_2px_10px_rgba(60,35,10,0.45)]"
           style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(2.5rem, 5vw, 4rem)', letterSpacing: '-0.01em' }}
         >
           experience &amp; education
         </h2>
-        <span className={`font-mono text-xs tracking-[0.2em] ${light ? 'text-[#f3efe2]/60' : 'text-[#5f5a50]'}`}>keep scrolling →</span>
+        <div className="flex items-center gap-6">
+          <span className="font-mono text-xs tracking-[0.2em] text-[#fbf6ea]/80 motion-reduce:hidden">keep scrolling →</span>
+          <Link
+            href="/about"
+            className={`${hand.className} pointer-events-auto inline-flex rotate-[-2deg] items-center gap-2 border-[3px] border-[#2b2a26] bg-[#fbfaf3] px-5 py-1.5 text-[1.7rem] font-bold leading-none text-[#2b2a26] shadow-[0_4px_0_#2b2a26] transition-transform hover:-translate-y-0.5 hover:rotate-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]`}
+          >
+            more about me <span aria-hidden>→</span>
+          </Link>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ── tickets: chrome rail + thermal receipts (look 1), dressed up with tape, stickers, doodles (look 2) ── */
+/* ── tickets: chrome rail + thermal receipts dressed up with tape, stickers and doodles ── */
 
 const BEARING = { background: 'radial-gradient(circle at 35% 30%, #fff, #b9bbb7 45%, #5d605c)' };
 const ZIGZAG = 'conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/1.1rem 100%';
 const TAPE = ['#f3c9c1', '#cfe3b8', '#f6e2a6', '#c9dcef'];
 const DOODLE = ['♡', '✿', '☆', '♡', '✧', '☺', '✿', '☆', '♡'];
 
-function Stamp({ children, color, rot }: { children: React.ReactNode; color: string; rot: number }) {
-  return (
-    <span
-      className="pointer-events-none absolute right-4 top-16 rounded-full border-[3px] px-3 py-0.5 font-mono text-[0.85rem] font-bold tracking-[0.18em] opacity-75 mix-blend-multiply"
-      style={{ color, borderColor: color, rotate: `${rot}deg` }}
-    >
-      {children}
-    </span>
-  );
-}
-
 function Tape({ i }: { i: number }) {
   const left = i % 2 === 0;
   return (
     <span
       aria-hidden
-      className="absolute top-3 z-10 h-7 w-24 opacity-85 mix-blend-multiply"
+      className="absolute top-3 z-10 h-7 w-24 opacity-85"
       style={{
         [left ? 'left' : 'right']: '-1.6rem',
         rotate: `${left ? -32 : 30}deg`,
@@ -145,7 +138,7 @@ function Tape({ i }: { i: number }) {
 
 function Receipt({ t, i }: { t: Ticket; i: number }) {
   return (
-    <div data-ticket-card className="relative origin-top" style={{ rotate: `${TILT[i] * 0.4}deg` }}>
+    <div data-ticket-card className="relative origin-top will-change-transform" style={{ rotate: `${TILT[i] * 0.4}deg` }}>
       <div
         style={{ WebkitMask: ZIGZAG, mask: ZIGZAG, paddingBottom: `${2.2 + (i % 3) * 1.4}rem` }}
         className="relative bg-[#fbfaf3] px-6 pt-8 font-mono text-[#2b2a26] shadow-[inset_0_-40px_40px_-40px_rgba(0,0,0,0.06)]"
@@ -165,126 +158,38 @@ function Receipt({ t, i }: { t: Ticket; i: number }) {
         <div className="mt-4 border-t-2 border-dotted border-[#9a968c] pt-2 text-center text-[0.7rem] tracking-[0.3em] text-[#8a867c]">
           {t.school ? '— SCHOOL —' : '— THANK YOU —'} <span className={`${hand.className} text-[1.1rem] tracking-normal text-[#d9776b]`}>{DOODLE[i]}</span>
         </div>
-        {t.now ? <Stamp color="#3d7a35" rot={-10}>on the line</Stamp> : <Stamp color="#c0605a" rot={8}>served ♡</Stamp>}
         {i === 2 && <span aria-hidden className="pointer-events-none absolute bottom-10 right-5 h-20 w-20 rounded-full border-[5px] border-[#8d5a2b]/15" />}
       </div>
       {i % 3 !== 1 && <Tape i={i} />}
       {t.sticker && (
-        <Image src={t.sticker} alt="" width={110} height={110} className="absolute -bottom-5 -right-6 z-10 h-[5.5rem] w-[5.5rem] rotate-[12deg] object-contain drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)]" />
+        <Image src={t.sticker} alt="" width={110} height={110} className="absolute -bottom-5 -right-6 z-10 h-[5.5rem] w-[5.5rem] rotate-[12deg] object-contain" />
       )}
     </div>
   );
 }
 
-/* ── backgrounds ── */
+/* ── corkboard: cork speckle inside a wooden frame ── */
+const CORK = {
+  backgroundColor: '#c99a63',
+  backgroundImage: [
+    'radial-gradient(circle at 20% 30%, rgba(90,55,20,0.35) 0 1px, transparent 1.5px)',
+    'radial-gradient(circle at 70% 60%, rgba(90,55,20,0.3) 0 1.2px, transparent 2px)',
+    'radial-gradient(circle at 40% 80%, rgba(255,235,200,0.35) 0 1px, transparent 1.6px)',
+    'radial-gradient(circle at 85% 15%, rgba(120,75,30,0.35) 0 2px, transparent 2.6px)',
+    'radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,225,180,0.25), transparent 70%)',
+  ].join(','),
+  backgroundSize: '7px 7px, 11px 11px, 9px 9px, 23px 23px, 100% 100%',
+  boxShadow: 'inset 0 0 0 0.9rem #6b4f3a, inset 0 0 0 1.05rem #4f3a2a, inset 0 0 3rem rgba(60,35,10,0.45)',
+} as const;
 
-const DOODLE_SVG = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" fill="none" stroke="#b5cba3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M22 38h30l-4 26H26z"/><path d="M52 44c8 0 8 12 0 12"/><path d="M30 30c0-5 4-5 4-10M40 30c0-5 4-5 4-10"/>
-    <path d="M120 30c10-12 26-8 26-8s-2 18-18 20c-6 1-10-4-8-12z"/><path d="M120 30l18-6"/>
-    <path d="M70 120l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
-    <path d="M132 118c-6-8 6-14 10-6 4-8 16-2 10 6l-10 10z"/>
-    <path d="M24 140c6-6 12 6 18 0s12 6 18 0"/>
-    <circle cx="160" cy="80" r="3"/><circle cx="96" cy="70" r="2"/><circle cx="34" cy="96" r="2.5"/>
-  </svg>`
-);
-
-function Background({ look }: { look: Look }) {
-  if (look === 'chalk')
-    return (
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          backgroundColor: '#24342a',
-          backgroundImage:
-            'radial-gradient(ellipse 40% 30% at 20% 70%, rgba(255,255,255,0.07), transparent 70%), radial-gradient(ellipse 35% 25% at 75% 85%, rgba(255,255,255,0.06), transparent 70%), radial-gradient(ellipse 30% 20% at 60% 20%, rgba(255,255,255,0.04), transparent 70%)',
-          boxShadow: 'inset 0 0 0 0.9rem #6b4f3a, inset 0 0 3rem rgba(0,0,0,0.5)',
-        }}
-      />
-    );
-  if (look === 'gingham')
-    return (
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          backgroundColor: '#fbf6ea',
-          backgroundImage:
-            'repeating-linear-gradient(0deg, rgba(140,180,110,0.28) 0 2rem, transparent 2rem 4rem), repeating-linear-gradient(90deg, rgba(140,180,110,0.28) 0 2rem, transparent 2rem 4rem)',
-        }}
-      />
-    );
-  if (look === 'bokeh')
-    return (
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background: 'linear-gradient(180deg, #1d2b2a 0%, #2b3a33 55%, #4a3b2c 100%)',
-        }}
-      />
-    );
+export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivElement> }) {
   return (
-    <div
-      aria-hidden
-      className="absolute inset-0"
-      style={{ backgroundColor: '#f7f1e3', backgroundImage: `url("data:image/svg+xml,${DOODLE_SVG}")`, backgroundSize: '11rem' }}
-    />
-  );
-}
-
-/** things on the wall that pan with the rail (parallax layer inside the track) */
-function WallBits({ look }: { look: Look }) {
-  if (look === 'chalk') {
-    const notes = ['order up!', '☕ fresh daily', 'today’s special: leah', '★ ★ ★', 'ask about our interns ↓', 'thank u, come again ♡'];
-    return (
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[16vh] top-[60vh] flex justify-around px-[8vw]">
-        {notes.map((n, k) => (
-          <span key={n} className={`${hand.className} text-[2.2rem] text-white/45`} style={{ rotate: `${(k % 2 ? 4 : -5)}deg`, marginTop: `${(k % 3) * 2}rem` }}>
-            {n}
-          </span>
-        ))}
-      </div>
-    );
-  }
-  if (look === 'bokeh') {
-    const dots = Array.from({ length: 34 }, (_, k) => k);
-    return (
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        {dots.map((k) => {
-          const size = 3 + ((k * 7) % 6);
-          return (
-            <span
-              key={k}
-              className="absolute rounded-full"
-              style={{
-                left: `${(k * 37) % 100}%`,
-                top: `${8 + ((k * 53) % 80)}%`,
-                width: `${size}rem`,
-                height: `${size}rem`,
-                background: k % 3 ? 'radial-gradient(circle, rgba(255,196,120,0.35), transparent 65%)' : 'radial-gradient(circle, rgba(190,230,160,0.25), transparent 65%)',
-                filter: 'blur(2px)',
-              }}
-            />
-          );
-        })}
-      </div>
-    );
-  }
-  return null;
-}
-
-export default function TicketRail({ trackRef, look = 'gingham' }: { trackRef?: React.Ref<HTMLDivElement>; look?: Look }) {
-  return (
-    <div className="relative h-full w-full overflow-hidden motion-reduce:overflow-x-auto">
-      <Background look={look} />
-      <Label light={DARK[look]} />
-      <div ref={trackRef} data-rail-track className="relative flex h-full w-max flex-col pt-[10vh] will-change-transform">
-        <WallBits look={look} />
+    <div className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
+      <Label />
+      <div ref={trackRef} data-rail-track className="relative flex min-h-0 w-max flex-1 flex-col justify-center pb-[6vh] will-change-transform">
         <span
           aria-hidden="true"
-          className="relative z-20 block h-7 rounded-full shadow-[0_10px_18px_rgba(0,0,0,0.3)]"
+          className="relative z-20 block h-7 rounded-full shadow-[0_10px_18px_rgba(60,35,10,0.35)]"
           style={{ background: 'linear-gradient(180deg,#fbfbf8 0%,#c9cbc7 30%,#6f726e 55%,#a5a8a3 75%,#e6e7e3 100%)' }}
         />
         <ol aria-label="timeline: work and school" className="relative -mt-3 flex items-start gap-[2.5vw] px-[6vw]">
@@ -296,15 +201,15 @@ export default function TicketRail({ trackRef, look = 'gingham' }: { trackRef?: 
           ))}
           <li className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
             <span aria-hidden className="absolute left-1/2 top-0 z-30 h-6 w-6 -translate-x-1/2 rounded-full" style={BEARING} />
-            <div data-ticket-card className="relative origin-top" style={{ rotate: '-1deg' }}>
+            <div data-ticket-card className="relative origin-top will-change-transform" style={{ rotate: '-1deg' }}>
               <div className="bg-[#fbfaf3] px-6 pb-8 pt-8 font-mono text-[#2b2a26] outline-[3px] outline-dashed outline-[var(--color-accent)] -outline-offset-[10px]">
                 <div className="text-[0.8rem] tracking-[0.18em] text-[#6b6860]">ORDER {num(TICKETS.length)} · NEXT UP</div>
                 <div className={`${hand.className} mt-3 text-[3.3rem] font-bold leading-none text-[var(--color-accent)]`}>your team</div>
                 <div className={`${hand.className} mt-3 text-[1.8rem] leading-tight text-[#b0542e]`}>↙ this is where you come in</div>
-                <a href="/about" className="mt-5 inline-block border-2 border-[#2b2a26] px-3 py-1 text-[0.75rem] shadow-[0_3px_0_#2b2a26] transition-transform hover:-translate-y-0.5">full story →</a>
+                <Link href="/about" className="mt-5 inline-block border-2 border-[#2b2a26] px-3 py-1 text-[0.75rem] shadow-[0_3px_0_#2b2a26] transition-transform hover:-translate-y-0.5">full story →</Link>
               </div>
               <Tape i={1} />
-              <Image src="/stickers/profilesticker.png" alt="" width={130} height={130} className="absolute -bottom-8 -right-8 h-28 w-28 rotate-[-8deg] object-contain drop-shadow-[0_4px_4px_rgba(0,0,0,0.25)]" />
+              <Image src="/stickers/profilesticker.png" alt="" width={130} height={130} className="absolute -bottom-8 -right-8 h-28 w-28 rotate-[-8deg] object-contain" />
             </div>
           </li>
         </ol>

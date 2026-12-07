@@ -8,7 +8,7 @@ import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { PROJECTS } from '@/lib/projects';
 import ProjectsMenu from './ProjectsMenu';
 import AiFlag from '@/components/AiFlag';
-import TicketRail, { LOOKS, type Look } from './TicketRail';
+import TicketRail from './TicketRail';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,12 +21,6 @@ export default function Projects() {
   const railRef    = useRef<HTMLDivElement>(null);
   const railTrack  = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  // MOCK: ?rail=a|b|c picks the rail look while Leah chooses (default gingham)
-  const [look, setLook] = useState<Look | null>(null);
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('rail');
-    setLook(LOOKS.includes(q as Look) ? (q as Look) : 'gingham');
-  }, []);
 
   // Phones swipe through the cards natively; we only track which one is centred.
   const visible = PROJECTS.filter((p) => !p.comingSoon);
@@ -45,7 +39,6 @@ export default function Projects() {
   };
 
   useEffect(() => {
-    if (!look) return;
     const section = sectionRef.current;
     const track   = trackRef.current;
     if (!section || !track) return;
@@ -88,7 +81,7 @@ export default function Projects() {
           trigger: stage,
           start: 'top 64px', // right under the navbar, where the gallery hand-off leaves it
           end: () => '+=' + Math.round(vh() * 1.1 + panDistance()),
-          scrub: 0.8,
+          scrub: 0.5,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
@@ -115,7 +108,8 @@ export default function Projects() {
       // Tickets swing on their clips as the rail pans: each is a damped
       // pendulum pushed by the rail's speed and acceleration.
       const cards = gsap.utils.toArray<HTMLElement>('[data-ticket-card]', rail);
-      const swing = cards.map((_, i) => ({ a: 0, v: 0, k: 0.018 + (i % 3) * 0.004 }));
+      const setRot = cards.map((c) => gsap.quickSetter(c, 'rotation', 'deg'));
+      const swing = cards.map((_, i) => ({ a: 0, v: 0, k: 0.03 + (i % 3) * 0.005 }));
       let prevX = 0;
       let prevVx = 0;
       const tick = () => {
@@ -124,12 +118,17 @@ export default function Projects() {
         const ax = vx - prevVx;
         prevX = x;
         prevVx = vx;
-        cards.forEach((card, i) => {
-          const s = swing[i];
-          s.v += -s.k * s.a - 0.07 * s.v + 0.06 * ax + 0.004 * vx;
-          s.a = gsap.utils.clamp(-18, 18, s.a + s.v);
-          if (Math.abs(s.a) < 0.01 && Math.abs(s.v) < 0.01) s.a = s.v = 0;
-          gsap.set(card, { rotation: s.a });
+        swing.forEach((s, i) => {
+          // gentle: small push, heavy damping, a few degrees at most
+          s.v += -s.k * s.a - 0.16 * s.v + 0.025 * ax + 0.0015 * vx;
+          const a = gsap.utils.clamp(-5, 5, s.a + s.v);
+          if (Math.abs(a) < 0.02 && Math.abs(s.v) < 0.02) {
+            if (s.a !== 0) setRot[i](0);
+            s.a = s.v = 0;
+            return;
+          }
+          s.a = a;
+          setRot[i](Math.round(a * 20) / 20);
         });
       };
       const swingST = ScrollTrigger.create({
@@ -155,7 +154,7 @@ export default function Projects() {
     });
 
     return () => mm.revert();
-  }, [look]);
+  }, []);
 
   return (
     <>
@@ -296,7 +295,7 @@ export default function Projects() {
           ref={railRef}
           className="hidden md:block md:absolute md:inset-0 md:z-[7] md:opacity-0 md:motion-reduce:relative md:motion-reduce:mt-16 md:motion-reduce:h-[38rem] md:motion-reduce:opacity-100"
         >
-          {look && <TicketRail trackRef={railTrack} look={look} />}
+          <TicketRail trackRef={railTrack} />
         </div>
         </div>
       </section>
