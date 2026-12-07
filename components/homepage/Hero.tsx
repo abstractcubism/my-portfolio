@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
 import HeroCafe from './HeroCafe';
+import MachineScreen from './MachineScreen';
 
 const AsciiCube = dynamic(() => import('./AsciiCube'), {
   ssr: false,
@@ -106,7 +107,9 @@ export default function Hero() {
         <AsciiCube />
       </div>
 
-      <HeroCafe start={canAnimate} />
+
+      {/* the leah café (lg+): order rail, espresso machine, pastry case */}
+      <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
 
       {/* Text Content */}
       <div className="max-w-6xl mx-auto h-full px-6 desktop:lg:pointer-events-none desktop:lg:relative desktop:lg:z-10 desktop:lg:flex desktop:lg:h-auto desktop:lg:w-full desktop:lg:max-w-none desktop:lg:flex-1 desktop:lg:px-[max(2rem,6vw)]">
