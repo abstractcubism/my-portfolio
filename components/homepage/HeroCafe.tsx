@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Caveat } from 'next/font/google';
 import gsap from 'gsap';
 import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
@@ -18,11 +18,11 @@ const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap
 export type Order = { name: string; year: string; detail: string };
 
 /** the hero rail only shows a few recent orders; the full timeline lives further down */
-const ON_RAIL = ["taxflow", "macy's", 'rutgers'];
+const ON_RAIL = ['cs group', "macy's", 'rutgers'];
 
 export const ORDERS: Order[] = [
   { name: 'voorhees cs academy', year: "'19–'23", detail: 'java, python, sql, ml' },
-  { name: 'construction specialties', year: "'25–'26", detail: 'ai engineer intern: multi-agent itsm' },
+  { name: 'cs group', year: "'25–'26", detail: 'ai engineer intern: multi-agent itsm' },
   { name: 'taxflow', year: "'26–", detail: 'stripe + llm transaction classifier' },
   { name: "macy's", year: "'26–", detail: 'agents for 200+ merchants' },
   { name: 'rutgers oit', year: "'24–", detail: 'head supervisor, 200-person help desk' },
@@ -86,9 +86,15 @@ function Machine() {
 }
 
 const Croissant = () => (
-  <svg viewBox="0 0 80 44" className="w-[4rem]" aria-hidden="true">
-    <path d="M6 34 Q40 -10 74 34 Q60 28 52 36 Q40 22 28 36 Q20 28 6 34z" fill="#d9a35b" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
-    <path d="M28 36 Q32 18 40 12 M52 36 Q48 18 40 12" stroke={INK} strokeWidth="2.5" fill="none" />
+  <svg viewBox="0 0 80 46" className="w-[4rem]" aria-hidden="true">
+    <g fill="#d99a4e" stroke={INK} strokeWidth="3" strokeLinejoin="round">
+      <ellipse cx="11" cy="33" rx="8" ry="6" transform="rotate(-35 11 33)" />
+      <ellipse cx="69" cy="33" rx="8" ry="6" transform="rotate(35 69 33)" />
+      <ellipse cx="24" cy="29" rx="10" ry="11" transform="rotate(-18 24 29)" />
+      <ellipse cx="56" cy="29" rx="10" ry="11" transform="rotate(18 56 29)" />
+      <ellipse cx="40" cy="27" rx="13" ry="14" />
+    </g>
+    <path d="M34 18 q6 -4 12 0 M19 24 q4 -3 8 -1 M53 23 q4 -2 8 1" stroke="#f3cf93" strokeWidth="2.5" fill="none" strokeLinecap="round" />
   </svg>
 );
 const Cookie = () => (
@@ -173,6 +179,30 @@ function PastryCase() {
   );
 }
 
+function Bell() {
+  const [ding, setDing] = useState(0);
+  return (
+    <button
+      type="button"
+      onClick={() => setDing(d => d + 1)}
+      aria-label="ring the bell"
+      className="group relative flex flex-col items-center outline-none"
+    >
+      {ding > 0 && (
+        <span key={ding} aria-hidden="true" className={`${hand.className} cafe-ding absolute -top-[2.4rem] left-1/2 whitespace-nowrap text-[1.4rem] font-bold text-[#b0542e]`}>
+          ding!
+        </span>
+      )}
+      <svg key={`b${ding}`} viewBox="0 0 70 50" className={`w-[3.6rem] ${ding ? 'cafe-ring' : ''} group-hover:-rotate-6 transition-transform group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]`}>
+        <rect x="31" y="4" width="8" height="6" rx="2" fill="#dcd8cf" stroke={INK} strokeWidth="3" />
+        <path d="M10 38 Q10 12 35 10 Q60 12 60 38z" fill="#e2c46a" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M20 30 Q22 18 32 16" stroke="#fff3c4" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <rect x="4" y="37" width="62" height="9" rx="3" fill="#2b2a26" />
+      </svg>
+    </button>
+  );
+}
+
 function TipJar() {
   return (
     <a href={LINKS.email} className="group flex flex-col items-center text-center outline-none" aria-label="email me" title="email me">
@@ -191,7 +221,7 @@ function TipJar() {
 function Radio() {
   return (
     <div className="relative" aria-hidden="true">
-      <span className={`${hand.className} absolute -left-1 -top-[3rem] rotate-[-5deg] whitespace-nowrap text-[1.15rem] text-[#b0542e]`}>♪ dj y on shuffle</span>
+      <span className={`${hand.className} absolute -left-2 -top-[4.3rem] rotate-[-5deg] whitespace-nowrap text-[1.15rem] text-[#b0542e]`}>♪ dj y on shuffle</span>
       <span className="absolute left-[5.2rem] -top-[2.5rem] h-[2.7rem] w-[3px] rotate-[18deg] bg-[#2b2a26]" />
       <div className="relative h-[4.6rem] w-[7.5rem] rounded-[0.9rem] border-4 border-[#2b2a26] bg-[#b0542e]">
         <span className="absolute left-2.5 top-2.5 h-11 w-11 rounded-full border-[3px] border-[#2b2a26] bg-[repeating-radial-gradient(#2b2a26_0_2px,#d78a63_2px_5px)] motion-safe:animate-[spin_6s_linear_infinite]" />
@@ -255,7 +285,7 @@ export default function HeroCafe({ start }: { start: boolean }) {
                 <span>#07</span><span>NEXT</span>
               </div>
               <div className={`${hand.className} text-[1.45rem] font-bold leading-none text-[var(--color-accent)]`}>your team</div>
-              <div className={`${hand.className} mt-1.5 text-[1.05rem] leading-tight text-[#b0542e]`}>↙ this is where you come in</div>
+              <div className={`${hand.className} mt-1.5 text-[1.05rem] leading-tight text-[#b0542e]`}>this is where you come in</div>
             </a>
           </li>
         </ol>
@@ -264,7 +294,7 @@ export default function HeroCafe({ start }: { start: boolean }) {
       {/* back wall tiles */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-[calc(20vh+1.4rem)] h-[34vh]"
+        className="absolute inset-x-0 bottom-[calc(20vh+1.4rem)] h-[25vh]"
         style={{
           backgroundColor: '#eef0e4',
           backgroundImage: 'linear-gradient(#d9dccb 2px,transparent 2px),linear-gradient(90deg,#d9dccb 2px,transparent 2px)',
@@ -281,7 +311,8 @@ export default function HeroCafe({ start }: { start: boolean }) {
         <div className="w-[min(36vw,56vh)] translate-y-[2px]">
           <Machine />
         </div>
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex items-end gap-[1.6vw]">
+          <Bell />
           <PastryCase />
         </div>
       </div>
