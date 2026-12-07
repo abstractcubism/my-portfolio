@@ -10,7 +10,6 @@ import FooterBottom from '@/components/FooterBottom';
 import { PROJECTS } from '@/lib/projects';
 import AiFlag from '@/components/AiFlag';
 import ProjectDemo from './ProjectDemo';
-import HeroCursorGlow from '@/components/homepage/HeroCursorGlow';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -163,7 +162,6 @@ export default function ProjectsClient() {
 
   return (
     <div ref={containerRef} id="projects-page">
-      <HeroCursorGlow />
       <main className="text-[var(--foreground)]">
 
         {/* ── Hero ──────────────────────────────────────────────────────── */}
