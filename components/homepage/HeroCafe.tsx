@@ -276,7 +276,12 @@ function Lamp({ x, h }: { x: string; h: string }) {
 
 /* ---------- scene (lg+) ---------- */
 
-export default function HeroCafe({ start }: { start: boolean }) {
+/**
+ * `machineScreen` is an optional slot drawn on the espresso machine's front
+ * panel (the blank area between the two gauges), e.g. a tiny pixel display.
+ * The slot box is ~30% x 13% of the machine; children should fill it.
+ */
+export default function HeroCafe({ start, machineScreen }: { start: boolean; machineScreen?: React.ReactNode }) {
   const rail = useRef<HTMLOListElement>(null);
 
   useLayoutEffect(() => {
@@ -351,8 +356,13 @@ export default function HeroCafe({ start }: { start: boolean }) {
           <Radio />
           <TipJar />
         </div>
-        <div className="w-[min(36vw,56vh)] translate-y-[2px]">
+        <div className="relative w-[min(36vw,56vh)] translate-y-[2px]">
           <Machine />
+          {machineScreen && (
+            <div data-machine-screen className="pointer-events-auto absolute left-[33%] top-[25%] h-[15%] w-[34%]">
+              {machineScreen}
+            </div>
+          )}
         </div>
         <div className="pointer-events-auto flex items-end gap-[1.6vw]">
           <Bell />
