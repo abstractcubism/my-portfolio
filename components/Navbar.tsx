@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FaLinkedin, FaGithub, FaBars, FaTimes } from 'react-icons/fa';
+import LiquidDock from '@/components/LiquidDock';
 
 type NavLink = {
   label: string;
@@ -42,11 +43,32 @@ export default function Navbar() {
   const [secretParticles, setSecretParticles] = useState<SecretParticle[]>([]);
   const hideSecretTimeoutRef = useRef<number | null>(null);
 
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [docked, setDocked] = useState(false);
+
+  // Same query as the `desktop:` variant in globals.css. Phones keep the top bar.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const mq = window.matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const y = window.scrollY;
+      setScrolled(y > 1.5 * rem);
+      // a little hysteresis so the nav doesn't flicker at the threshold
+      setDocked((was) => (was ? y > 1 * rem : y > 3 * rem));
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const showDock = isDesktop && docked;
 
   useEffect(() => {
     router.prefetch('/');
@@ -121,9 +143,15 @@ export default function Navbar() {
   };
 
   return (
+    <>
+    <LiquidDock visible={showDock} />
     <nav
-      className="fixed top-0 left-0 w-full z-50 transition-all duration-500"
+      aria-hidden={showDock || undefined}
+      inert={showDock || undefined}
+      className="fixed top-0 left-0 w-full z-50 transition-[transform,opacity,background,box-shadow] duration-300 ease-out"
       style={{
+        transform: showDock ? 'translateY(-110%)' : 'translateY(0)',
+        opacity: showDock ? 0 : 1,
         background: scrolled
           ? 'color-mix(in oklch, var(--background) 55%, transparent)'
           : 'color-mix(in oklch, var(--background) 75%, transparent)',
@@ -317,5 +345,6 @@ export default function Navbar() {
         )}
       </AnimatePresence>
     </nav>
+    </>
   );
 }
