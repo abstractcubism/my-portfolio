@@ -1,19 +1,9 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
-import Typewriter from 'typewriter-effect';
 import HeroCursorGlow from './HeroCursorGlow';
-
-const AsciiCube = dynamic(() => import('./AsciiCube'), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="h-[22rem] w-[22rem] rounded-full border border-[var(--border)] bg-[var(--color-accent-subtle)]/50 blur-[2px]"
-    />
-  ),
-});
+import Typewriter from 'typewriter-effect';
+import HeroCafe from './HeroCafe';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -89,9 +79,9 @@ export default function Hero() {
     <HeroCursorGlow />
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
+      className="relative flex w-full flex-col overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
       style={{
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+        minHeight: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
         marginTop: `${NAVBAR_HEIGHT}px`,
       }}
     >
@@ -107,24 +97,20 @@ export default function Hero() {
         }}
       />
 
-      {/* ASCII Cube — hidden on mobile so text has room */}
-      <div className="hidden md:flex absolute right-0 top-0 h-full w-[65%] items-center justify-center overflow-hidden z-[6]">
-        <AsciiCube />
-      </div>
+      {/* the leah café (lg+): order rail, espresso machine, pastry case */}
+      <HeroCafe start={canAnimate} />
 
       {/* Text Content */}
-      <div className="max-w-6xl mx-auto h-full px-6">
-        <div
-          className="relative z-10 flex flex-col justify-center h-full md:max-w-[42vw]"
-        >
-          <p className="text-base md:text-lg text-[var(--muted-foreground)]  tracking-wide">
+      <div className="pointer-events-none relative z-10 flex-1 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto flex">
+        <div className="pointer-events-auto flex flex-col justify-center lg:justify-start py-12 lg:py-0 lg:pt-[9vh] lg:max-w-[min(34vw,34rem)]">
+          <p className="text-base md:text-lg text-[var(--muted-foreground)] tracking-wide">
             hi, i&apos;m
           </p>
 
           <h1
-            className="font-bold leading-none mb-6"
+            className="font-bold leading-none"
             style={{
-              fontSize: 'clamp(5rem, 9vw, 10rem)',
+              fontSize: 'clamp(5rem, min(9vw, 19vh), 11rem)',
               fontFamily: 'var(--font-display)',
               fontStyle: 'italic',
               letterSpacing: '0.03em',
@@ -142,30 +128,46 @@ export default function Hero() {
             ))}
           </h1>
 
-          <h2 className="text-xl md:text-2xl text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
+          <h2 className="mt-4 text-xl md:text-[1.6rem] leading-snug text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
             <span>your next</span>
             {reduceMotion ? (
-              <span>software engineer.</span>
+              <span className="text-[var(--foreground)]">data scientist.</span>
             ) : (
-            <Typewriter
-              options={{
-                strings: [
-                  'software engineer.',
-                  'data scientist.',
-                  'AI engineer.',
-                  'intern.',
-                ],
-                autoStart: true,
-                loop: true,
-                delay: 50,
-                deleteSpeed: 30,
-                wrapperClassName: 'inline-block',
-                cursorClassName: 'inline-block',
-              }}
-            />
+              <span className="text-[var(--foreground)]">
+                <Typewriter
+                  options={{
+                    strings: ['data scientist.', 'ai engineer.', 'software engineer.', 'intern.'],
+                    autoStart: true,
+                    loop: true,
+                    delay: 50,
+                    deleteSpeed: 30,
+                    wrapperClassName: 'inline-block',
+                    cursorClassName: 'inline-block',
+                  }}
+                />
+              </span>
             )}
           </h2>
+
         </div>
+      </div>
+
+      {/* scroll cue */}
+      <div className="relative z-20 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto pb-6 pt-4">
+        <a
+          href="#projects"
+          data-no-glow
+          aria-label="scroll down"
+          className="group inline-flex flex-col items-center gap-1.5 text-[var(--color-accent)] lg:text-[#fffdf8]"
+        >
+          <span
+            aria-hidden="true"
+            className="relative block h-[2.6rem] w-[1.6rem] rounded-full border-2 border-current opacity-80 transition-opacity group-hover:opacity-100"
+          >
+            <span className="absolute left-1/2 top-[0.45rem] h-[0.5rem] w-[0.2rem] -translate-x-1/2 rounded-full bg-current motion-safe:animate-[scroll-cue_1.6s_ease-in-out_infinite]" />
+          </span>
+          <span className="font-mono text-[0.62rem] tracking-[0.22em] text-[var(--muted-foreground)] lg:text-[#fffdf8]/80">SCROLL</span>
+        </a>
       </div>
     </section>
     </>
