@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import HeroCursorGlow from './HeroCursorGlow';
 import Typewriter from 'typewriter-effect';
-import HeroTransit, { TransitStrip } from './HeroTransit';
+import HeroCafe, { CafeStrip } from './HeroCafe';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -97,12 +97,12 @@ export default function Hero() {
         }}
       />
 
-      {/* The leah line (lg+): bends around the hero */}
-      <HeroTransit start={canAnimate} />
+      {/* the leah café (lg+): order rail, espresso machine, pastry case */}
+      <HeroCafe start={canAnimate} />
 
       {/* Text Content */}
-      <div className="relative z-10 flex-1 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto flex">
-        <div className="flex flex-col justify-center lg:justify-start py-12 lg:py-0 lg:pt-[9vh] lg:max-w-[min(34vw,34rem)]">
+      <div className="pointer-events-none relative z-10 flex-1 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto flex">
+        <div className="pointer-events-auto flex flex-col justify-center lg:justify-start py-12 lg:py-0 lg:pt-[9vh] lg:max-w-[min(34vw,34rem)]">
           <p className="text-base md:text-lg text-[var(--muted-foreground)] tracking-wide">
             hi, i&apos;m
           </p>
@@ -149,26 +149,7 @@ export default function Hero() {
             )}
           </h2>
 
-          {/* ticket stub for the line, scrapbook style */}
-          <div data-no-glow className="mt-7 hidden lg:[@media(min-height:780px)]:flex w-fit rotate-[-1.5deg] items-stretch bg-[#fffdf8] shadow-[0_6px_14px_rgba(60,45,20,0.14)]">
-            <div className="flex items-center gap-3 py-2.5 pl-3 pr-5">
-              <span
-                aria-hidden="true"
-                className="grid h-[2.1rem] w-[2.1rem] place-items-center rounded-full bg-[var(--color-accent)] text-[1.1rem] font-bold text-[#f8f2e6]"
-              >
-                L
-              </span>
-              <span className="leading-tight">
-                <span className="block font-[family-name:var(--font-display)] text-[1.35rem] font-bold italic text-[var(--color-accent)]">the leah line</span>
-                <span className="block font-mono text-[0.66rem] tracking-wide text-[#77726a]">new jersey → your team</span>
-              </span>
-            </div>
-            <div aria-hidden="true" className="flex items-center border-l-2 border-dashed border-[#d9cfbd] px-3 font-mono text-[0.6rem] tracking-[0.2em] text-[#77726a] [writing-mode:vertical-rl]">
-              ADMIT ONE
-            </div>
-          </div>
-
-          <TransitStrip />
+          <CafeStrip />
         </div>
       </div>
 
@@ -178,7 +159,7 @@ export default function Hero() {
           href="#projects"
           data-no-glow
           aria-label="scroll down"
-          className="group inline-flex flex-col items-center gap-1.5 text-[var(--color-accent)]"
+          className="group inline-flex flex-col items-center gap-1.5 text-[var(--color-accent)] lg:text-[#fffdf8]"
         >
           <span
             aria-hidden="true"
@@ -186,7 +167,7 @@ export default function Hero() {
           >
             <span className="absolute left-1/2 top-[0.45rem] h-[0.5rem] w-[0.2rem] -translate-x-1/2 rounded-full bg-current motion-safe:animate-[scroll-cue_1.6s_ease-in-out_infinite]" />
           </span>
-          <span className="font-mono text-[0.62rem] tracking-[0.22em] text-[var(--muted-foreground)]">SCROLL</span>
+          <span className="font-mono text-[0.62rem] tracking-[0.22em] text-[var(--muted-foreground)] lg:text-[#fffdf8]/80">SCROLL</span>
         </a>
       </div>
     </section>

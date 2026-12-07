@@ -161,3 +161,10 @@ html[data-intro-done] .intro-overlay {
   70% { transform: translate(-50%, 0.85rem); opacity: 0; }
   100% { transform: translate(-50%, 0); opacity: 0; }
 }
+
+/* hero café: steam + espresso drip */
+.cafe-steam { opacity: 0; animation: cafe-steam 3s ease-in-out infinite; }
+.cafe-drip { animation: cafe-drip 0.8s linear infinite; }
+@keyframes cafe-steam { 0% { opacity: 0; transform: translateY(10px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-40px); } }
+@keyframes cafe-drip { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cafe-steam, .cafe-drip { animation: none; } .cafe-steam { opacity: .4; } }
