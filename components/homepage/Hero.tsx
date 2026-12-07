@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import HeroCursorGlow from './HeroCursorGlow';
 import Typewriter from 'typewriter-effect';
 import HeroCafe from './HeroCafe';
+import MachineScreen from './MachineScreen';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -98,7 +99,7 @@ export default function Hero() {
       />
 
       {/* the leah café (lg+): order rail, espresso machine, pastry case */}
-      <HeroCafe start={canAnimate} />
+      <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
 
       {/* Text Content */}
       <div className="pointer-events-none relative z-10 flex-1 w-full px-6 lg:px-[max(2rem,6vw)] max-w-6xl lg:max-w-none mx-auto flex">

@@ -83,7 +83,7 @@ function Grid({ weeks, max, cell, gap, glow }: { weeks: (ContributionDay | null)
 /**
  * A little pixel display on the hero's espresso machine showing the last year of
  * GitHub contributions. Click it to open the zoomed "brew log".
- * Positioned over the machine SVG (viewBox 520x330), between the two gauges.
+ * Rendered inside HeroCafe's machineScreen slot (the panel between the gauges).
  */
 export default function MachineScreen() {
   const [brew, setBrew] = useState<Brew | null>(null);
@@ -102,6 +102,7 @@ export default function MachineScreen() {
 
   useEffect(() => {
     if (!open) return;
+    const opener = openerRef.current;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
@@ -110,7 +111,7 @@ export default function MachineScreen() {
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
-      openerRef.current?.focus();
+      opener?.focus();
     };
   }, [open]);
 
@@ -135,7 +136,7 @@ export default function MachineScreen() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`GitHub activity: ${brew.total} contributions in the last year. Open the brew log`}
-        className="pointer-events-auto absolute left-[26.5%] top-[29.5%] w-[47%] cursor-zoom-in rounded-[0.35rem] border-[3px] bg-[#16200f] px-[0.3rem] pt-[0.25rem] pb-[0.15rem] shadow-[inset_0_0_0.5rem_#000a] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)] motion-safe:animate-[screen-on_0.6s_ease-out]"
+        className="pointer-events-auto block w-full cursor-zoom-in rounded-[0.35rem] border-[3px] bg-[#16200f] px-[0.3rem] pt-[0.25rem] pb-[0.15rem] shadow-[inset_0_0_0.5rem_#000a] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)] motion-safe:animate-[screen-on_0.6s_ease-out]"
         style={{ borderColor: INK }}
       >
         <Grid weeks={weeks} max={max} cell={2.8} gap={0.9} glow />
@@ -147,7 +148,7 @@ export default function MachineScreen() {
       {/* blurb */}
       <span
         aria-hidden="true"
-        className={`${hand.className} pointer-events-none absolute left-[101%] top-[10%] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] -rotate-[4deg]`}
+        className={`${hand.className} pointer-events-none absolute left-[205%] -top-[95%] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] -rotate-[4deg]`}
       >
         ↙ what i&apos;ve been brewing
       </span>
