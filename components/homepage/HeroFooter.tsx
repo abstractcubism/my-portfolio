@@ -50,8 +50,10 @@ export default function Footer() {
         </a>
       </div>
 
-      {/* Full-width footer bar. */}
+      {/* Bottom bar — full-width, z:10, solid background masks the spotlight here.
+          data-no-glow keeps its text out of the white-lighting JS loop. */}
       <div
+        data-no-glow
         className="-mx-6 bg-[var(--background)] pb-12"
         style={{ position: 'relative', zIndex: 10 }}
       >

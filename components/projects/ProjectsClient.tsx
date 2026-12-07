@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FaExternalLinkAlt, FaGithub, FaLock, FaChevronDown } from 'react-icons/fa';
 import FooterBottom from '@/components/FooterBottom';
 import { PROJECTS } from '@/lib/projects';
+import HeroCursorGlow from '@/components/homepage/HeroCursorGlow';
 import ProjectDemo from './ProjectDemo';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -161,6 +162,7 @@ export default function ProjectsClient() {
 
   return (
     <div ref={containerRef} id="projects-page">
+      <HeroCursorGlow />
       <main className="text-[var(--foreground)]">
 
         {/* ── Hero ──────────────────────────────────────────────────────── */}
