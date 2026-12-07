@@ -23,15 +23,15 @@ type GalleryPhoto = {
 
 // Professional photos only (Leah will add more later).
 const PHOTOS: GalleryPhoto[] = [
-  { src: '/me.jpg', caption: 'leah :)', w: 3648, h: 2432, layer: 3, pos: { left: '7%', top: '12%' }, width: 13, rot: -4 },
-  { src: '/microsoftAI.jpg', caption: 'microsoft ai conference 2026', w: 2048, h: 1536, layer: 1, pos: { left: '34%', top: '4%' }, width: 11, rot: -2 },
-  { src: '/startup2025CloseUp.jpg', caption: 'startup grind 2025', w: 3600, h: 2400, layer: 2, pos: { right: '31%', top: '9%' }, width: 8.5, rot: 5 },
-  { src: '/bloomberg.jpg', caption: 'bloomberg: women in data 2025', w: 2000, h: 1333, layer: 3, pos: { right: '7%', top: '16%' }, width: 14, rot: 4 },
-  { src: '/rerootPresentation.JPEG', caption: 'techstart competition 2026', w: 1450, h: 1260, layer: 2, pos: { left: '13%', bottom: '9%' }, width: 11, rot: -6 },
-  { src: '/startup2025.jpg', caption: 'startup grind 2025', w: 3600, h: 2399, layer: 1, pos: { left: '41%', bottom: '5%' }, width: 9, rot: 3 },
-  { src: '/macys.jpg', caption: "macy's mtech", w: 1200, h: 1600, layer: 2, pos: { left: '48%', top: '36%' }, width: 8, rot: 3 },
-  { src: '/oitTeam.jpg', caption: 'rutgers oit help desk', w: 1100, h: 643, layer: 1, pos: { left: '22%', top: '40%' }, width: 10, rot: -3 },
-  { src: '/google.jpg', caption: 'google', w: 960, h: 1280, layer: 2, pos: { right: '24%', top: '42%' }, width: 8, rot: -4 },
+  { src: '/me.jpg', caption: 'leah :)', w: 3648, h: 2432, layer: 3, pos: { left: '7%', top: '12%' }, width: 15, rot: -4 },
+  { src: '/microsoftAI.jpg', caption: 'microsoft ai conference 2026', w: 2048, h: 1536, layer: 1, pos: { left: '34%', top: '4%' }, width: 15, rot: -2 },
+  { src: '/startup2025CloseUp.jpg', caption: 'startup grind 2025', w: 3600, h: 2400, layer: 2, pos: { right: '31%', top: '9%' }, width: 12, rot: 5 },
+  { src: '/bloomberg.jpg', caption: 'bloomberg: women in data 2025', w: 2000, h: 1333, layer: 3, pos: { right: '7%', top: '16%' }, width: 16, rot: 4 },
+  { src: '/rerootPresentation.JPEG', caption: 'techstart competition 2026', w: 1450, h: 1260, layer: 2, pos: { left: '13%', bottom: '9%' }, width: 14, rot: -6 },
+  { src: '/startup2025.jpg', caption: 'startup grind 2025', w: 3600, h: 2399, layer: 1, pos: { left: '41%', bottom: '5%' }, width: 13, rot: 3 },
+  { src: '/macys.jpg', caption: "macy's mtech", w: 1200, h: 1600, layer: 2, pos: { left: '48%', top: '36%' }, width: 11, rot: 3 },
+  { src: '/oitTeam.jpg', caption: 'rutgers oit help desk', w: 1100, h: 643, layer: 1, pos: { left: '22%', top: '40%' }, width: 15, rot: -3 },
+  { src: '/google.jpg', caption: 'google', w: 960, h: 1280, layer: 2, pos: { right: '24%', top: '42%' }, width: 11, rot: -4 },
   { src: '/microsoftRSVP.jpg', caption: 'microsoft 2024', w: 4032, h: 3024, layer: 3, pos: { right: '11%', bottom: '7%' }, width: 15, rot: -3 },
 ];
 
@@ -132,7 +132,7 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div ref={rootRef} className="relative sm:pointer-events-none sm:z-[7]">
+    <div ref={rootRef} className="relative sm:pointer-events-none sm:z-[8]">
       <div ref={sceneRef} className="pointer-events-auto origin-center will-change-transform">
         {children}
       </div>

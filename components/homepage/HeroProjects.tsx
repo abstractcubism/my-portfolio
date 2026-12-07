@@ -62,11 +62,11 @@ export default function Projects() {
       <section
         ref={sectionRef}
         id="projects"
-        className="snap-section bg-[var(--background)] relative z-[5] max-md:overflow-hidden max-md:flex max-md:flex-col max-md:justify-center"
+        className="snap-section bg-[var(--background)] relative max-md:z-[5] max-md:overflow-hidden max-md:flex max-md:flex-col max-md:justify-center md:flex md:min-h-screen md:flex-col md:justify-center md:py-20"
       >
         {/* Section label */}
-        <div className="left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:pt-24">
-          <div className="max-w-5xl mx-auto">
+        <div className="left-0 right-0 z-10 pointer-events-none px-6 pt-4 md:pt-0">
+          <div className="max-w-5xl md:max-w-6xl md:px-6 mx-auto">
             <h2
               className="text-[var(--foreground)] leading-none"
               style={{
@@ -180,7 +180,7 @@ export default function Projects() {
 
         {/* Tablet and up: the café menu of everything */}
         <div className="hidden md:block">
-          <div className="pt-16 pb-24">
+          <div className="relative z-[7] pt-8">
             <ProjectsMenu />
           </div>
         </div>
