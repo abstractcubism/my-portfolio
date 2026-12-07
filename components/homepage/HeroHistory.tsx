@@ -1,5 +1,6 @@
 'use client';
 
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -25,54 +26,58 @@ export default function HeroHistory() {
   const itemsRef   = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        headingRef.current,
-        { y: 24, opacity: 0 },
-        {
-          y: 0, opacity: 1, duration: 0.7, ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 82%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
+    const mm = gsap.matchMedia(sectionRef);
+    mm.add(`not all and ${DESKTOP_LAYOUT_QUERY}`, () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          headingRef.current,
+          { y: 24, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.7, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 82%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
 
-      gsap.fromTo(
-        lineRef.current,
-        { scaleX: 0, transformOrigin: 'left center' },
-        {
-          scaleX: 1, duration: 1, ease: 'power3.inOut',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 78%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
+        gsap.fromTo(
+          lineRef.current,
+          { scaleX: 0, transformOrigin: 'left center' },
+          {
+            scaleX: 1, duration: 1, ease: 'power3.inOut',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 78%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
 
-      gsap.fromTo(
-        itemsRef.current.filter(Boolean),
-        { y: 28, opacity: 0 },
-        {
-          y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.09,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-    }, sectionRef);
+        gsap.fromTo(
+          itemsRef.current.filter(Boolean),
+          { y: 28, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.09,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 75%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }, sectionRef);
 
-    return () => ctx.revert();
+      return () => ctx.revert();
+    });
+    return () => mm.revert();
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      className="relative z-[5] bg-[var(--background)] text-[var(--foreground)] px-6 py-20 overflow-hidden transition-colors duration-500"
+      className="relative z-[5] desktop:hidden bg-[var(--background)] text-[var(--foreground)] px-6 py-20 overflow-hidden transition-colors duration-500"
     >
       <div className="max-w-6xl mx-auto">
         {/* heading row */}

@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
 import HeroCursorGlow from './HeroCursorGlow';
+import HeroCafe from './HeroCafe';
 
 const AsciiCube = dynamic(() => import('./AsciiCube'), {
   ssr: false,
@@ -19,7 +20,6 @@ const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijkl
 const TARGET = 'Leah';
 
 export default function Hero() {
-  const NAVBAR_HEIGHT = 64;
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [canAnimate, setCanAnimate] = useState(false);
   // Read after mount so server and client render the same markup first
@@ -89,11 +89,7 @@ export default function Hero() {
     <HeroCursorGlow />
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
-      style={{
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-        marginTop: `${NAVBAR_HEIGHT}px`,
-      }}
+      className="relative mt-[64px] h-[calc(100vh-64px)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
       {/* Paper texture overlay */}
       <div
@@ -108,23 +104,24 @@ export default function Hero() {
       />
 
       {/* ASCII Cube — hidden on mobile so text has room */}
-      <div className="hidden md:flex absolute right-0 top-0 h-full w-[65%] items-center justify-center overflow-hidden z-[6]">
+      <div className="hidden md:flex desktop:lg:hidden absolute right-0 top-0 h-full w-[65%] items-center justify-center overflow-hidden z-[6]">
         <AsciiCube />
       </div>
 
+      <HeroCafe start={canAnimate} />
+
       {/* Text Content */}
-      <div className="max-w-6xl mx-auto h-full px-6">
+      <div className="max-w-6xl mx-auto h-full px-6 desktop:lg:pointer-events-none desktop:lg:relative desktop:lg:z-10 desktop:lg:flex desktop:lg:h-auto desktop:lg:w-full desktop:lg:max-w-none desktop:lg:flex-1 desktop:lg:px-[max(2rem,6vw)]">
         <div
-          className="relative z-10 flex flex-col justify-center h-full md:max-w-[42vw]"
+          className="relative z-10 flex flex-col justify-center h-full md:max-w-[42vw] desktop:lg:pointer-events-auto desktop:lg:h-auto desktop:lg:max-w-[min(34vw,34rem)] desktop:lg:justify-start desktop:lg:pt-[9vh]"
         >
           <p className="text-base md:text-lg text-[var(--muted-foreground)]  tracking-wide">
             hi, i&apos;m
           </p>
 
           <h1
-            className="font-bold leading-none mb-6"
+            className="mb-6 text-[clamp(5rem,9vw,10rem)] font-bold leading-none desktop:lg:mb-4 desktop:lg:text-[clamp(5rem,min(9vw,19vh),11rem)]"
             style={{
-              fontSize: 'clamp(5rem, 9vw, 10rem)',
               fontFamily: 'var(--font-display)',
               fontStyle: 'italic',
               letterSpacing: '0.03em',
@@ -166,6 +163,14 @@ export default function Hero() {
             )}
           </h2>
         </div>
+      </div>
+      <div className="relative z-20 hidden w-full px-[max(2rem,6vw)] pb-6 pt-4 desktop:lg:block">
+        <a href="#projects" data-no-glow aria-label="scroll to projects" className="group inline-flex flex-col items-center gap-1.5 text-[#fffdf8]">
+          <span aria-hidden="true" className="relative block h-[2.6rem] w-[1.6rem] rounded-full border-2 border-current opacity-80 transition-opacity group-hover:opacity-100">
+            <span className="absolute left-1/2 top-[0.45rem] h-[0.5rem] w-[0.2rem] -translate-x-1/2 rounded-full bg-current motion-safe:animate-[scroll-cue_1.6s_ease-in-out_infinite]" />
+          </span>
+          <span className="font-mono text-[0.62rem] tracking-[0.22em] opacity-80">SCROLL</span>
+        </a>
       </div>
     </section>
     </>

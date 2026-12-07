@@ -9,6 +9,7 @@ import { FaExternalLinkAlt, FaGithub, FaLock, FaChevronDown } from 'react-icons/
 import FooterBottom from '@/components/FooterBottom';
 import { PROJECTS } from '@/lib/projects';
 import HeroCursorGlow from '@/components/homepage/HeroCursorGlow';
+import ProjectDemo from './ProjectDemo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -208,6 +209,10 @@ export default function ProjectsClient() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section aria-label="reroot demo" className="hidden border-b border-[var(--border)] desktop:block">
+          <ProjectDemo />
         </section>
 
         {/* ── Project sections ──────────────────────────────────────────── */}

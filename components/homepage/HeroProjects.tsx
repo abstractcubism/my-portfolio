@@ -1,5 +1,6 @@
 'use client';
 
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
@@ -20,55 +21,60 @@ export default function Projects() {
     const track   = trackRef.current;
     if (!section || !track) return;
 
-    const totalScroll = track.scrollWidth - window.innerWidth;
+    const mm = gsap.matchMedia(section);
+    mm.add(`not all and ${DESKTOP_LAYOUT_QUERY}`, () => {
 
-    const ctx = gsap.context(() => {
-      const trackTween = gsap.to(track, {
-        x: -totalScroll,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${totalScroll}`,
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+      const totalScroll = track.scrollWidth - window.innerWidth;
 
-      cardsRef.current.forEach((card) => {
-        if (!card) return;
-        gsap.fromTo(
-          card,
-          { y: 100, rotationX: 12, opacity: 0, scale: 0.92 },
-          {
-            y: 0,
-            rotationX: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.7,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: card,
-              containerAnimation: trackTween,
-              start: 'left 85%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
-      });
-    }, section);
+      const ctx = gsap.context(() => {
+        const trackTween = gsap.to(track, {
+          x: -totalScroll,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${totalScroll}`,
+            scrub: 1,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
 
-    return () => ctx.revert();
+        cardsRef.current.forEach((card) => {
+          if (!card) return;
+          gsap.fromTo(
+            card,
+            { y: 100, rotationX: 12, opacity: 0, scale: 0.92 },
+            {
+              y: 0,
+              rotationX: 0,
+              opacity: 1,
+              scale: 1,
+              duration: 0.7,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: card,
+                containerAnimation: trackTween,
+                start: 'left 85%',
+                toggleActions: 'play none none reverse',
+              },
+            }
+          );
+        });
+      }, section);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
   }, []);
 
   return (
     <>
       <section
         ref={sectionRef}
-        id="projects"
-        className="bg-[var(--background)] overflow-hidden relative z-[5]"
+        className="bg-[var(--background)] overflow-hidden relative z-[5] desktop:hidden"
       >
         {/* Section label */}
         <div className="absolute top-8 left-0 right-0 z-10 pointer-events-none px-6">
