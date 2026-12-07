@@ -172,3 +172,8 @@ html[data-intro-done] .intro-overlay {
 .cafe-ding { animation: cafe-ding 0.9s ease-out forwards; }
 @keyframes cafe-ring { 0%,100% { rotate: 0deg; } 20% { rotate: -12deg; } 45% { rotate: 10deg; } 70% { rotate: -6deg; } }
 @keyframes cafe-ding { 0% { opacity: 0; transform: translate(-50%, 0.4rem) rotate(-6deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -1rem) rotate(-6deg); } }
+
+/* espresso machine GitHub screen (MachineScreen.tsx) */
+@keyframes screen-on { 0% { filter: brightness(2.2); opacity: 0 } 40% { opacity: 1 } 100% { filter: none } }
+@keyframes brew-fade { from { opacity: 0 } }
+@keyframes brew-pop { from { transform: scale(0.6) translateY(4rem); opacity: 0 } }
