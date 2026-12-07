@@ -9,13 +9,16 @@ import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
 const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 /**
- * "the leah café": the hero is a café counter. Work + school hang as order
+ * the café hero is a café counter. Work + school hang as order
  * tickets on the rail, the espresso machine sits on the counter, and the
  * pastry case / tip jar are the contact links. The scene shows at lg and up;
  * the phone hero is left plain on purpose (a separate phone design is planned).
  */
 
 export type Order = { name: string; year: string; detail: string };
+
+/** the hero rail only shows a few recent orders; the full timeline lives further down */
+const ON_RAIL = ["taxflow", "macy's", 'rutgers'];
 
 export const ORDERS: Order[] = [
   { name: 'voorhees cs academy', year: "'19–'23", detail: 'java, python, sql, ml' },
@@ -55,10 +58,6 @@ function Machine() {
       <rect x="22" y="44" width="476" height="20" rx="8" fill="#dcd8cf" stroke={INK} strokeWidth="4" />
       <rect x="40" y="64" width="440" height="230" fill="#6f8f52" stroke={INK} strokeWidth="4" />
       <path d="M30 64 h460 v120 q0 18 -18 18 h-424 q-18 0 -18 -18z" fill="#8fae6b" stroke={INK} strokeWidth="4" />
-      <rect x="182" y="86" width="156" height="44" rx="8" fill="#fffdf8" stroke={INK} strokeWidth="4" />
-      <text x="260" y="118" textAnchor="middle" fontFamily="var(--font-display), serif" fontStyle="italic" fontWeight="700" fontSize="30" fill="#23661a">
-        the leah
-      </text>
       <circle cx="98" cy="122" r="28" fill="#fffdf8" stroke={INK} strokeWidth="4" />
       <path d="M98 122 L114 108" stroke="#b0542e" strokeWidth="4" strokeLinecap="round" />
       <circle cx="422" cy="122" r="28" fill="#fffdf8" stroke={INK} strokeWidth="4" />
@@ -87,7 +86,7 @@ function Machine() {
 }
 
 const Croissant = () => (
-  <svg viewBox="0 0 80 44" className="w-[4.2rem]" aria-hidden="true">
+  <svg viewBox="0 0 80 44" className="w-[4rem]" aria-hidden="true">
     <path d="M6 34 Q40 -10 74 34 Q60 28 52 36 Q40 22 28 36 Q20 28 6 34z" fill="#d9a35b" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
     <path d="M28 36 Q32 18 40 12 M52 36 Q48 18 40 12" stroke={INK} strokeWidth="2.5" fill="none" />
   </svg>
@@ -108,21 +107,42 @@ const Roll = () => (
   </svg>
 );
 
+/** a little pile of one pastry on a plate */
+function Plate({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="relative flex items-end justify-center px-1 pb-[0.35rem]">
+      <svg viewBox="0 0 100 14" className="absolute bottom-0 left-1/2 w-[7rem] -translate-x-1/2" aria-hidden="true">
+        <ellipse cx="50" cy="7" rx="47" ry="5.5" fill="#fffdf8" stroke={INK} strokeWidth="3" />
+      </svg>
+      <span className="relative -mr-5 translate-y-[0.15rem] scale-90 opacity-95">{children}</span>
+      <span className="relative z-[1]">{children}</span>
+    </span>
+  );
+}
+
 function Pastry({ href, name, icon, tilt, children }: { href: string; name: string; icon: React.ReactNode; tilt: number; children: React.ReactNode }) {
   const external = href.startsWith('http');
   const inner = (
     <>
-      <span className="transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg]">{children}</span>
-      <span
-        className="flex items-center gap-1.5 whitespace-nowrap border-2 border-[#2b2a26] bg-[#fffdf8] px-2.5 py-1 leading-none shadow-[0_3px_0_#2b2a26] transition-transform group-hover:-translate-y-0.5 group-hover:bg-[#eef4e6] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]"
-        style={{ rotate: `${tilt}deg` }}
-      >
-        <span className="text-[1.05rem] text-[var(--color-accent)]">{icon}</span>
-        <b className={`${hand.className} text-[1.4rem] text-[var(--color-accent)]`}>{name}</b>
+      {/* inside the glass, resting on the tray */}
+      <span className="flex h-[5.4rem] items-end pb-[0.55rem]">
+        <span className="transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:rotate-[-3deg]">
+          <Plate>{children}</Plate>
+        </span>
+      </span>
+      {/* price-card style label on the case front */}
+      <span className="flex h-[3rem] items-center">
+        <span
+          className="flex items-center gap-1.5 whitespace-nowrap border-2 border-[#2b2a26] bg-[#fffdf8] px-2.5 py-1 leading-none shadow-[0_3px_0_#2b2a26] transition-transform group-hover:-translate-y-0.5 group-hover:bg-[#eef4e6] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]"
+          style={{ rotate: `${tilt}deg` }}
+        >
+          <span className="text-[1.05rem] text-[var(--color-accent)]">{icon}</span>
+          <b className={`${hand.className} text-[1.4rem] text-[var(--color-accent)]`}>{name}</b>
+        </span>
       </span>
     </>
   );
-  const cls = 'group flex flex-col items-center gap-1.5 outline-none';
+  const cls = 'group flex flex-col items-center outline-none';
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={name}>{inner}</a>
   ) : (
@@ -132,9 +152,19 @@ function Pastry({ href, name, icon, tilt, children }: { href: string; name: stri
 
 function PastryCase() {
   return (
-    <div className="relative h-[8.6rem] w-[min(25vw,24rem)] rounded-t-[1.1rem] rounded-b-[0.25rem] border-4 border-[#2b2a26] bg-[linear-gradient(180deg,#ffffffb0,#e9f1ea90)]">
-      <span aria-hidden="true" className="pointer-events-none absolute left-3 top-2.5 h-[70%] w-10 -skew-x-12 bg-[linear-gradient(100deg,#fff0,#fff9,#fff0)]" />
-      <div className="absolute inset-x-2 bottom-3 flex items-end justify-around">
+    <div className="relative h-[8.4rem] w-[min(27vw,26rem)]">
+      {/* glass box */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[5.4rem] rounded-t-[1.1rem] border-4 border-b-0 border-[#2b2a26] bg-[linear-gradient(180deg,#ffffffb0,#e9f1ea90)]">
+        <span className="absolute left-3 top-2 h-[80%] w-10 -skew-x-12 bg-[linear-gradient(100deg,#fff0,#fffa,#fff0)]" />
+        <span className="absolute right-6 top-2 h-[60%] w-4 -skew-x-12 bg-[linear-gradient(100deg,#fff0,#fff8,#fff0)]" />
+        {/* tray the plates sit on */}
+        <span className="absolute inset-x-0 bottom-0 h-[0.55rem] border-t-[3px] border-[#2b2a26] bg-[#e8dcc4]" />
+      </div>
+      {/* case base */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3rem] border-4 border-[#2b2a26] bg-[#8fae6b]">
+        <span className="absolute inset-x-0 top-0 h-[0.35rem] bg-[#dcd8cf]" />
+      </div>
+      <div className="absolute inset-x-1 top-0 bottom-0 flex justify-around">
         <Pastry href={LINKS.linkedin} name="linkedin" icon={<FaLinkedin />} tilt={-3}><Croissant /></Pastry>
         <Pastry href={LINKS.github} name="github" icon={<FaGithub />} tilt={2}><Cookie /></Pastry>
         <Pastry href="/resume" name="résumé" icon={<FaFileAlt />} tilt={-2}><Roll /></Pastry>
@@ -199,15 +229,15 @@ export default function HeroCafe({ start }: { start: boolean }) {
   return (
     <div data-no-glow className="pointer-events-none absolute inset-0 z-[5] hidden lg:block">
       {/* order rail: work + school */}
-      <div className="absolute left-[42vw] right-[4vw] top-[5.5vh]">
+      <div className="absolute left-[50vw] right-[5vw] top-[5.5vh]">
         <span aria-hidden="true" className="block h-3.5 rounded-[0.25rem] border-[3px] border-[#2b2a26] bg-[#dcd8cf]" />
-        <ol ref={rail} aria-label="orders so far: work and school" className="pointer-events-auto -mt-1 flex gap-[0.4vw] px-[0.4vw]">
-          {ORDERS.map((o, i) => (
+        <ol ref={rail} aria-label="orders so far: work and school" className="pointer-events-auto -mt-1 flex justify-around gap-[1.2vw] px-[1vw]">
+          {ORDERS.map((o, i) => ({ o, i })).filter(({ o }) => ON_RAIL.includes(o.name)).map(({ o, i }) => (
             <li
               key={o.name}
               data-ticket
               tabIndex={0}
-              className="group relative min-w-0 flex-1 basis-0 origin-top outline-none"
+              className="group relative w-[min(10vw,11rem)] origin-top outline-none"
               style={{ zIndex: i }}
             >
               <div style={{ rotate: `${TILT[i]}deg` }} className="origin-top bg-[#fffdf8] px-2.5 pb-3 pt-2 shadow-[0_5px_10px_rgba(60,45,20,0.18)] transition-transform duration-200 group-hover:translate-y-1.5 group-hover:rotate-[2deg] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]">
@@ -219,7 +249,7 @@ export default function HeroCafe({ start }: { start: boolean }) {
               </div>
             </li>
           ))}
-          <li data-ticket className="relative min-w-0 flex-[1.1] basis-0 origin-top" style={{ zIndex: 10 }}>
+          <li data-ticket className="relative w-[min(10.5vw,11.5rem)] origin-top" style={{ zIndex: 10 }}>
             <a href="#projects" style={{ rotate: '-2deg' }} className="block origin-top bg-[#fffdf8] px-2.5 pb-3 pt-2 shadow-[0_5px_10px_rgba(60,45,20,0.18)] outline-[2.5px] outline-dashed outline-[var(--color-accent)] -outline-offset-[6px]">
               <div className="mb-1.5 flex justify-between border-b border-dashed border-[#cfc6b4] pb-1 font-mono text-[0.58rem] tracking-[0.14em] text-[#77726a]">
                 <span>#07</span><span>NEXT</span>
