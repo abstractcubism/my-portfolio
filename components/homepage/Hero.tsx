@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
-import HeroCursorGlow from './HeroCursorGlow';
 import HeroCafe from './HeroCafe';
 
 const AsciiCube = dynamic(() => import('./AsciiCube'), {
@@ -86,7 +85,6 @@ export default function Hero() {
 
   return (
     <>
-    <HeroCursorGlow />
     <section
       id="hero"
       className="relative mt-[64px] h-[calc(100vh-64px)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
