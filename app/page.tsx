@@ -11,10 +11,10 @@ export default function HomePage() {
       <Gallery>
         <Hero />
       </Gallery>
+      <Projects />
       <TechStack>
         <History />
       </TechStack>
-      <Projects />
       <Footer />
     </main>
   );

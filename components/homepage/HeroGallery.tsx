@@ -2,7 +2,6 @@
 
 import { useRef } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -39,7 +38,7 @@ const START_Z: Record<GalleryPhoto['layer'], number> = { 3: -700, 2: -1300, 1: -
 /**
  * Wraps the hero. On sm+ the hero is pinned and, as you scroll, it falls
  * back and fades while photos fly out of the distance past the viewer,
- * landing on "out & about" before the next section scrolls in.
+ * then hands off straight to the projects section.
  * On phones the photos are their own snap section below the hero.
  */
 export default function HeroGallery({ children }: { children: React.ReactNode }) {
@@ -54,14 +53,13 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
       // Desktop / tablet: pinned hero → photo fly-through transition.
       mm.add('(min-width: 640px) and (prefers-reduced-motion: no-preference)', () => {
         const items = gsap.utils.toArray<HTMLElement>('[data-zoom-item]');
-        const heading = stageRef.current?.querySelector<HTMLElement>('[data-zoom-heading]');
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: rootRef.current,
             start: 'top 64px', // just under the fixed navbar
-            end: '+=250%',
+            end: '+=200%',
             scrub: 1,
             pin: true,
             anticipatePin: 1,
@@ -69,8 +67,23 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
           },
         });
 
+        // Hand-off: the projects section rises under the last photos for the
+        // final viewport of the pin instead of leaving an empty screen.
+        const projects = document.getElementById('projects');
+        if (projects) {
+          gsap.set(projects, { marginTop: '-100vh' });
+          ScrollTrigger.refresh();
+        }
+
+        // The pin wrapper overlaps the projects section too; let clicks fall through
+        // it (the hero itself opts back in with pointer-events-auto).
+        const spacer = rootRef.current?.parentElement;
+        if (spacer?.classList.contains('pin-spacer')) spacer.style.pointerEvents = 'none';
+
         // Hero recedes.
         tl.to(sceneRef.current, { scale: 0.86, opacity: 0, filter: 'blur(6px)', duration: 0.35, ease: 'power1.in' }, 0);
+        // once gone, the hero must not catch clicks meant for the projects underneath
+        tl.set(sceneRef.current, { pointerEvents: 'none' }, 0.35);
 
         items.forEach((item) => {
           const layer = Number(item.dataset.layer) as GalleryPhoto['layer'];
@@ -84,10 +97,6 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
           tl.to(item, { opacity: 0, duration: 0.15, ease: 'power1.in' }, fadeOutAt);
         });
 
-        if (heading) {
-          gsap.set(heading, { z: -2000, opacity: 0 });
-          tl.to(heading, { z: 0, opacity: 1, duration: 0.7, ease: 'power2.out' }, 0.3);
-        }
       });
 
       // Phones: no pin (the page uses scroll-snap there). The photos drift
@@ -120,8 +129,8 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div ref={rootRef} className="relative">
-      <div ref={sceneRef} className="origin-center will-change-transform">
+    <div ref={rootRef} className="relative sm:pointer-events-none sm:z-[7]">
+      <div ref={sceneRef} className="pointer-events-auto origin-center will-change-transform">
         {children}
       </div>
 
@@ -130,32 +139,10 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
       <div
         ref={stageRef}
         id="gallery"
-        aria-label="Photos: out and about"
+        aria-label="Photos"
         className="snap-section pointer-events-none relative z-[7] h-[calc(100svh-3.5rem)] w-full overflow-hidden sm:absolute sm:inset-0 sm:h-auto"
         style={{ perspective: '100svh' }}
       >
-        <div className="absolute inset-0 z-20 flex items-center justify-center sm:z-0">
-          <div data-zoom-heading className="flex flex-col items-center whitespace-nowrap text-center">
-            <h2
-              className="leading-none text-[var(--foreground)]"
-              style={{
-                textShadow: '0 0 24px var(--background), 0 0 8px var(--background)',
-                fontFamily: 'var(--font-display)',
-                fontStyle: 'italic',
-                fontSize: 'clamp(3.25rem, 7vw, 6.5rem)',
-              }}
-            >
-              out &amp; about
-            </h2>
-            <Link
-              href="/about"
-              className="pointer-events-auto mt-4 font-mono text-xs text-[var(--muted-foreground)] transition-colors duration-200 hover:text-[var(--color-accent)]"
-            >
-              more about me →
-            </Link>
-          </div>
-        </div>
-
         {PHOTOS.map((p) => (
           <figure
             key={p.src}
