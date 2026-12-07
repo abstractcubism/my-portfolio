@@ -8,7 +8,7 @@ import { FaGithub, FaExternalLinkAlt, FaLock } from 'react-icons/fa';
 import { PROJECTS } from '@/lib/projects';
 import ProjectsMenu from './ProjectsMenu';
 import AiFlag from '@/components/AiFlag';
-import TicketRail from './TicketRail';
+import TicketRail, { type Look } from './TicketRail';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,6 +21,12 @@ export default function Projects() {
   const railRef    = useRef<HTMLDivElement>(null);
   const railTrack  = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  // MOCK: ?rail=a|b|c picks the rail look while Leah chooses (default b)
+  const [look, setLook] = useState<Look | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('rail');
+    setLook(q === 'a' || q === 'c' ? q : 'b');
+  }, []);
 
   // Phones swipe through the cards natively; we only track which one is centred.
   const visible = PROJECTS.filter((p) => !p.comingSoon);
@@ -39,6 +45,7 @@ export default function Projects() {
   };
 
   useEffect(() => {
+    if (!look) return;
     const section = sectionRef.current;
     const track   = trackRef.current;
     if (!section || !track) return;
@@ -105,7 +112,42 @@ export default function Projects() {
         .to(railInner, { x: () => -panDistance(), duration: pan }, 'fall+=0.3')
         .to({}, { duration: 0.1 }); // settle on the last ticket
 
+      // Tickets swing on their clips as the rail pans: each is a damped
+      // pendulum pushed by the rail's speed and acceleration.
+      const cards = gsap.utils.toArray<HTMLElement>('[data-ticket-card]', rail);
+      const swing = cards.map((_, i) => ({ a: 0, v: 0, k: 0.018 + (i % 3) * 0.004 }));
+      let prevX = 0;
+      let prevVx = 0;
+      const tick = () => {
+        const x = Number(gsap.getProperty(railInner, 'x')) || 0;
+        const vx = x - prevX;
+        const ax = vx - prevVx;
+        prevX = x;
+        prevVx = vx;
+        cards.forEach((card, i) => {
+          const s = swing[i];
+          s.v += -s.k * s.a - 0.07 * s.v + 0.06 * ax + 0.004 * vx;
+          s.a = gsap.utils.clamp(-18, 18, s.a + s.v);
+          if (Math.abs(s.a) < 0.01 && Math.abs(s.v) < 0.01) s.a = s.v = 0;
+          gsap.set(card, { rotation: s.a });
+        });
+      };
+      const swingST = ScrollTrigger.create({
+        trigger: stage,
+        start: 'top 64px',
+        end: () => '+=' + Math.round(vh() * 1.1 + panDistance()),
+        onToggle: ({ isActive }) => {
+          prevX = Number(gsap.getProperty(railInner, 'x')) || 0;
+          prevVx = 0;
+          if (isActive) gsap.ticker.add(tick);
+          else gsap.ticker.remove(tick);
+        },
+      });
+
       return () => {
+        gsap.ticker.remove(tick);
+        swingST.kill();
+        gsap.set(cards, { clearProps: 'transform' });
         tl.scrollTrigger?.kill();
         tl.kill();
         gsap.set([board, heading, rail, railInner], { clearProps: 'all' });
@@ -113,7 +155,7 @@ export default function Projects() {
     });
 
     return () => mm.revert();
-  }, []);
+  }, [look]);
 
   return (
     <>
@@ -254,7 +296,7 @@ export default function Projects() {
           ref={railRef}
           className="hidden md:block md:absolute md:inset-0 md:z-[7] md:opacity-0 md:motion-reduce:relative md:motion-reduce:mt-16 md:motion-reduce:h-[38rem] md:motion-reduce:opacity-100"
         >
-          <TicketRail trackRef={railTrack} />
+          {look && <TicketRail trackRef={railTrack} look={look} />}
         </div>
         </div>
       </section>
