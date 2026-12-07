@@ -104,8 +104,15 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
     return (
       <div className="relative border-t border-[var(--border)] bg-[var(--background)] transition-colors duration-500">
         {children}
-        <section aria-label="Skills" className="px-6 pb-16">
-          <ul className="max-w-6xl mx-auto flex flex-wrap gap-2">
+        <section aria-labelledby="skills-heading" className="snap-section max-sm:flex max-sm:flex-col max-sm:justify-center px-6 pb-16">
+          <h2
+            id="skills-heading"
+            className="sm:hidden max-w-6xl mx-auto w-full mb-8"
+            style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '1.9rem', lineHeight: 1 }}
+          >
+            toolkit
+          </h2>
+          <ul className="max-w-6xl mx-auto w-full flex flex-wrap gap-2">
             {PILLS.map((pill) => (
               <li key={pill.name}>
                 <PillLabel pill={pill} />

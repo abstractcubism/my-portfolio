@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Space_Grotesk, Cormorant_Garamond } from 'next/font/google';
 import Navbar from '@/components/Navbar';
+import MobileTabBar from '@/components/MobileTabBar';
 import GrainOverlay from '@/components/GrainOverlay';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LoadAnimation>
             <GrainOverlay />
             <Navbar />
+            <MobileTabBar />
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
           </LoadAnimation>
         </div>

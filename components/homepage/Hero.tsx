@@ -89,11 +89,8 @@ export default function Hero() {
     <HeroCursorGlow />
     <section
       id="hero"
-      className="relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)]"
-      style={{
-        height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
-        marginTop: `${NAVBAR_HEIGHT}px`,
-      }}
+      className="snap-section relative w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] mt-14 sm:mt-[var(--nav-h)] h-[calc(100svh-3.5rem)] sm:h-[calc(100vh-var(--nav-h))]"
+      style={{ '--nav-h': `${NAVBAR_HEIGHT}px` } as React.CSSProperties}
     >
       {/* Paper texture overlay */}
       <div
@@ -166,6 +163,15 @@ export default function Hero() {
             )}
           </h2>
         </div>
+      </div>
+
+      {/* Phones: scroll hint */}
+      <div
+        aria-hidden="true"
+        className="sm:hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 font-mono text-[9px] tracking-[0.2em] text-[var(--muted-foreground)] opacity-70"
+      >
+        scroll
+        <span className="block h-6 w-px bg-[var(--muted-foreground)] motion-safe:animate-pulse" />
       </div>
     </section>
     </>
