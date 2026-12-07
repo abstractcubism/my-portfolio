@@ -4,7 +4,6 @@ import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'motion/react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { PROJECTS, type Project } from '@/lib/projects';
@@ -69,30 +68,27 @@ export default function ProjectsMenu() {
 
   return (
     <div ref={ref} className="mx-auto max-w-6xl px-6">
-      <div data-board className="relative grid gap-10 rounded-[1.75rem] border-[0.625rem] border-[#6b4f3a] bg-[#1f2d24] p-8 text-[#f3efe2] shadow-2xl md:grid-cols-[1.25fr_1fr] md:p-10">
-        {/* menu */}
+      <div className="grid gap-10 rounded-[1.75rem] border-[0.625rem] border-[#6b4f3a] bg-[#1f2d24] p-6 text-[#f3efe2] shadow-xl lg:grid-cols-[1.25fr_1fr] lg:items-center lg:p-10">
         <div>
-          <p className="text-center font-mono text-[0.6875rem] uppercase tracking-[0.35em] text-[#b7d9a8]">~ today&apos;s menu ~</p>
-          <h3 className="mb-8 text-center leading-none" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '3.25rem' }}>
-            the leah café
-          </h3>
+          <h2
+            className="mb-8 text-[clamp(2.75rem,5vw,4rem)] italic leading-none"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            projects
+          </h2>
           <div role="tablist" aria-label="Projects">
             {ITEMS.map((x, k) => (
-              <motion.button
+              <button
                 key={x.title}
                 type="button"
                 role="tab"
                 aria-selected={active === k}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: 0.5, delay: k * 0.1, ease: 'easeOut' }}
                 onMouseEnter={() => setActive(k)}
                 onFocus={() => setActive(k)}
                 onClick={() => setActive(k)}
                 className={`mb-5 block w-full cursor-pointer text-left ${active === k ? '' : '[&>*]:opacity-60 hover:[&>*]:opacity-90'}`}
               >
-                <div className="flex items-baseline gap-3">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="text-2xl" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
                     {x.title.toLowerCase()}
                   </span>
@@ -105,11 +101,10 @@ export default function ProjectsMenu() {
                 <p className="mt-1 flex items-center gap-2 font-mono text-[0.6875rem] text-[#f3efe2]/60">
                   {x.tags.join(', ').toLowerCase()}
                 </p>
-              </motion.button>
+              </button>
             ))}
           </div>
-          <div className="mt-8 flex items-center justify-between gap-4">
-            <p className="font-mono text-[0.625rem] text-[#f3efe2]/45">hover or tap an item for a preview</p>
+          <div className="mt-8">
             <Link href="/projects" className="font-mono text-xs text-[#b7d9a8] underline-offset-4 hover:underline">
               all projects →
             </Link>
