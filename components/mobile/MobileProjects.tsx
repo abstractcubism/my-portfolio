@@ -10,9 +10,8 @@ const PROJECT_DISPLAY: Record<string, { photo: string; note: string }> = {
   'Portfolio Website': { photo: '/projects/portfolio.jpg', note: 'Next.js, GSAP & Tailwind' },
 };
 
-const menu = PROJECTS.filter(project => !project.comingSoon)
-  .sort((a, b) => Number(b.title === 'reroot') - Number(a.title === 'reroot'));
-const featured = menu[0];
+const projects = PROJECTS.filter(project => !project.comingSoon);
+const featured = projects.find(project => project.title === 'reroot');
 
 function ProjectPhoto({ project }: { project: Project }) {
   const src = PROJECT_DISPLAY[project.title]?.photo ?? project.images[0];
@@ -40,6 +39,9 @@ export function MobileProjectsMenu({ onHome = false }: { onHome?: boolean }) {
   const Heading = onHome ? 'h2' : 'h1';
   const Arrow = onHome ? FaArrowRight : FaArrowDown;
   const id = onHome ? 'mobile-home-projects' : 'mobile-projects';
+  const menu = onHome && featured
+    ? [featured, ...projects.filter(project => project !== featured)]
+    : projects;
 
   return (
     <section aria-labelledby={id} className={`${s.pageWidth} desktop:hidden ${onHome ? 'pt-9' : 'pb-7 pt-24'}`}>
