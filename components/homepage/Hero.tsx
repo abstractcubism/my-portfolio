@@ -160,7 +160,7 @@ export default function Hero() {
               </span>
               <span className="leading-tight">
                 <span className="block font-[family-name:var(--font-display)] text-[1.35rem] font-bold italic text-[var(--color-accent)]">the leah line</span>
-                <span className="block font-mono text-[0.66rem] tracking-wide text-[#77726a]">new jersey → your team · hover a stop</span>
+                <span className="block font-mono text-[0.66rem] tracking-wide text-[#77726a]">new jersey → your team</span>
               </span>
             </div>
             <div aria-hidden="true" className="flex items-center border-l-2 border-dashed border-[#d9cfbd] px-3 font-mono text-[0.6rem] tracking-[0.2em] text-[#77726a] [writing-mode:vertical-rl]">
