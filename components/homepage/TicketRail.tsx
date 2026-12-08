@@ -218,6 +218,13 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
     <div className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
       <Header />
       <Footer />
+      {/* loose pins stuck in the cork: part of the board, so they stay put while the rail pans (and sit behind the tickets) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+        <Pin color="#e0b43a" className="bottom-[24vh] left-[31%]" />
+        <Pin color="#4a7fc1" className="bottom-[17vh] left-[52%]" />
+        <Pin color="#4f8a3c" className="bottom-[27vh] left-[74%]" />
+        <Pin color="#d9534f" className="bottom-[13vh] left-[18%]" />
+      </div>
       <div ref={trackRef} data-rail-track className="relative mt-[3vh] flex w-max flex-col will-change-transform">
         <span
           aria-hidden="true"
@@ -229,8 +236,6 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
             <li key={i} className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
               <span aria-hidden className="absolute left-1/2 top-0 z-30 h-6 w-6 -translate-x-1/2 rounded-full shadow-[0_3px_4px_rgba(0,0,0,0.4)]" style={BEARING} />
               <Receipt t={t} i={i} />
-              {i % 3 === 1 && <Pin color={['#e0b43a', '#4a7fc1', '#d9534f'][i % 3]} className="-bottom-12 left-[18%]" />}
-              {i % 4 === 3 && <Pin color="#4f8a3c" className="-bottom-20 right-[12%]" />}
             </li>
           ))}
           <li className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
