@@ -201,3 +201,9 @@ html[data-intro-done] .intro-overlay {
 @keyframes screen-on { 0% { filter: brightness(2.2); opacity: 0 } 40% { opacity: 1 } 100% { filter: none } }
 @keyframes brew-fade { from { opacity: 0 } }
 @keyframes brew-pop { from { transform: scale(0.6) translateY(4rem); opacity: 0 } }
+
+/* skills pantry: drink layers pour in from the bottom */
+@keyframes pantry-pour {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

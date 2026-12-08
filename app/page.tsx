@@ -3,6 +3,7 @@ import HeroGallery from '@/components/homepage/HeroGallery';
 import DesktopProjects from '@/components/homepage/DesktopProjects';
 import History from '@/components/homepage/HeroHistory';
 import TechStack from '@/components/homepage/HeroTechStack';
+import SkillsPantry from '@/components/homepage/SkillsPantry';
 import Projects from '@/components/homepage/HeroProjects';
 import Footer from '@/components/homepage/HeroFooter';
 
@@ -15,9 +16,14 @@ export default function HomePage() {
         </HeroGallery>
       </div>
       <div className="desktop:order-2">
-        <TechStack>
-          <History />
-        </TechStack>
+        <div className="desktop:hidden">
+          <TechStack>
+            <History />
+          </TechStack>
+        </div>
+        <div className="hidden desktop:block">
+          <SkillsPantry />
+        </div>
       </div>
       <section id="projects" className="desktop:order-1">
         <DesktopProjects />
