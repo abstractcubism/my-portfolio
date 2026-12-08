@@ -136,11 +136,11 @@ export default function MachineScreen() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`GitHub activity: ${brew.total} contributions in the last year. Open the brew log`}
-        className="pointer-events-auto block w-full cursor-zoom-in rounded-[0.35rem] border-[3px] bg-[#16200f] px-[0.3rem] pt-[0.25rem] pb-[0.15rem] shadow-[inset_0_0_0.5rem_#000a] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)] motion-safe:animate-[screen-on_0.6s_ease-out]"
+        className="pointer-events-auto block w-full cursor-zoom-in rounded-[0.35em] border-[3px] bg-[#16200f] px-[0.3em] pt-[0.25em] pb-[0.15em] shadow-[inset_0_0_0.5rem_#000a] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)] motion-safe:animate-[screen-on_0.6s_ease-out]"
         style={{ borderColor: INK }}
       >
         <Grid weeks={weeks} max={max} cell={2.8} gap={0.9} glow />
-        <span className="mt-[0.1rem] block text-center font-mono text-[0.42rem] tracking-[0.2em] text-[#a6d36a]">
+        <span className="mt-[0.1em] block text-center font-mono text-[0.42em] tracking-[0.2em] text-[#a6d36a]">
           {brew.total} COMMITS · 12 MO
         </span>
       </button>
@@ -148,7 +148,7 @@ export default function MachineScreen() {
       {/* blurb */}
       <span
         aria-hidden="true"
-        className={`${hand.className} pointer-events-none absolute left-[205%] -top-[95%] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] -rotate-[4deg]`}
+        className={`${hand.className} pointer-events-none absolute left-[205%] -top-[95%] whitespace-nowrap text-[1.45em] leading-none text-[#b0542e] -rotate-[4deg]`}
       >
         ↙ what i&apos;ve been brewing
       </span>

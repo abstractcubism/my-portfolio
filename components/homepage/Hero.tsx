@@ -131,7 +131,7 @@ export default function Hero() {
 
           <h1
             data-hero-name
-            className="mb-6 text-[clamp(5rem,9vw,10rem)] font-bold leading-none desktop:lg:mb-4 desktop:lg:text-[clamp(5rem,min(9vw,19vh),11rem)]"
+            className="mb-6 text-[clamp(5rem,9vw,10rem)] font-bold leading-none desktop:lg:mb-4 desktop:lg:text-[clamp(5rem,min(9vw,19vh,calc((80vh-5.4rem)*0.204)),11rem)]"
             style={{
               fontFamily: 'var(--font-display)',
               fontStyle: 'italic',
