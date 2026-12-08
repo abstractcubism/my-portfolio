@@ -156,10 +156,9 @@ const BADGES = [
 function Board() {
   // w = flyer width (vw), ar = photo aspect, l/t = position on the board (%)
   const flyers = [
-    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour', band: '#4a7fc1', r: -3, w: 15, ar: '4/3', l: 3, t: 22 },
-    { e: EVENTS[1], title: 'google', sub: 'office visit', band: '#e0b43a', r: 2.5, w: 11, ar: '3/4', l: 19.5, t: 15 },
+    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour · 2026', band: '#4a7fc1', r: -3, w: 15, ar: '4/3', l: 3, t: 22 },
     { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 2, w: 17, ar: '3/2', l: 60, t: 5 },
-    { e: EVENTS[4], title: 'microsoft', sub: 'women in tech', band: '#b07fc1', r: -2.5, w: 15, ar: '4/3', l: 80, t: 13 },
+    { e: EVENTS[4], title: 'microsoft', sub: '2024', band: '#b07fc1', r: -2.5, w: 15, ar: '4/3', l: 80, t: 13 },
     { e: EVENTS[6], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 10.5, ar: '4/5', l: 8, t: 58 },
     { e: EVENTS[5], title: 'startup grind', sub: '2024', band: '#c0392b', r: 3, w: 12.5, ar: '4/5', l: 74, t: 50 },
   ];
@@ -187,13 +186,29 @@ function Board() {
           </div>
         ))}
 
+        {/* google: two visits side by side */}
+        <div className={`absolute ${HOVER}`} style={{ left: '19%', top: '19%', width: '14vw', rotate: '2.5deg' }}>
+          <Pin color="#e0b43a" className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
+          <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+            <div className="h-2.5 bg-[#e0b43a]" />
+            <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
+              <FlyerHead title="google" sub="2024 · 2025" w={12} />
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                <Image src="/google2024.jpg" alt="google 2024" width={1200} height={1600} sizes="7vw" className="aspect-[3/4] w-full object-cover object-[50%_40%]" />
+                <Image src="/google.jpg" alt="google 2025" width={960} height={1280} sizes="7vw" className="aspect-[3/4] w-full object-cover object-[50%_45%]" />
+              </div>
+            </div>
+            <Tabs n={5} />
+          </div>
+        </div>
+
         {/* the big one: discover bloomberg, women in data (group shot + 4 small) */}
         <div className={`absolute ${HOVER} hover:scale-[1.12]`} style={{ left: '34%', top: '7%', width: '23vw', rotate: '-1.5deg' }}>
           <Pin color="#d9534f" className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
           <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
             <div className="h-2.5 bg-[#d9534f]" />
             <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
-              <FlyerHead title="discover bloomberg" sub="women in data" w={17} />
+              <FlyerHead title="discover bloomberg" sub="women in data · 2025" w={17} />
               <Image src="/bloombergGroup.jpg" alt="discover bloomberg: women in data group photo" width={1600} height={1066} sizes="23vw" className="mt-2 aspect-[16/9] w-full object-cover object-[50%_60%]" />
               <div className="mt-1.5 grid grid-cols-4 gap-1.5">
                 {BLOOMBERG.map((p) => (
