@@ -275,7 +275,7 @@ function DrinkOnCounter({ drink }: { drink: Drink }) {
 
 /* ------------------------------------------------------------------ */
 
-export default function SkillsPantry() {
+export default function SkillsPantry({ inWall = false }: { inWall?: boolean }) {
   const [role, setRole] = useState<Role>('a');
   const drink = DRINKS[role];
   const served = SERVED.filter(p => inOrder(p.roles, role)).slice(0, 2);
@@ -284,11 +284,11 @@ export default function SkillsPantry() {
   return (
     <section
       aria-labelledby="pantry-title"
-      className="relative overflow-hidden border-t border-[var(--border)]"
+      className={`relative overflow-hidden ${inWall ? 'flex h-full items-center' : 'border-t border-[var(--border)]'}`}
       style={{ background: 'repeating-linear-gradient(90deg,#d9b98e 0 3.6rem,#c9a77a 3.6rem 3.75rem,#dcbf96 3.75rem 7.35rem,#c9a77a 7.35rem 7.5rem)' }}
     >
       {/* 4rem clears the fixed site nav */}
-      <div className="relative mx-auto mt-16 h-[56.25rem] w-[90rem] max-w-full">
+      <div className={`relative mx-auto h-[56.25rem] w-[90rem] max-w-full ${inWall ? '' : 'mt-16'}`}>
         <div className="absolute left-[6rem] top-[3.2rem] z-10">
           <p className="font-mono text-[0.72rem] tracking-[0.24em] text-[#77726a]">skills</p>
           <h2 id="pantry-title" className="mt-2 font-[family-name:var(--font-display)] text-[3.6rem] font-bold italic leading-none text-[#23661a]">the pantry</h2>

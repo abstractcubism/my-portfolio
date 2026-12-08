@@ -241,9 +241,8 @@ function Board() {
 }
 
 export default function OutAndAbout() {
-  const [v, setV] = useState<string | null>(null);
-  useEffect(() => setV(new URLSearchParams(window.location.search).get('out')), []);
-  if (!v) return null;
+  const [v, setV] = useState('board');
+  useEffect(() => setV(new URLSearchParams(window.location.search).get('out') ?? 'board'), []);
   return (
     <section id="out-and-about" className="relative h-screen w-full">
       {v === 'booth' && <Booth />}
