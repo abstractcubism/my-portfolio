@@ -118,16 +118,50 @@ function Wall() {
 }
 
 /* 3 — community board: flyers of mixed sizes with tear-off tabs on a green board in a wood frame */
+type Pic = { src: string; w: number; h: number; pos?: string };
+const BLOOMBERG: Pic[] = [
+  { src: '/bloombergSign.jpg', w: 1189, h: 1600, pos: '70% 40%' },
+  { src: '/bloombergMic.jpg', w: 1600, h: 1066, pos: '55% 40%' },
+  { src: '/bloombergPanel.jpg', w: 1600, h: 1066, pos: '40% 40%' },
+  { src: '/bloomberg.jpg', w: 2000, h: 1333, pos: '35% 40%' },
+];
+
+function Tabs({ n }: { n: number }) {
+  return (
+    <div className="flex h-8 border-t border-dashed border-[#9a968c]">
+      {Array.from({ length: n }).map((_, k) => (
+        <span key={k} className={`flex-1 border-r border-dashed border-[#9a968c] last:border-r-0 ${k === 2 ? 'bg-[#3a6236]' : ''}`} />
+      ))}
+    </div>
+  );
+}
+
+function FlyerHead({ title, sub, w }: { title: string; sub: string; w: number }) {
+  return (
+    <>
+      <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: `clamp(1.3rem, ${w * 0.11}vw, 2.2rem)` }} className="leading-none">{title}</div>
+      <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6860]">{sub}</div>
+    </>
+  );
+}
+
+/* places she visited without a good photo: little visitor badges */
+const BADGES = [
+  { org: 'y combinator', band: '#f26522', r: -6, l: 29, t: 62 },
+  { org: 'stanford', band: '#8c1515', r: 4, l: 40, t: 60 },
+  { org: 'abbvie', band: '#071d49', r: -3, l: 51, t: 64 },
+  { org: 'arcellx', band: '#2a9d8f', r: 5, l: 60, t: 58 },
+];
+
 function Board() {
   // w = flyer width (vw), ar = photo aspect, l/t = position on the board (%)
   const flyers = [
-    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour', band: '#4a7fc1', r: -3, w: 18, ar: '4/3', l: 4, t: 20 },
-    { e: EVENTS[1], title: 'google', sub: 'office visit', band: '#e0b43a', r: 2.5, w: 13, ar: '3/4', l: 25, t: 15 },
-    { e: EVENTS[2], title: 'bloomberg', sub: 'tech event', band: '#d9534f', r: -1.5, w: 16, ar: '4/3', l: 24, t: 54 },
-    { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 2, w: 21, ar: '3/2', l: 43, t: 6 },
-    { e: EVENTS[4], title: 'microsoft', sub: 'women in tech', band: '#b07fc1', r: -2.5, w: 17, ar: '4/3', l: 73, t: 16 },
-    { e: EVENTS[5], title: 'startup grind', sub: '2024', band: '#c0392b', r: 3, w: 11.5, ar: '4/5', l: 77, t: 56 },
-    { e: EVENTS[6], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 11, ar: '4/5', l: 60, t: 50 },
+    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour', band: '#4a7fc1', r: -3, w: 15, ar: '4/3', l: 3, t: 22 },
+    { e: EVENTS[1], title: 'google', sub: 'office visit', band: '#e0b43a', r: 2.5, w: 11, ar: '3/4', l: 19.5, t: 15 },
+    { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 2, w: 17, ar: '3/2', l: 60, t: 5 },
+    { e: EVENTS[4], title: 'microsoft', sub: 'women in tech', band: '#b07fc1', r: -2.5, w: 15, ar: '4/3', l: 80, t: 13 },
+    { e: EVENTS[6], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 10.5, ar: '4/5', l: 8, t: 58 },
+    { e: EVENTS[5], title: 'startup grind', sub: '2024', band: '#c0392b', r: 3, w: 12.5, ar: '4/5', l: 74, t: 50 },
   ];
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
@@ -145,15 +179,38 @@ function Board() {
             <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
               <div className="h-2.5" style={{ background: band }} />
               <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
-                <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: `clamp(1.3rem, ${w * 0.11}vw, 2.2rem)` }} className="leading-none">{title}</div>
-                <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6860]">{sub}</div>
+                <FlyerHead title={title} sub={sub} w={w} />
                 <Image src={e.src} alt={title} width={e.w} height={e.h} sizes={`${w}vw`} className="mt-2 w-full object-cover" style={{ aspectRatio: ar, objectPosition: e.pos }} />
               </div>
-              <div className="flex h-8 border-t border-dashed border-[#9a968c]">
-                {Array.from({ length: Math.round(w / 2.6) }).map((_, k) => (
-                  <span key={k} className={`flex-1 border-r border-dashed border-[#9a968c] last:border-r-0 ${k === 2 ? 'bg-[#3a6236]' : ''}`} />
+              <Tabs n={Math.round(w / 2.6)} />
+            </div>
+          </div>
+        ))}
+
+        {/* the big one: discover bloomberg, women in data (group shot + 4 small) */}
+        <div className={`absolute ${HOVER} hover:scale-[1.12]`} style={{ left: '34%', top: '7%', width: '23vw', rotate: '-1.5deg' }}>
+          <Pin color="#d9534f" className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
+          <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+            <div className="h-2.5 bg-[#d9534f]" />
+            <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
+              <FlyerHead title="discover bloomberg" sub="women in data" w={17} />
+              <Image src="/bloombergGroup.jpg" alt="discover bloomberg: women in data group photo" width={1600} height={1066} sizes="23vw" className="mt-2 aspect-[16/9] w-full object-cover object-[50%_60%]" />
+              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                {BLOOMBERG.map((p) => (
+                  <Image key={p.src} src={p.src} alt="" width={p.w} height={p.h} sizes="6vw" className="aspect-square w-full object-cover" style={{ objectPosition: p.pos }} />
                 ))}
               </div>
+            </div>
+            <Tabs n={9} />
+          </div>
+        </div>
+
+        {BADGES.map(({ org, band, r, l, t }) => (
+          <div key={org} className={`absolute w-[8.5vw] ${HOVER}`} style={{ left: `${l}%`, top: `${t}%`, rotate: `${r}deg` }}>
+            <Clip className="left-1/2 -top-2 -translate-x-1/2" />
+            <div className="overflow-hidden rounded-[0.35rem] bg-[#fbfaf3] text-center shadow-[0_8px_14px_rgba(0,0,0,0.35)]">
+              <div className="pb-1 pt-3 font-mono text-[0.6rem] font-bold tracking-[0.3em] text-white" style={{ background: band }}>VISITOR</div>
+              <div className="px-2 pb-2.5 pt-1.5 leading-none text-[#2b2a26]" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(1rem, 1.35vw, 1.4rem)' }}>{org}</div>
             </div>
           </div>
         ))}
