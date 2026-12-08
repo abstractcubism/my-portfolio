@@ -125,11 +125,11 @@ function Bell() {
       className="group relative flex translate-y-[4px] flex-col items-center outline-none"
     >
       {ding > 0 && (
-        <span key={ding} aria-hidden="true" className={`${hand.className} cafe-ding absolute -top-[2.4rem] left-1/2 whitespace-nowrap text-[1.4rem] font-bold text-[#b0542e]`}>
+        <span key={ding} aria-hidden="true" className={`${hand.className} cafe-ding absolute -top-[1.7em] left-1/2 whitespace-nowrap text-[1.4em] font-bold text-[#b0542e]`}>
           ding!
         </span>
       )}
-      <svg key={`b${ding}`} viewBox="0 0 70 46" className={`block w-[3.6rem] ${ding ? 'cafe-ring' : ''} group-hover:-rotate-6 transition-transform group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]`}>
+      <svg key={`b${ding}`} viewBox="0 0 70 46" className={`block w-[3.6em] ${ding ? 'cafe-ring' : ''} group-hover:-rotate-6 transition-transform group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--color-accent)]`}>
         <rect x="31" y="4" width="8" height="6" rx="2" fill="#dcd8cf" stroke={INK} strokeWidth="3" />
         <path d="M10 38 Q10 12 35 10 Q60 12 60 38z" fill="#e2c46a" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
         <path d="M20 30 Q22 18 32 16" stroke="#fff3c4" strokeWidth="3" fill="none" strokeLinecap="round" />
@@ -142,9 +142,9 @@ function Bell() {
 function Radio() {
   return (
     <div className="relative" aria-hidden="true">
-      <span className={`${hand.className} absolute -left-2 -top-[4.3rem] rotate-[-5deg] whitespace-nowrap text-[1.15rem] text-[#b0542e]`}>♪ dj y on shuffle</span>
-      <span className="absolute left-[5.2rem] -top-[2.5rem] h-[2.7rem] w-[3px] rotate-[18deg] bg-[#2b2a26]" />
-      <div className="relative h-[4.6rem] w-[7.5rem] rounded-[0.9rem] border-4 border-[#2b2a26] bg-[#b0542e]">
+      <span className={`${hand.className} absolute -left-2 -top-[4.3em] rotate-[-5deg] whitespace-nowrap text-[1.15em] text-[#b0542e]`}>♪ dj y on shuffle</span>
+      <span className="absolute left-[5.2em] -top-[2.5em] h-[2.7em] w-[3px] rotate-[18deg] bg-[#2b2a26]" />
+      <div className="relative h-[4.6em] w-[7.5em] rounded-[0.9em] border-4 border-[#2b2a26] bg-[#b0542e]">
         <span className="absolute left-2.5 top-2.5 h-11 w-11 rounded-full border-[3px] border-[#2b2a26] bg-[repeating-radial-gradient(#2b2a26_0_2px,#d78a63_2px_5px)] motion-safe:animate-[spin_6s_linear_infinite]" />
         <span className="absolute right-3 top-3 h-3.5 w-10 rounded-sm border-2 border-[#2b2a26] bg-[#fffdf8]" />
         <span className="absolute right-4 top-9 h-3 w-3 rounded-full border-2 border-[#2b2a26] bg-[#fffdf8]" />
@@ -154,12 +154,12 @@ function Radio() {
   );
 }
 
-/** green pendant lamp hanging from the top of the hero, with a soft glow */
-function Lamp({ x, h }: { x: string; h: string }) {
+/** green pendant lamp; the shade sits at (x, y) in the stage and its cord runs up out of view */
+function Lamp({ x, y }: { x: string; y: string }) {
   return (
-    <div className="absolute top-0 flex flex-col items-center" style={{ left: x }} aria-hidden="true">
-      <span className="w-[2px] bg-[#2b2a26]" style={{ height: h }} />
-      <svg viewBox="0 0 60 40" className="w-[3.8rem]">
+    <div className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: x, top: y }} aria-hidden="true">
+      <span className="absolute bottom-full left-1/2 h-[100vh] w-[2px] -translate-x-1/2 bg-[#2b2a26]" />
+      <svg viewBox="0 0 60 40" className="w-[3.8em]">
         <path d="M6 34 Q8 6 30 4 Q52 6 54 34z" fill="#23661a" stroke={INK} strokeWidth="3" />
         <ellipse cx="30" cy="35" rx="10" ry="4" fill="#ffe9a8" stroke={INK} strokeWidth="2.5" />
       </svg>
@@ -171,7 +171,7 @@ function Lamp({ x, h }: { x: string; h: string }) {
 const MUG_COLORS: Record<string, string> = { linkedin: '#fffdf8', github: '#8fae6b', 'résumé': '#e2c46a', 'say hi': '#d78a63' };
 
 function Mug({ name, href, icon, hanging }: { name: string; href: string; icon: React.ReactNode; hanging: boolean }) {
-  const label = <span className={`${hand.className} text-[1.3rem] font-bold leading-none text-[var(--color-accent)] group-hover:underline`}>{name}</span>;
+  const label = <span className={`${hand.className} text-[1.3em] font-bold leading-none text-[var(--color-accent)] group-hover:underline`}>{name}</span>;
   return (
     <a
       data-mug={hanging ? '' : undefined}
@@ -181,9 +181,9 @@ function Mug({ name, href, icon, hanging }: { name: string; href: string; icon: 
       className={`group flex flex-col items-center transition-transform ${hanging ? 'origin-top hover:rotate-[8deg]' : 'origin-bottom hover:-translate-y-1.5 hover:rotate-[-6deg]'}`}
     >
       {!hanging && <span className="mb-1">{label}</span>}
-      <span className="relative flex h-[3.4rem] w-[3.6rem] items-center justify-center rounded-b-[1rem] border-[3px] border-[#2b2a26] text-[1.25rem] text-[#2b2a26]" style={{ background: MUG_COLORS[name] }}>
-        {icon}
-        <span aria-hidden="true" className="absolute -right-[1.05rem] top-2 h-7 w-4 rounded-r-full border-[3px] border-l-0 border-[#2b2a26]" />
+      <span className="relative flex h-[3.4em] w-[3.6em] items-center justify-center rounded-b-[1em] border-[3px] border-[#2b2a26] text-[#2b2a26]" style={{ background: MUG_COLORS[name] }}>
+        <span className="text-[1.25em] leading-none">{icon}</span>
+        <span aria-hidden="true" className="absolute -right-[1.05em] top-2 h-7 w-4 rounded-r-full border-[3px] border-l-0 border-[#2b2a26]" />
       </span>
       {hanging && <span className="mt-1">{label}</span>}
     </a>
@@ -195,15 +195,15 @@ function MugShelf() {
   const onTop = LINK_ROWS.filter(([n]) => n === 'résumé' || n === 'say hi');
   const hanging = LINK_ROWS.filter(([n]) => n === 'linkedin' || n === 'github');
   return (
-    <div className="pointer-events-auto relative w-[min(30vw,28rem)]">
+    <div className="pointer-events-auto relative w-[28em]">
       <div className="flex items-end justify-between px-4">
         <div className="scale-[0.85] origin-bottom-left"><Radio /></div>
         <div className="flex items-end gap-6 pr-3">
           {onTop.map(([name, href, icon]) => <Mug key={name} name={name} href={href} icon={icon} hanging={false} />)}
         </div>
       </div>
-      <div aria-hidden="true" className="h-[0.9rem] rounded-[0.2rem] border-[3px] border-[#2b2a26] bg-[#b98a5c]" />
-      <ul className="flex justify-center gap-[3.5rem] pr-[5rem]">
+      <div aria-hidden="true" className="h-[0.9em] rounded-[0.2em] border-[3px] border-[#2b2a26] bg-[#b98a5c]" />
+      <ul className="flex justify-center gap-[3.5em] pr-[5em]">
         {hanging.map(([name, href, icon]) => (
           <li key={name} className="flex flex-col items-center">
             <span aria-hidden="true" className="h-4 w-[3px] bg-[#2b2a26]" />
@@ -218,14 +218,14 @@ function MugShelf() {
 /** taped polaroid of leah, captioned with what she does */
 function Polaroid() {
   return (
-    <figure className="pointer-events-auto relative w-[min(11vw,11rem)] rotate-[5deg] bg-[#fffdf8] p-[0.55rem] pb-0 shadow-[0_8px_18px_rgba(60,45,20,0.25)] transition-transform duration-300 hover:rotate-[1deg] hover:-translate-y-1">
+    <figure className="pointer-events-auto relative w-[10em] rotate-[5deg] bg-[#fffdf8] p-[0.55em] pb-0 shadow-[0_8px_18px_rgba(60,45,20,0.25)] transition-transform duration-300 hover:rotate-[1deg] hover:-translate-y-1">
       <span aria-hidden="true" className="absolute -top-3 left-1/2 z-[1] h-5 w-16 -translate-x-1/2 -rotate-[6deg] bg-[#e2c46a]/75" />
       <div className="relative aspect-[4/5] overflow-hidden bg-[#3a3a3a]">
-        <Image src="/headshot.jpg" alt="leah hamilton" fill sizes="12rem" className="object-cover object-[50%_30%]" priority />
+        <Image src="/headshot.jpg" alt="leah hamilton" fill sizes="15vw" className="object-cover object-[50%_30%]" priority />
       </div>
       <figcaption className={`${hand.className} py-1.5 text-center leading-[1.05]`}>
-        <span className="block text-[1.25rem] font-bold text-[#2b2a26]">head barista</span>
-        <span className="block text-[0.98rem] text-[var(--color-accent)]">ai · data · software</span>
+        <span className="block text-[1.25em] font-bold text-[#2b2a26]">head barista</span>
+        <span className="block text-[0.98em] text-[var(--color-accent)]">ai · data · software</span>
       </figcaption>
     </figure>
   );
@@ -234,19 +234,28 @@ function Polaroid() {
 /** one order ticket taped to the machine: the landing zooms into it and it becomes the experience corkboard */
 function TuckedTicket() {
   return (
-    <a href="#experience" data-ticket data-hero-zoom aria-label="now: macy's, see all my experience" className="pointer-events-auto absolute -left-[5.5rem] top-[42%] block w-[9.5rem] rotate-[-8deg] bg-[#fffdf8] px-2.5 pb-3 pt-2 shadow-[0_6px_12px_rgba(60,45,20,0.22)] transition-transform hover:rotate-[-3deg] hover:-translate-y-1">
+    <a href="#experience" data-ticket data-hero-zoom aria-label="now: macy's, see all my experience" className="pointer-events-auto absolute -left-[5.5em] top-[42%] block w-[9.5em] rotate-[-8deg] bg-[#fffdf8] px-2.5 pb-3 pt-2 shadow-[0_6px_12px_rgba(60,45,20,0.22)] transition-transform hover:rotate-[-3deg] hover:-translate-y-1">
       <span aria-hidden="true" className="absolute -top-2 left-1/2 h-4 w-12 -translate-x-1/2 rotate-[4deg] bg-[#c8dcb0]/80" />
-      <div className="mb-1.5 flex justify-between border-b border-dashed border-[#cfc6b4] pb-1 font-mono text-[0.58rem] tracking-[0.14em] text-[#77726a]">
+      <div className="mb-1.5 flex justify-between border-b border-dashed border-[#cfc6b4] pb-1 font-mono text-[0.58em] tracking-[0.14em] text-[#77726a]">
         <span>NOW</span><span>&apos;26–</span>
       </div>
-      <div className={`${hand.className} text-[1.35rem] font-bold leading-none`}>macy&apos;s</div>
-      <div className="mt-1 font-mono text-[0.66rem] leading-snug text-[#77726a]">agents for 200+ merchants</div>
-      <div className={`${hand.className} mt-1.5 text-[1rem] leading-tight text-[#b0542e]`}>see every order ↓</div>
+      <div className={`${hand.className} text-[1.35em] font-bold leading-none`}>macy&apos;s</div>
+      <div className="mt-1 font-mono text-[0.66em] leading-snug text-[#77726a]">agents for 200+ merchants</div>
+      <div className={`${hand.className} mt-1.5 text-[1em] leading-tight text-[#b0542e]`}>see every order ↓</div>
     </a>
   );
 }
 
 /* ---------- scene (lg+) ---------- */
+
+/**
+ * Everything on the wall and counter lives on one "stage" with the 1440x634
+ * proportions it was designed at. The stage sits on the counter, fills the
+ * wall height (or the width, on narrow-tall screens) and everything inside is
+ * sized in em off the stage's own font size, so the scene scales as one piece
+ * from laptops to ultrawides instead of drifting apart.
+ */
+const STAGE_W = 'min(100cqw, calc(100cqh * 1440 / 634))';
 
 /**
  * `machineScreen` is an optional slot drawn on the espresso machine's front
@@ -268,9 +277,6 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
 
   return (
     <div ref={scene} data-no-glow className="pointer-events-none absolute inset-0 z-[5] hidden desktop:lg:block">
-      <Lamp x="calc(45vw - 1.9rem)" h="16vh" />
-      <Lamp x="calc(58vw - 1.9rem)" h="10vh" />
-
       {/* back wall tiles */}
       <div
         aria-hidden="true"
@@ -282,22 +288,32 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
         }}
       />
 
-      {/* polaroid taped to the wall */}
-      <div className="absolute left-[17vw] top-[41vh]"><Polaroid /></div>
+      {/* the wall above the counter: a size container the stage measures */}
+      <div className="absolute inset-x-0 top-0 bottom-[calc(20vh+1.4rem)] [container-type:size]">
+        <div
+          className="absolute bottom-0 left-1/2 aspect-[1440/634] -translate-x-1/2 [--spacing:0.25em]"
+          style={{ width: STAGE_W, fontSize: `calc(${STAGE_W} / 90)` }}
+        >
+          <Lamp x="45%" y="22.7%" />
+          <Lamp x="58%" y="14.2%" />
 
-      {/* wall shelf: radio, jars, and the link mugs on hooks */}
-      <div className="absolute right-[5vw] top-[16vh]"><MugShelf /></div>
+          {/* wall shelf: radio and two mugs on top, two hanging below */}
+          <div className="absolute right-[5%] top-[22.7%]"><MugShelf /></div>
 
-      {/* things on the counter */}
-      <div className="absolute bottom-[calc(20vh+1.4rem)] left-[38vw] w-[min(36vw,56vh)] translate-y-[2px]">
-        <Machine />
-        {machineScreen && (
-          <div data-machine-screen className="pointer-events-auto absolute left-[33%] top-[25%] h-[15%] w-[34%]">{machineScreen}</div>
-        )}
-        <TuckedTicket />
-      </div>
-      <div className="pointer-events-auto absolute bottom-[calc(20vh+1.4rem)] right-[6vw] flex items-end gap-[2vw]">
-        <Bell />
+          {/* polaroid taped to the wall */}
+          <div className="absolute left-[17%] top-[54%]"><Polaroid /></div>
+
+          {/* the espresso machine, with the "now" ticket taped to it */}
+          <div className="absolute bottom-0 left-[38%] w-[31.5em] translate-y-[2px]">
+            <Machine />
+            {machineScreen && (
+              <div data-machine-screen className="pointer-events-auto absolute left-[33%] top-[25%] h-[15%] w-[34%]">{machineScreen}</div>
+            )}
+            <TuckedTicket />
+          </div>
+
+          <div className="pointer-events-auto absolute bottom-0 right-[6%]"><Bell /></div>
+        </div>
       </div>
 
       {/* counter */}
