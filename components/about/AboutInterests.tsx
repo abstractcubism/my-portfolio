@@ -28,7 +28,7 @@ type ConcertPhoto = {
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
-const INTERESTS: InterestItem[] = [
+export const INTERESTS: InterestItem[] = [
   {
     id: 'creative',
     title: 'creative',

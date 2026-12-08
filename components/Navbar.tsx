@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FaLinkedin, FaGithub, FaBars, FaTimes } from 'react-icons/fa';
+import PhoneBar from '@/components/phone/PhoneBar';
 
 type NavLink = {
   label: string;
@@ -121,8 +122,13 @@ export default function Navbar() {
   };
 
   return (
+    <>
+    {/* phones + tablets get their own bar (none on the badge landing) */}
+    <div className="desktop:hidden">
+      <PhoneBar />
+    </div>
     <nav
-      className="fixed top-0 left-0 w-full z-50 transition-all duration-500"
+      className="fixed top-0 left-0 hidden w-full z-50 transition-all duration-500 desktop:block"
       style={{
         background: scrolled
           ? 'color-mix(in oklch, var(--background) 55%, transparent)'
@@ -317,5 +323,6 @@ export default function Navbar() {
         )}
       </AnimatePresence>
     </nav>
+    </>
   );
 }

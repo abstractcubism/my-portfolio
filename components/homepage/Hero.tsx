@@ -89,7 +89,7 @@ export default function Hero() {
     <>
     <section
       id="hero"
-      className="relative mt-16 h-[calc(100svh-4rem)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
+      className="relative h-svh w-full desktop:mt-16 desktop:h-[calc(100svh-4rem)] overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
       {/* Paper texture overlay */}
       <div
