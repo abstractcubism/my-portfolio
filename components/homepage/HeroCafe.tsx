@@ -2,12 +2,10 @@
 
 import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { Caveat } from 'next/font/google';
+import { hand } from './handFont';
 import gsap from 'gsap';
 import Image from 'next/image';
 import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
-
-const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
 
 /**
  * the café hero is a café counter. The espresso machine (with the GitHub
@@ -15,17 +13,6 @@ const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap
  * contact links are mugs hanging under a wall shelf. The scene shows at lg and
  * up; phones get their own badge hero.
  */
-
-export type Order = { name: string; year: string; detail: string };
-
-export const ORDERS: Order[] = [
-  { name: 'voorhees cs academy', year: "'19–'23", detail: 'java, python, sql, ml' },
-  { name: 'cs group', year: "'25–'26", detail: 'ai engineer intern: multi-agent itsm' },
-  { name: 'taxflow', year: "'26–", detail: 'stripe + llm transaction classifier' },
-  { name: "macy's", year: "'26–", detail: 'agents for 200+ merchants' },
-  { name: 'rutgers oit', year: "'24–", detail: 'head supervisor, 200-person help desk' },
-  { name: 'rutgers', year: "'23–'27", detail: 'cs + business analytics & it' },
-];
 
 const LINKS = {
   linkedin: 'https://www.linkedin.com/in/leahhami',
@@ -122,7 +109,7 @@ function Bell() {
       type="button"
       onClick={() => { setDing(d => d + 1); playDing(); }}
       aria-label="ring the bell"
-      className="group relative flex translate-y-[4px] flex-col items-center outline-none"
+      className="group relative flex translate-y-[0.25rem] flex-col items-center outline-none"
     >
       {ding > 0 && (
         <span key={ding} aria-hidden="true" className={`${hand.className} cafe-ding absolute -top-[1.7em] left-1/2 whitespace-nowrap text-[1.4em] font-bold text-[#b0542e]`}>

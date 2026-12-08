@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
 import HeroCafe from './HeroCafe';
@@ -8,16 +7,6 @@ import MachineScreen from './MachineScreen';
 import NeonSign from '@/components/night/NeonSign';
 import StringLights from '@/components/night/StringLights';
 import PullChain from '@/components/night/PullChain';
-
-const AsciiCube = dynamic(() => import('./AsciiCube'), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="h-[22rem] w-[22rem] rounded-full border border-[var(--border)] bg-[var(--color-accent-subtle)]/50 blur-[2px]"
-    />
-  ),
-});
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -91,7 +80,7 @@ export default function Hero() {
     <>
     <section
       id="hero"
-      className="relative mt-[64px] h-[calc(100vh-64px)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
+      className="relative mt-16 h-[calc(100vh-4rem)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
       {/* Paper texture overlay */}
       <div
@@ -104,12 +93,6 @@ export default function Hero() {
           zIndex: 1,
         }}
       />
-
-      {/* ASCII Cube — hidden on mobile so text has room */}
-      <div className="hidden md:flex desktop:lg:hidden absolute right-0 top-0 h-full w-[65%] items-center justify-center overflow-hidden z-[6]">
-        <AsciiCube />
-      </div>
-
 
       {/* the leah café (lg+): order rail, espresso machine, pastry case */}
       <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
