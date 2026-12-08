@@ -132,13 +132,14 @@ const ITEMS: Item[] = [
   { kind: 'flyer', src: '/bloombergGroup.jpg', w: 1600, h: 1066, pos: '50% 60%', title: 'bloomberg', sub: 'women in data · 2025', band: '#d9534f', ar: '16/9', width: 20, l: 31, t: 4, r: -1.5 },
   { kind: 'polaroid', src: '/bloombergSign.jpg', w: 1189, h: 1600, pos: '60% 35%', title: '#techatbloomberg', band: '#f3c9c1', ar: '4/5', width: 10.5, l: 51.5, t: 10, r: 4 },
   { kind: 'flyer', src: '/startup2025.jpg', w: 3600, h: 2399, title: 'startup grind', sub: '2025', band: '#4f8a3c', ar: '3/2', width: 16, l: 63.5, t: 3, r: 2 },
-  { kind: 'polaroid', src: '/microsoftRSVP.jpg', w: 4032, h: 3024, pos: '50% 60%', title: 'microsoft 2024', band: '#c9dcef', ar: '1/1', width: 13, l: 83, t: 8, r: -3 },
+  { kind: 'polaroid', src: '/microsoftRSVP.jpg', w: 4032, h: 3024, pos: '50% 60%', title: 'microsoft 2024', band: '#c9dcef', ar: '4/3', width: 13, l: 83, t: 5, r: -3 },
   // bottom row
   { kind: 'flyer', src: '/google.jpg', w: 960, h: 1280, pos: '50% 45%', title: 'google', sub: '2025', band: '#e0b43a', ar: '1/1', width: 11.5, l: 19, t: 57, r: -2.5 },
   { kind: 'polaroid', src: '/bloombergMic.jpg', w: 1600, h: 1066, pos: '55% 40%', title: 'on the mic', band: '#cfe3b8', ar: '4/3', width: 14, l: 31, t: 45, r: -4 },
   { kind: 'flyer', src: '/bloombergPanel.jpg', w: 1600, h: 1066, pos: '40% 40%', title: 'bloomberg', sub: 'panel · 2025', band: '#d9534f', ar: '4/3', width: 14, l: 46, t: 51, r: 2.5 },
   { kind: 'flyer', src: '/startupGrind2024.jpg', w: 1200, h: 1600, pos: '50% 55%', title: 'startup grind', sub: '2024', band: '#c0392b', ar: '4/5', width: 12, l: 62.5, t: 41, r: -2 },
-  { kind: 'polaroid', src: '/bloomberg.jpg', w: 2000, h: 1333, pos: '35% 40%', title: 'women in data', band: '#f6e2a6', ar: '4/3', width: 14, l: 78, t: 50, r: 3.5 },
+  { kind: 'polaroid', src: '/bloomberg.jpg', w: 2000, h: 1333, pos: '35% 40%', title: 'women in data', band: '#f6e2a6', ar: '4/3', width: 14, l: 78, t: 58, r: 3.5 },
+  { kind: 'flyer', src: '/arcellx.jpg', w: 1023, h: 512, pos: '50% 50%', title: 'arcellx', sub: 'road to silicon valley', band: '#2a9d8f', ar: '2/1', width: 15.5, l: 79.5, t: 33, r: -2 },
 ];
 
 function Tabs({ n }: { n: number }) {
@@ -188,15 +189,14 @@ const BADGES = [
   { org: 'y combinator', band: '#f26522', r: -7, l: 2.5, t: 63 },
   { org: 'stanford', band: '#8c1515', r: 5, l: 9.5, t: 69 },
   { org: 'abbvie', band: '#071d49', r: -3, l: 2, t: 79 },
-  { org: 'arcellx', band: '#2a9d8f', r: 6, l: 9, t: 84 },
 ];
 
 /* little bits of life: her stickers stuck straight on the board, a few loose pins */
 const STICKERS = [
   { src: '/stickers/matchasticker.png', l: 28, t: 37, s: 5, r: -12 },
   { src: '/stickers/recieptsticker.png', l: 58.5, t: 79, s: 5.5, r: 10 },
-  { src: '/stickers/profilesticker.png', l: 92, t: 76, s: 5.5, r: 8 },
-  { src: '/stickers/adobesticker.png', l: 77, t: 33, s: 4, r: -8 },
+  { src: '/stickers/profilesticker.png', l: 71, t: 84, s: 5.5, r: 8 },
+  { src: '/stickers/adobesticker.png', l: 57, t: 39, s: 4, r: -8 },
 ];
 const LOOSE_PINS = [
   { c: '#e0b43a', l: 15, t: 56 },
