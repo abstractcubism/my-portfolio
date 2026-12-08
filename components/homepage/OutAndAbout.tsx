@@ -117,18 +117,33 @@ function Wall() {
   );
 }
 
-/* 3 — community board: flyers of mixed sizes with tear-off tabs on a green board in a wood frame */
-type Pic = { src: string; w: number; h: number; pos?: string };
-const BLOOMBERG: Pic[] = [
-  { src: '/bloombergSign.jpg', w: 1189, h: 1600, pos: '70% 40%' },
-  { src: '/bloombergMic.jpg', w: 1600, h: 1066, pos: '55% 40%' },
-  { src: '/bloombergPanel.jpg', w: 1600, h: 1066, pos: '40% 40%' },
-  { src: '/bloomberg.jpg', w: 2000, h: 1333, pos: '35% 40%' },
+/* 3 — community board: a busy board of flyers + polaroids in mixed sizes on green felt in a wood frame */
+type Item = {
+  kind: 'flyer' | 'polaroid';
+  src: string; w: number; h: number; pos?: string;
+  title: string; sub?: string; band: string;
+  ar: string; width: number; l: number; t: number; r: number;
+};
+
+const ITEMS: Item[] = [
+  // top row
+  { kind: 'flyer', src: '/microsoftAI.jpg', w: 2048, h: 1536, pos: '62% 50%', title: 'microsoft', sub: 'ai tour · 2026', band: '#4a7fc1', ar: '4/3', width: 15.5, l: 2.5, t: 21, r: -3 },
+  { kind: 'polaroid', src: '/google2024.jpg', w: 1200, h: 1600, pos: '50% 40%', title: 'google 2024', band: '#f6e2a6', ar: '3/4', width: 11, l: 18.5, t: 12, r: 3 },
+  { kind: 'flyer', src: '/bloombergGroup.jpg', w: 1600, h: 1066, pos: '50% 60%', title: 'bloomberg', sub: 'women in data · 2025', band: '#d9534f', ar: '16/9', width: 20, l: 31, t: 4, r: -1.5 },
+  { kind: 'polaroid', src: '/bloombergSign.jpg', w: 1189, h: 1600, pos: '60% 35%', title: '#techatbloomberg', band: '#f3c9c1', ar: '4/5', width: 10.5, l: 51.5, t: 10, r: 4 },
+  { kind: 'flyer', src: '/startup2025.jpg', w: 3600, h: 2399, title: 'startup grind', sub: '2025', band: '#4f8a3c', ar: '3/2', width: 16, l: 63.5, t: 3, r: 2 },
+  { kind: 'polaroid', src: '/microsoftRSVP.jpg', w: 4032, h: 3024, pos: '50% 60%', title: 'microsoft 2024', band: '#c9dcef', ar: '1/1', width: 13, l: 83, t: 8, r: -3 },
+  // bottom row
+  { kind: 'flyer', src: '/google.jpg', w: 960, h: 1280, pos: '50% 45%', title: 'google', sub: '2025', band: '#e0b43a', ar: '1/1', width: 11.5, l: 19, t: 57, r: -2.5 },
+  { kind: 'polaroid', src: '/bloombergMic.jpg', w: 1600, h: 1066, pos: '55% 40%', title: 'on the mic', band: '#cfe3b8', ar: '4/3', width: 14, l: 31, t: 45, r: -4 },
+  { kind: 'flyer', src: '/bloombergPanel.jpg', w: 1600, h: 1066, pos: '40% 40%', title: 'bloomberg', sub: 'panel · 2025', band: '#d9534f', ar: '4/3', width: 14, l: 46, t: 51, r: 2.5 },
+  { kind: 'flyer', src: '/startupGrind2024.jpg', w: 1200, h: 1600, pos: '50% 55%', title: 'startup grind', sub: '2024', band: '#c0392b', ar: '4/5', width: 12, l: 62.5, t: 41, r: -2 },
+  { kind: 'polaroid', src: '/bloomberg.jpg', w: 2000, h: 1333, pos: '35% 40%', title: 'women in data', band: '#f6e2a6', ar: '4/3', width: 14, l: 78, t: 50, r: 3.5 },
 ];
 
 function Tabs({ n }: { n: number }) {
   return (
-    <div className="flex h-8 border-t border-dashed border-[#9a968c]">
+    <div className="flex h-7 border-t border-dashed border-[#9a968c]">
       {Array.from({ length: n }).map((_, k) => (
         <span key={k} className={`flex-1 border-r border-dashed border-[#9a968c] last:border-r-0 ${k === 2 ? 'bg-[#3a6236]' : ''}`} />
       ))}
@@ -136,96 +151,87 @@ function Tabs({ n }: { n: number }) {
   );
 }
 
-function FlyerHead({ title, sub, w }: { title: string; sub: string; w: number }) {
+const PIN_COLORS = ['#d9534f', '#e0b43a', '#4a7fc1', '#4f8a3c', '#b07fc1'];
+
+function BoardItem({ it, i }: { it: Item; i: number }) {
+  const style = { left: `${it.l}%`, top: `${it.t}%`, width: `${it.width}vw`, rotate: `${it.r}deg`, zIndex: 10 + (i % 4) };
+  const img = <Image src={it.src} alt={it.title} width={it.w} height={it.h} sizes={`${it.width}vw`} className="w-full object-cover" style={{ aspectRatio: it.ar, objectPosition: it.pos }} />;
+  if (it.kind === 'polaroid') {
+    return (
+      <div className={`absolute ${HOVER}`} style={style}>
+        <span aria-hidden className="absolute left-1/2 top-[-0.7rem] z-10 h-6 w-[45%] -translate-x-1/2 rotate-[-5deg] opacity-85" style={{ background: `repeating-linear-gradient(90deg, ${it.band} 0 0.5rem, color-mix(in oklab, ${it.band} 80%, white) 0.5rem 1rem)` }} />
+        <div className="bg-white p-2 pb-1 shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+          {img}
+          <div className={`${hand.className} py-1 text-center leading-none text-[#2b2a26]`} style={{ fontSize: `clamp(1.1rem, ${it.width * 0.11}vw, 1.6rem)` }}>{it.title}</div>
+        </div>
+      </div>
+    );
+  }
   return (
-    <>
-      <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: `clamp(1.3rem, ${w * 0.11}vw, 2.2rem)` }} className="leading-none">{title}</div>
-      <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6860]">{sub}</div>
-    </>
+    <div className={`absolute ${HOVER}`} style={style}>
+      <Pin color={PIN_COLORS[i % PIN_COLORS.length]} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
+      <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+        <div className="h-2.5" style={{ background: it.band }} />
+        <div className="px-2.5 pb-2.5 pt-2 text-[#2b2a26]">
+          <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: `clamp(1.2rem, ${it.width * 0.11}vw, 2.1rem)` }} className="leading-none">{it.title}</div>
+          {it.sub && <div className="mb-2 mt-1 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-[#6b6860]">{it.sub}</div>}
+          {img}
+        </div>
+        <Tabs n={Math.max(4, Math.round(it.width / 2.4))} />
+      </div>
+    </div>
   );
 }
 
-/* places she visited without a good photo: little visitor badges */
+/* places she visited without a good photo: visitor badges tucked in the bottom-left corner */
 const BADGES = [
-  { org: 'y combinator', band: '#f26522', r: -6, l: 29, t: 62 },
-  { org: 'stanford', band: '#8c1515', r: 4, l: 40, t: 60 },
-  { org: 'abbvie', band: '#071d49', r: -3, l: 51, t: 64 },
-  { org: 'arcellx', band: '#2a9d8f', r: 5, l: 60, t: 58 },
+  { org: 'y combinator', band: '#f26522', r: -7, l: 2.5, t: 63 },
+  { org: 'stanford', band: '#8c1515', r: 5, l: 9.5, t: 69 },
+  { org: 'abbvie', band: '#071d49', r: -3, l: 2, t: 79 },
+  { org: 'arcellx', band: '#2a9d8f', r: 6, l: 9, t: 84 },
+];
+
+/* little bits of life: her stickers stuck straight on the board, a few loose pins */
+const STICKERS = [
+  { src: '/stickers/matchasticker.png', l: 28, t: 37, s: 5, r: -12 },
+  { src: '/stickers/recieptsticker.png', l: 58.5, t: 79, s: 5.5, r: 10 },
+  { src: '/stickers/profilesticker.png', l: 92, t: 76, s: 5.5, r: 8 },
+  { src: '/stickers/adobesticker.png', l: 77, t: 33, s: 4, r: -8 },
+];
+const LOOSE_PINS = [
+  { c: '#e0b43a', l: 15, t: 56 },
+  { c: '#4a7fc1', l: 44, t: 40 },
+  { c: '#d9534f', l: 74, t: 88 },
+  { c: '#4f8a3c', l: 96, t: 50 },
+  { c: '#b07fc1', l: 27, t: 92 },
 ];
 
 function Board() {
-  // w = flyer width (vw), ar = photo aspect, l/t = position on the board (%)
-  const flyers = [
-    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour · 2026', band: '#4a7fc1', r: -3, w: 15, ar: '4/3', l: 3, t: 22 },
-    { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 2, w: 17, ar: '3/2', l: 60, t: 5 },
-    { e: EVENTS[4], title: 'microsoft', sub: '2024', band: '#b07fc1', r: -2.5, w: 15, ar: '4/3', l: 80, t: 13 },
-    { e: EVENTS[6], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 10.5, ar: '4/5', l: 8, t: 58 },
-    { e: EVENTS[5], title: 'startup grind', sub: '2024', band: '#c0392b', r: 3, w: 12.5, ar: '4/5', l: 74, t: 50 },
-  ];
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
       <div
-        className="relative h-full w-full"
+        className="relative h-full w-full overflow-hidden"
         style={{
           background: 'radial-gradient(ellipse at 50% 40%, #4d7a48, #3a6236)',
           boxShadow: 'inset 0 0 0 0.9rem #6b4f3a, inset 0 0 0 1.05rem #4f3a2a, inset 0 0 3rem rgba(0,0,0,0.35)',
         }}
       >
-        <Title className="ml-[5vw] mt-[5vh]" pin="#e0b43a" />
-        {flyers.map(({ e, title, sub, band, r, w, ar, l, t }) => (
-          <div key={title + sub} className={`absolute ${HOVER}`} style={{ left: `${l}%`, top: `${t}%`, width: `${w}vw`, rotate: `${r}deg` }}>
-            <Pin color={band} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-            <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
-              <div className="h-2.5" style={{ background: band }} />
-              <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
-                <FlyerHead title={title} sub={sub} w={w} />
-                <Image src={e.src} alt={title} width={e.w} height={e.h} sizes={`${w}vw`} className="mt-2 w-full object-cover" style={{ aspectRatio: ar, objectPosition: e.pos }} />
-              </div>
-              <Tabs n={Math.round(w / 2.6)} />
-            </div>
-          </div>
+        {/* faint marks left by old flyers */}
+        <div aria-hidden className="absolute inset-0 opacity-[0.12]" style={{ background: 'radial-gradient(circle at 42% 88%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 57% 42%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 12% 50%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 88% 92%, #fff 0 0.15rem, transparent 0.2rem)' }} />
+        <Title className="ml-[3.5vw] mt-[4.5vh]" pin="#e0b43a" />
+        {LOOSE_PINS.map((p, i) => (
+          <span key={'p' + i} className="absolute" style={{ left: `${p.l}%`, top: `${p.t}%` }}><Pin color={p.c} className="left-0 top-0" /></span>
         ))}
-
-        {/* google: two visits side by side */}
-        <div className={`absolute ${HOVER}`} style={{ left: '19%', top: '19%', width: '14vw', rotate: '2.5deg' }}>
-          <Pin color="#e0b43a" className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-          <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
-            <div className="h-2.5 bg-[#e0b43a]" />
-            <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
-              <FlyerHead title="google" sub="2024 · 2025" w={12} />
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                <Image src="/google2024.jpg" alt="google 2024" width={1200} height={1600} sizes="7vw" className="aspect-[3/4] w-full object-cover object-[50%_40%]" />
-                <Image src="/google.jpg" alt="google 2025" width={960} height={1280} sizes="7vw" className="aspect-[3/4] w-full object-cover object-[50%_45%]" />
-              </div>
-            </div>
-            <Tabs n={5} />
-          </div>
-        </div>
-
-        {/* the big one: discover bloomberg, women in data (group shot + 4 small) */}
-        <div className={`absolute ${HOVER} hover:scale-[1.12]`} style={{ left: '34%', top: '7%', width: '23vw', rotate: '-1.5deg' }}>
-          <Pin color="#d9534f" className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-          <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
-            <div className="h-2.5 bg-[#d9534f]" />
-            <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
-              <FlyerHead title="discover bloomberg" sub="women in data · 2025" w={17} />
-              <Image src="/bloombergGroup.jpg" alt="discover bloomberg: women in data group photo" width={1600} height={1066} sizes="23vw" className="mt-2 aspect-[16/9] w-full object-cover object-[50%_60%]" />
-              <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                {BLOOMBERG.map((p) => (
-                  <Image key={p.src} src={p.src} alt="" width={p.w} height={p.h} sizes="6vw" className="aspect-square w-full object-cover" style={{ objectPosition: p.pos }} />
-                ))}
-              </div>
-            </div>
-            <Tabs n={9} />
-          </div>
-        </div>
-
+        {ITEMS.map((it, i) => <BoardItem key={it.src} it={it} i={i} />)}
+        {STICKERS.map((st) => (
+          <Image key={st.src} src={st.src} alt="" width={140} height={140} aria-hidden className="pointer-events-none absolute z-30 object-contain drop-shadow-[0_3px_3px_rgba(0,0,0,0.3)]" style={{ left: `${st.l}%`, top: `${st.t}%`, width: `${st.s}vw`, height: `${st.s}vw`, rotate: `${st.r}deg` }} />
+        ))}
         {BADGES.map(({ org, band, r, l, t }) => (
-          <div key={org} className={`absolute w-[8.5vw] ${HOVER}`} style={{ left: `${l}%`, top: `${t}%`, rotate: `${r}deg` }}>
+          <div key={org} className={`absolute z-20 w-[8vw] ${HOVER}`} style={{ left: `${l}%`, top: `${t}%`, rotate: `${r}deg` }}>
             <Clip className="left-1/2 -top-2 -translate-x-1/2" />
             <div className="overflow-hidden rounded-[0.35rem] bg-[#fbfaf3] text-center shadow-[0_8px_14px_rgba(0,0,0,0.35)]">
-              <div className="pb-1 pt-3 font-mono text-[0.6rem] font-bold tracking-[0.3em] text-white" style={{ background: band }}>VISITOR</div>
-              <div className="px-2 pb-2.5 pt-1.5 leading-none text-[#2b2a26]" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(1rem, 1.35vw, 1.4rem)' }}>{org}</div>
+              <div className="pb-1 pt-3 font-mono text-[0.55rem] font-bold tracking-[0.3em] text-white" style={{ background: band }}>VISITOR</div>
+              <div className="px-2 pb-2 pt-1.5 leading-none text-[#2b2a26]" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(0.95rem, 1.25vw, 1.35rem)' }}>{org}</div>
             </div>
           </div>
         ))}
