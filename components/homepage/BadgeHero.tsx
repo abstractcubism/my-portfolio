@@ -327,7 +327,7 @@ export default function BadgeHero() {
                   </div>
                   <div className={s.grid}>
                     {[
-                      ['/projects', 'projects', '4 brewing'],
+                      ['/projects', 'projects', 'the menu'],
                       ['/about', 'about', 'the barista'],
                       ['/resume', 'résumé', 'pdf'],
                     ].map(([href, label, note]) => (
