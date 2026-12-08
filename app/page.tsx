@@ -6,6 +6,8 @@ import TechStack from '@/components/homepage/HeroTechStack';
 import Projects from '@/components/homepage/HeroProjects';
 import Footer from '@/components/homepage/HeroFooter';
 
+/* Phones (anything that isn't the `desktop` variant) only get the badge
+   landing: no scrolling, the lanyard and the links are the whole page. */
 export default function HomePage() {
   return (
     <main className="desktop:flex desktop:flex-col">
@@ -14,16 +16,16 @@ export default function HomePage() {
           <Hero />
         </HeroGallery>
       </div>
-      <div className="desktop:order-2">
+      <div className="hidden desktop:order-2 desktop:block">
         <TechStack>
           <History />
         </TechStack>
       </div>
-      <section id="projects" className="desktop:order-1">
+      <section id="projects" className="hidden desktop:order-1 desktop:block">
         <DesktopProjects />
         <Projects />
       </section>
-      <div className="desktop:order-3">
+      <div className="hidden desktop:order-3 desktop:block">
         <Footer />
       </div>
     </main>

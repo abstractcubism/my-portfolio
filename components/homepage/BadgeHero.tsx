@@ -22,7 +22,7 @@ const LINKS = {
 };
 
 /** total height the rig needs (in rem) before it gets scaled down */
-const RIG_HEIGHT_REM = 47;
+const RIG_HEIGHT_REM = 48;
 
 type Swing = {
   el: HTMLElement;
@@ -226,13 +226,14 @@ export default function BadgeHero() {
             <div className={s.lanyard}>
               <div className={`${s.strap} ${s.strapL}`} />
               <div className={`${s.strap} ${s.strapR}`} />
+              <div className={s.tab} />
               <a
                 className={s.pin}
                 href={LINKS.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="linkedin"
-                style={{ left: '1.1rem', top: '7.8rem', background: '#2c5f9e', color: '#fff', transform: 'rotate(-8deg)' }}
+                style={{ left: '2.4rem', top: '7.1rem', background: '#2c5f9e', color: '#fff', transform: 'rotate(-8deg)' }}
               >
                 <FaLinkedinIn />
               </a>
@@ -242,7 +243,7 @@ export default function BadgeHero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="github"
-                style={{ right: '1.6rem', top: '8.6rem', background: '#2b2a26', color: '#fff', transform: 'rotate(10deg)' }}
+                style={{ right: '2.85rem', top: '8.45rem', background: '#2b2a26', color: '#fff', transform: 'rotate(10deg)' }}
               >
                 <FaGithub />
               </a>
@@ -250,7 +251,7 @@ export default function BadgeHero() {
                 className={s.pin}
                 href={LINKS.email}
                 aria-label="email leah"
-                style={{ right: '2.6rem', top: '11.9rem', background: '#f3cf93', color: '#2b2a26', width: '2.3rem', height: '2.3rem', fontSize: '1rem' }}
+                style={{ left: '3.9rem', top: '11.1rem', background: '#f3cf93', color: '#2b2a26', width: '2.3rem', height: '2.3rem', fontSize: '1rem' }}
               >
                 <HiOutlineMail />
               </a>

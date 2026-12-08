@@ -49,24 +49,46 @@
   width: 12rem;
   height: 15rem;
 }
+/* both straps hinge at the bottom centre, where they're sewn into a tab
+   that loops through the clip */
 .strap {
   position: absolute;
-  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.65rem);
   width: 1.3rem;
   height: 15.6rem;
   background: var(--matcha);
   border: 0.15rem solid var(--ink);
   background-image: repeating-linear-gradient(0deg, transparent 0 0.5rem, #ffffff22 0.5rem 0.55rem);
+  transform-origin: 50% 100%;
 }
 .strapL {
-  left: 0.6rem;
-  transform-origin: 50% 100%;
-  transform: rotate(-19deg) translateX(1.9rem);
+  transform: rotate(-19deg);
 }
 .strapR {
-  right: 0.6rem;
-  transform-origin: 50% 100%;
-  transform: rotate(19deg) translateX(-1.9rem);
+  transform: rotate(19deg);
+}
+.tab {
+  position: absolute;
+  left: 50%;
+  bottom: -1.5rem;
+  width: 1.7rem;
+  height: 2.6rem;
+  transform: translateX(-50%);
+  background: var(--matcha);
+  border: 0.15rem solid var(--ink);
+  border-radius: 0.35rem 0.35rem 0.5rem 0.5rem;
+  z-index: 1;
+}
+.tab::after {
+  content: '';
+  position: absolute;
+  left: 0.2rem;
+  right: 0.2rem;
+  top: 0.45rem;
+  height: 0.7rem;
+  border: 0.1rem dashed #f7f2e4aa;
+  border-radius: 0.15rem;
 }
 .pin {
   position: absolute;
@@ -94,7 +116,7 @@
 .clip {
   width: 2.4rem;
   height: 2.6rem;
-  margin-top: -0.4rem;
+  margin-top: 0.6rem;
   background: linear-gradient(90deg, #b9b4a8, #efece4 45%, #a9a396);
   border: 0.15rem solid var(--ink);
   border-radius: 0.4rem 0.4rem 0.2rem 0.2rem;
