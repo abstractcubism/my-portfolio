@@ -22,6 +22,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 import { hand } from '@/components/homepage/handFont';
+import { toggleNight, useNight } from '@/lib/night';
 
 type Sticker = { label: string; href: string; bg: string; ink: string; tilt: number };
 
@@ -126,10 +127,70 @@ export default function NavDock({ visible }: { visible: boolean }) {
                 <Icon style={{ width: '1.05rem', height: '1.05rem' }} />
               </motion.a>
             ))}
+
+            <DayNightSticker hover={hover} reduceMotion={!!reduceMotion} />
           </nav>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/* ---------- day / night switch: sun by day, moon after hours ---------- */
+
+function DayNightSticker({
+  hover,
+  reduceMotion,
+}: {
+  hover: (tilt: number) => TargetAndTransition | undefined;
+  reduceMotion: boolean;
+}) {
+  const night = useNight();
+  const tilt = 4;
+  return (
+    <motion.button
+      type="button"
+      onClick={toggleNight}
+      aria-pressed={night}
+      aria-label={night ? 'turn the café lights back on' : 'turn the café lights off'}
+      title={night ? 'lights on' : 'lights off'}
+      className="relative flex h-[2.7rem] w-[2.7rem] cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2"
+      style={{
+        background: night ? '#262a44' : '#fffdf6',
+        border: STICKER_EDGE,
+        transition: 'background 0.5s',
+      }}
+      initial={false}
+      animate={{ rotate: tilt, boxShadow: night ? `${STICKER_SHADOW}, 0 0 0.9rem rgba(255, 233, 168, 0.4)` : STICKER_SHADOW }}
+      whileHover={hover(tilt)}
+      whileTap={reduceMotion ? undefined : { scale: 0.92, y: '0.15rem' }}
+      transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {night ? (
+          <motion.svg key="moon" viewBox="0 0 24 24" className="h-[1.25rem] w-[1.25rem]" aria-hidden
+            initial={reduceMotion ? false : { rotate: -90, scale: 0.4, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={reduceMotion ? undefined : { rotate: 90, scale: 0.4, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
+            <path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z" fill="#ffe9a8" />
+          </motion.svg>
+        ) : (
+          <motion.svg key="sun" viewBox="0 0 24 24" className="h-[1.3rem] w-[1.3rem]" aria-hidden
+            initial={reduceMotion ? false : { rotate: 90, scale: 0.4, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={reduceMotion ? undefined : { rotate: -90, scale: 0.4, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
+            <circle cx="12" cy="12" r="4.6" fill="#e0a92e" />
+            <g stroke="#e0a92e" strokeWidth="2.2" strokeLinecap="round">
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                <line key={a} x1="12" y1="2.2" x2="12" y2="4.6" transform={`rotate(${a} 12 12)`} />
+              ))}
+            </g>
+          </motion.svg>
+        )}
+      </AnimatePresence>
+    </motion.button>
   );
 }
 

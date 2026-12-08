@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import StringLights from '@/components/night/StringLights';
 import { useEffect, useState } from 'react';
 import { hand } from './handFont';
 import { Clip, Pin } from './TicketRail';
@@ -208,8 +209,9 @@ const LOOSE_PINS = [
 
 function Board() {
   return (
-    <div className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
+    <div data-night-surface="frame" className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
       <div
+        data-night-surface="felt"
         className="relative h-full w-full overflow-hidden"
         style={{
           background: 'radial-gradient(ellipse at 50% 40%, #4d7a48, #3a6236)',
@@ -248,6 +250,7 @@ export default function OutAndAbout() {
       {v === 'booth' && <Booth />}
       {v === 'wall' && <Wall />}
       {v === 'board' && <Board />}
+      <StringLights className="inset-x-0 top-0 z-[61] h-[9vh]" bulbs={24} sag={0.75} swags={3} colors={['#ff8fc2', '#ffd58a', '#9df29a', '#9cc8ff']} />
     </section>
   );
 }

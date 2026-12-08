@@ -152,6 +152,7 @@ export default function Navbar() {
     <>
     <NavDock visible={showDock} />
     <nav
+      data-topbar
       aria-hidden={hideTop || undefined}
       inert={hideTop || undefined}
       className="fixed top-0 left-0 w-full z-50 transition-[transform,opacity,background,box-shadow] duration-300 ease-out"

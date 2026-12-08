@@ -146,10 +146,10 @@ export default function LandingWall({ children }: { children: React.ReactNode })
 
   return (
     <div ref={rootRef} className="relative desktop:h-screen desktop:overflow-hidden desktop:motion-reduce:h-auto">
-      <div ref={heroRef} className={`${LAYER} desktop:z-[1]`}>{children}</div>
+      <div ref={heroRef} data-night-scene className={`${LAYER} desktop:z-[1]`}>{children}</div>
 
       {/* corkboard + community board share one wall, side by side */}
-      <div ref={pairRef} className="hidden desktop:absolute desktop:left-0 desktop:top-0 desktop:z-[2] desktop:flex desktop:h-screen desktop:w-max desktop:motion-reduce:relative desktop:motion-reduce:h-auto desktop:motion-reduce:w-full desktop:motion-reduce:flex-col">
+      <div ref={pairRef} data-night-scene className="hidden desktop:absolute desktop:left-0 desktop:top-0 desktop:z-[2] desktop:flex desktop:h-screen desktop:w-max desktop:motion-reduce:relative desktop:motion-reduce:h-auto desktop:motion-reduce:w-full desktop:motion-reduce:flex-col">
         <section id="experience" aria-label="experience and education" className={PANEL}>
           <TicketRail trackRef={railTrack} />
         </section>
@@ -161,20 +161,21 @@ export default function LandingWall({ children }: { children: React.ReactNode })
 
       <section
         ref={projRef}
+        data-night-scene
         id="projects"
         aria-label="projects"
         className={`hidden desktop:flex ${LAYER} desktop:pointer-events-none desktop:z-[4] flex-col justify-center`}
       >
         {/* sage wall with a green wainscot; fades in behind the board as it drops */}
-        <div ref={projWallRef} aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(#cfdcc1, #c3d3b3)' }}>
-          <div className="absolute inset-x-0 bottom-0 h-[22%] border-t-[0.6rem] border-[#f3efe2]" style={{ background: 'repeating-linear-gradient(90deg,#3f6b37 0 9.5rem,#355d2f 9.5rem 10rem)' }} />
+        <div ref={projWallRef} aria-hidden data-night-surface="wall" className="absolute inset-0" style={{ background: 'linear-gradient(#cfdcc1, #c3d3b3)' }}>
+          <div data-night-surface="wainscot" className="absolute inset-x-0 bottom-0 h-[22%] border-t-[0.6rem] border-[#f3efe2]" style={{ background: 'repeating-linear-gradient(90deg,#3f6b37 0 9.5rem,#355d2f 9.5rem 10rem)' }} />
         </div>
         <div className="pointer-events-none relative -mt-[4vh] [&_[data-board]]:pointer-events-auto">
           <ProjectsMenu />
         </div>
       </section>
 
-      <div ref={pantryRef} id="skills" className={`hidden desktop:block ${LAYER} desktop:z-[3]`}>
+      <div ref={pantryRef} data-night-scene id="skills" className={`hidden desktop:block ${LAYER} desktop:z-[3]`}>
         <SkillsPantry inWall />
       </div>
     </div>

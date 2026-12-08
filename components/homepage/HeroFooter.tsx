@@ -5,6 +5,7 @@ import FooterReceipt from './FooterReceipt';
 export default function Footer() {
   return (
     <footer
+      data-night-scene
       id="contact"
       className="relative overflow-hidden bg-[var(--background)] px-6 pt-28 desktop:min-h-[46rem]"
     >

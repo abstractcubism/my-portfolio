@@ -4,6 +4,7 @@ import { Space_Grotesk, Cormorant_Garamond } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
+import { NIGHT_BOOT } from '@/lib/nightBoot';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -82,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "try{if(sessionStorage.getItem('portfolio-loaded')||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.setAttribute('data-intro-done','')}}catch(e){}",
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: NIGHT_BOOT }} />
       </head>
       <body className="bg-[var(--background)] text-[var(--foreground)] transition-colors duration-500">
         <div className="flex min-h-screen flex-col">
