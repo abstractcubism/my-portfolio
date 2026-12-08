@@ -128,7 +128,7 @@ export default function NavDock({ visible }: { visible: boolean }) {
               </motion.a>
             ))}
 
-            <LampSticker hover={hover} reduceMotion={!!reduceMotion} />
+            <DayNightSticker hover={hover} reduceMotion={!!reduceMotion} />
           </nav>
         </motion.div>
       )}
@@ -136,9 +136,9 @@ export default function NavDock({ visible }: { visible: boolean }) {
   );
 }
 
-/* ---------- the hero's pull-chain lamp, shrunk into a sticker ---------- */
+/* ---------- day / night switch: sun by day, moon after hours ---------- */
 
-function LampSticker({
+function DayNightSticker({
   hover,
   reduceMotion,
 }: {
@@ -154,29 +154,42 @@ function LampSticker({
       aria-pressed={night}
       aria-label={night ? 'turn the café lights back on' : 'turn the café lights off'}
       title={night ? 'lights on' : 'lights off'}
-      className="relative flex h-[2.7rem] w-[2.7rem] cursor-pointer items-start justify-center overflow-visible rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2"
+      className="relative flex h-[2.7rem] w-[2.7rem] cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2"
       style={{
         background: night ? '#262a44' : '#fffdf6',
         border: STICKER_EDGE,
         transition: 'background 0.5s',
       }}
       initial={false}
-      animate={{ rotate: tilt, boxShadow: night ? `${STICKER_SHADOW}, 0 0 1rem rgba(255, 200, 120, 0.45)` : STICKER_SHADOW }}
+      animate={{ rotate: tilt, boxShadow: night ? `${STICKER_SHADOW}, 0 0 0.9rem rgba(255, 233, 168, 0.4)` : STICKER_SHADOW }}
       whileHover={hover(tilt)}
       whileTap={reduceMotion ? undefined : { scale: 0.92, y: '0.15rem' }}
       transition={{ type: 'spring', stiffness: 420, damping: 22 }}
     >
-      <svg viewBox="0 0 40 44" className="h-[2.3rem] w-[2.1rem] overflow-visible" aria-hidden>
-        <line x1="20" y1="-2" x2="20" y2="10" stroke={night ? '#c9cbe0' : '#2b2a26'} strokeWidth="2" />
-        {night && <ellipse cx="20" cy="25" rx="13" ry="8" fill="rgba(255,214,140,0.55)" style={{ filter: 'blur(3px)' }} />}
-        <path d="M7 24 Q9 9 20 8 Q31 9 33 24z" fill={MATCHA} stroke="#2b2a26" strokeWidth="2" />
-        <ellipse cx="20" cy="24.5" rx="6" ry="2.4" fill={night ? '#fff4cf' : '#f4e3b5'} stroke="#2b2a26" strokeWidth="1.5" />
-        {/* the chain */}
-        <g fill={night ? '#c9cbe0' : '#9a968c'}>
-          {[28, 31, 34, 37].map((cy) => <circle key={cy} cx="28" cy={cy} r="1.1" />)}
-        </g>
-        <rect x="26.3" y="38.5" width="3.4" height="5" rx="1.6" fill="#e0b43a" stroke="#6b4f3a" strokeWidth="1" />
-      </svg>
+      <AnimatePresence mode="wait" initial={false}>
+        {night ? (
+          <motion.svg key="moon" viewBox="0 0 24 24" className="h-[1.25rem] w-[1.25rem]" aria-hidden
+            initial={reduceMotion ? false : { rotate: -90, scale: 0.4, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={reduceMotion ? undefined : { rotate: 90, scale: 0.4, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
+            <path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z" fill="#ffe9a8" />
+          </motion.svg>
+        ) : (
+          <motion.svg key="sun" viewBox="0 0 24 24" className="h-[1.3rem] w-[1.3rem]" aria-hidden
+            initial={reduceMotion ? false : { rotate: 90, scale: 0.4, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={reduceMotion ? undefined : { rotate: -90, scale: 0.4, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 18 }}>
+            <circle cx="12" cy="12" r="4.6" fill="#e0a92e" />
+            <g stroke="#e0a92e" strokeWidth="2.2" strokeLinecap="round">
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                <line key={a} x1="12" y1="2.2" x2="12" y2="4.6" transform={`rotate(${a} 12 12)`} />
+              ))}
+            </g>
+          </motion.svg>
+        )}
+      </AnimatePresence>
     </motion.button>
   );
 }

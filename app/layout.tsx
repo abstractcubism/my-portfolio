@@ -5,7 +5,7 @@ import Navbar from '@/components/Navbar';
 import GrainOverlay from '@/components/GrainOverlay';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
-import PageNightShade from '@/components/night/PageNightShade';
+import RouteMark from '@/components/night/RouteMark';
 import { NIGHT_BOOT } from '@/lib/nightBoot';
 
 const spaceGrotesk = Space_Grotesk({
@@ -92,8 +92,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LoadAnimation>
             <GrainOverlay />
             <Navbar />
-            <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
-            <PageNightShade />
+            <div data-page-wrap className="relative flex-1"><PageTransition>{children}</PageTransition></div>
+            <RouteMark />
           </LoadAnimation>
         </div>
       </body>

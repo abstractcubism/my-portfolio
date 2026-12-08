@@ -5,7 +5,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
 import HeroCafe from './HeroCafe';
 import MachineScreen from './MachineScreen';
-import NightShade, { WARM } from '@/components/night/NightShade';
 import NeonSign from '@/components/night/NeonSign';
 import StringLights from '@/components/night/StringLights';
 import PullChain from '@/components/night/PullChain';
@@ -114,23 +113,12 @@ export default function Hero() {
 
       {/* the leah café (lg+): order rail, espresso machine, pastry case */}
       <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
-
-      {/* after hours: dusk over the café, light only where something glows */}
-      <NightShade
-        className="z-[8] hidden desktop:lg:block"
-        glows={[
-          { x: 'calc(35vw + 4rem)', y: 'calc(18vh + 2.7rem)', r: '4.5rem', rgb: WARM, strength: 0.9 },
-          { x: 'calc(44vw + 4rem)', y: 'calc(12vh + 2.7rem)', r: '4.5rem', rgb: WARM, strength: 0.9 },
-          { x: '43vw', y: '50%', r: '6rem', rgb: '110,255,100', strength: 0.4 },
-          { x: '83.5vw', y: '68%', r: '9rem', rgb: '255,228,180', strength: 0.32 },
-        ]}
-      />
       <div className="hidden desktop:lg:block">
-        <StringLights className="left-[50vw] right-[5vw] top-[5.5vh] z-[9] h-[3.2vh]" bulbs={15} sag={0.7} swags={3} />
-        <NeonSign className="left-[72vw] top-[27vh] z-[9]" />
+        <StringLights className="left-[62vw] right-[4vw] top-[3vh] z-[9] h-[4vh]" bulbs={13} sag={0.7} swags={2} />
+        <NeonSign className="left-[23vw] top-[31vh] z-[9]" />
       </div>
-      {/* the light switch: a pull chain on HeroCafe's low lamp (left 35vw, cord 18vh), above the shade */}
-      <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: 'calc(35vw + 4rem + 1.05rem)', top: 'calc(18vh + 2.15rem)' }} />
+      {/* the light switch: a pull chain on HeroCafe's low lamp (left 45vw - 1.9rem, cord 16vh), above the shade */}
+      <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: 'calc(45vw + 2.1rem + 1.05rem)', top: 'calc(16vh + 2.15rem)' }} />
 
       {/* Text Content */}
       <div className="max-w-6xl mx-auto h-full px-6 desktop:lg:pointer-events-none desktop:lg:relative desktop:lg:z-10 desktop:lg:flex desktop:lg:h-auto desktop:lg:w-full desktop:lg:max-w-none desktop:lg:flex-1 desktop:lg:px-[max(2rem,6vw)]">

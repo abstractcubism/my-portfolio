@@ -208,27 +208,33 @@ html[data-intro-done] .intro-overlay {
   to { transform: scaleY(1); }
 }
 
-/* ---------- after hours (night mode): see lib/night.ts ---------- */
-.night-shade,
-.night-glow,
+/* ---------- after hours (night mode): see lib/night.ts ----------
+ * The café scenes are drawn with hard-coded paper/ink colours, so night mode
+ * flips each scene's lightness while keeping its hues: cream paper → dark
+ * paper, ink → light text, matcha stays matcha. Photos, neon and string
+ * lights are flipped back so they keep their real colours.
+ */
+html[data-night] { color-scheme: dark; }
+html[data-night] body { background-color: #15161d !important; }
+
+/* invert + hue-rotate keeps hues; contrast lifts the blacks off pure black */
+html[data-night][data-route-home] [data-night-scene],
+html[data-night]:not([data-route-home]) [data-page-wrap] {
+  filter: invert(1) hue-rotate(180deg) contrast(0.86);
+}
+/* ...and the exact reverse for things that keep their real colours */
+html[data-night][data-route-home] [data-night-scene] [data-night-keep],
+html[data-night][data-route-home] [data-night-scene] :is(img, video, canvas, .night-only, [data-hero-name], [data-pantry-title] h2):not([data-night-keep] *),
+html[data-night]:not([data-route-home]) [data-page-wrap] :is(img, video, canvas) {
+  filter: contrast(1.163) hue-rotate(-180deg) invert(1);
+}
+
 .night-only {
   opacity: 0;
   transition: opacity 0.7s ease;
 }
-.night-shade {
-  mix-blend-mode: multiply;
-  /* even dusk, a touch lighter in the middle of the room */
-  background: linear-gradient(180deg, #3e4166 0%, #4f5378 45%, #3a3d5e 100%);
-}
-.night-glow { mix-blend-mode: screen; }
-html[data-night] .night-shade,
-html[data-night] .night-glow,
 html[data-night] .night-only { opacity: 1; }
 
-.neon-green {
-  color: #effde6;
-  text-shadow: 0 0 0.04em #fff, 0 0 0.08em #46e04a, 0 0 0.2em #46e04a, 0 0 0.45em #2fbf3a, 0 0 0.9em #1f9a2b;
-}
 .neon-pink {
   color: #fff0f7;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #ff4fa3, 0 0 0.25em #ff4fa3, 0 0 0.55em #e8328a, 0 0 1em #c41f72;
@@ -236,45 +242,37 @@ html[data-night] .night-only { opacity: 1; }
 .night-bulb { animation: bulb-twinkle 2.4s ease-in-out infinite; }
 @keyframes bulb-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 /* neon flickers on when the lights go out */
-html[data-night] .neon-pink,
-html[data-night] .neon-flicker { animation: neon-on 1.1s steps(1, end) both; }
+html[data-night] .neon-pink { animation: neon-on 1.1s steps(1, end) both; }
 @keyframes neon-on { 0% { opacity: 0.15; } 12% { opacity: 1; } 18% { opacity: 0.3; } 26% { opacity: 1; } 34% { opacity: 0.55; } 40%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .night-bulb, html[data-night] .neon-pink, html[data-night] .neon-flicker { animation: none; }
-  .night-shade, .night-glow, .night-only { transition: none; }
+  .night-bulb, html[data-night] .neon-pink { animation: none; }
+  .night-only { transition: none; }
 }
 
-/* hero copy sits above the shade: re-ink it for the dark */
-html[data-night] #hero [data-hero-name] > span { transition: color 0.4s, text-shadow 0.4s; }
+/* the community board's felt: drawn light so the flip lands on dark green */
+html[data-night] [data-felt] { background: radial-gradient(ellipse at 50% 40%, #b9d6b3, #c9e0c4) !important; }
+
+/* neon green name in the hero */
 html[data-night] #hero [data-hero-name] > span {
   color: #effde6;
   text-shadow: 0 0 0.03em #fff, 0 0 0.07em #46e04a, 0 0 0.18em #46e04a, 0 0 0.4em #2fbf3a, 0 0 0.8em #1f9a2b;
 }
-html[data-night] #hero [data-hero-copy] { color: #c9cbe0; transition: color 0.4s; }
 
 /* top bar after hours */
 html[data-night] [data-topbar] {
-  --background: oklch(0.27 0.035 280);
-  --foreground: oklch(0.93 0.02 85);
+  --background: oklch(0.2 0.015 280);
+  --foreground: oklch(0.94 0.015 85);
   --border: oklch(1 0 0 / 14%);
-  --muted-foreground: oklch(0.75 0.02 280);
+  --muted-foreground: oklch(0.78 0.015 280);
+  --color-accent: oklch(0.78 0.15 140);
 }
 
-/* projects chalkboard: neon title */
+/* projects chalkboard + pantry titles in neon */
 html[data-night] [data-board] h2 {
-  position: relative;
-  z-index: 6;
   color: #fff0f7;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #ff4fa3, 0 0 0.25em #ff4fa3, 0 0 0.55em #e8328a;
 }
-
-/* pantry: shelves lift above the shade; stocked jars glow, the rest sit in the dark */
-html[data-night] [data-pantry-shelf] { z-index: 13; }
-html[data-night] [data-pantry-shelf] li[data-stocked] { filter: drop-shadow(0 0 0.5rem #8dff6a) drop-shadow(0 0 1.2rem #46e04a88) !important; }
-html[data-night] [data-pantry-shelf] li:not([data-stocked]) { filter: grayscale(1) brightness(0.38) !important; }
-html[data-night] [data-pantry-title] { z-index: 13; }
 html[data-night] [data-pantry-title] h2 {
   color: #effde6;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #46e04a, 0 0 0.25em #46e04a, 0 0 0.55em #1f9a2b;
 }
-html[data-night] [data-pantry-title] p { color: #9a9cb8; }
