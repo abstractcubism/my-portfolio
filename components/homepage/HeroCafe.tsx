@@ -4,6 +4,7 @@ import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Caveat } from 'next/font/google';
 import gsap from 'gsap';
+import Image from 'next/image';
 import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
 
 const hand = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap' });
@@ -232,8 +233,8 @@ function MugShelf() {
         <div className="scale-[0.85] origin-bottom-left"><Radio /></div>
         {(
           <div className="flex items-end gap-1.5">
-            <ShelfJar fill="repeating-radial-gradient(circle at 30% 40%,#6b3e1f 0 3px,#8a5a33 3px 6px)" label="beans" />
-            <ShelfJar fill="#8fae6b" label="matcha" />
+            <ShelfJar fill="repeating-radial-gradient(circle at 30% 40%,#6b3e1f 0 3px,#8a5a33 3px 6px)" />
+            <ShelfJar fill="#8fae6b" />
             <span aria-hidden="true" className="flex flex-col">
               <span className="h-[0.7rem] w-[3.4rem] rounded-[2px] border-2 border-[#2b2a26] bg-[#c8dcb0]" />
               <span className="h-[0.7rem] w-[3.1rem] rounded-[2px] border-2 border-t-0 border-[#2b2a26] bg-[#d78a63]" />
@@ -262,6 +263,22 @@ function MugShelf() {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** taped polaroid of leah, captioned with what she does */
+function Polaroid() {
+  return (
+    <figure className="pointer-events-auto relative w-[min(11vw,11rem)] rotate-[5deg] bg-[#fffdf8] p-[0.55rem] pb-0 shadow-[0_8px_18px_rgba(60,45,20,0.25)] transition-transform duration-300 hover:rotate-[1deg] hover:-translate-y-1">
+      <span aria-hidden="true" className="absolute -top-3 left-1/2 z-[1] h-5 w-16 -translate-x-1/2 -rotate-[6deg] bg-[#e2c46a]/75" />
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#3a3a3a]">
+        <Image src="/headshot.jpg" alt="leah hamilton" fill sizes="12rem" className="object-cover object-[50%_30%]" priority />
+      </div>
+      <figcaption className={`${hand.className} py-1.5 text-center leading-[1.05]`}>
+        <span className="block text-[1.25rem] font-bold text-[#2b2a26]">head barista</span>
+        <span className="block text-[0.98rem] text-[var(--color-accent)]">ai · data · software</span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -315,6 +332,9 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
           backgroundSize: '4rem 2rem',
         }}
       />
+
+      {/* polaroid taped to the wall */}
+      <div className="absolute left-[17vw] top-[41vh]"><Polaroid /></div>
 
       {/* wall shelf: radio, jars, and the link mugs on hooks */}
       <div className="absolute right-[5vw] top-[16vh]"><MugShelf /></div>
