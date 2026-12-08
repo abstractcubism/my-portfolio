@@ -12,11 +12,11 @@ import type { ContributionDay } from '@/lib/github';
 import s from './phone.module.css';
 
 const TABS = [
-  { id: 'me', label: 'me', bg: '#e8dcc4' },
-  { id: 'shifts', label: 'shifts', bg: '#c8dcb0' },
-  { id: 'school', label: 'school', bg: '#f3cf93' },
-  { id: 'pantry', label: 'pantry', bg: '#f6c6b5' },
-  { id: 'off', label: 'off the clock', bg: '#d9e3f0' },
+  { id: 'me', label: 'about', bg: '#e8dcc4' },
+  { id: 'shifts', label: 'experience', bg: '#c8dcb0' },
+  { id: 'school', label: 'education', bg: '#f3cf93' },
+  { id: 'pantry', label: 'skills', bg: '#f6c6b5' },
+  { id: 'off', label: 'interests', bg: '#d9e3f0' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
 
@@ -95,7 +95,7 @@ function Me() {
       <div className={s.facts}>
         <div>
           <b className={s.hand}>{EXPERIENCE.length}</b>
-          <span>shifts worked</span>
+          <span>roles held</span>
         </div>
         <div>
           <b className={s.hand}>200+</b>
@@ -157,7 +157,7 @@ function Pantry() {
   return (
     <>
       <div className={s.sheetHd}>
-        <b className={s.hand}>the pantry</b>
+        <b className={s.hand}>skills</b>
         <span className={s.kick}>what i cook with</span>
       </div>
       {STACK.map((row, ri) => (
@@ -180,7 +180,7 @@ function OffTheClock() {
   return (
     <>
       <div className={s.sheetHd}>
-        <b className={s.hand}>off the clock</b>
+        <b className={s.hand}>interests</b>
         <span className={s.kick}>stickers by me</span>
       </div>
       {INTERESTS.map(it => (
@@ -220,8 +220,8 @@ export default function PhoneAbout() {
       </div>
       <div className={s.sheet} role="tabpanel" style={tab === 'me' ? { background: '#f1f6ea' } : undefined}>
         {tab === 'me' && <Me />}
-        {tab === 'shifts' && <Shifts list={EXPERIENCE} title="shift log" />}
-        {tab === 'school' && <Shifts list={EDUCATION} title="school" open />}
+        {tab === 'shifts' && <Shifts list={EXPERIENCE} title="experience" />}
+        {tab === 'school' && <Shifts list={EDUCATION} title="education" open />}
         {tab === 'pantry' && <Pantry />}
         {tab === 'off' && <OffTheClock />}
       </div>
