@@ -284,6 +284,7 @@ export default function SkillsPantry({ inWall = false }: { inWall?: boolean }) {
 
   return (
     <section
+      data-night-surface="pantry"
       aria-labelledby="pantry-title"
       className={`relative overflow-hidden ${inWall ? 'flex h-full items-center' : 'border-t border-[var(--border)]'}`}
       style={{ background: 'repeating-linear-gradient(90deg,#d9b98e 0 3.6rem,#c9a77a 3.6rem 3.75rem,#dcbf96 3.75rem 7.35rem,#c9a77a 7.35rem 7.5rem)' }}
@@ -296,7 +297,7 @@ export default function SkillsPantry({ inWall = false }: { inWall?: boolean }) {
         </div>
 
         {/* chalkboard menu = the order picker */}
-        <nav aria-label="pick a role" data-night-keep className="absolute left-[5rem] top-[16rem] z-20 w-[19rem] border-[0.7rem] border-[#9a6d43] bg-[#2f3a2c] px-[1.3rem] pb-[1.1rem] pt-4 text-[#f3efe3] shadow-[0_.5rem_1rem_#0003]">
+        <nav aria-label="pick a role" className="absolute left-[5rem] top-[16rem] z-20 w-[19rem] border-[0.7rem] border-[#9a6d43] bg-[#2f3a2c] px-[1.3rem] pb-[1.1rem] pt-4 text-[#f3efe3] shadow-[0_.5rem_1rem_#0003]">
           <p className={`${hand.className} mb-2 text-center text-[1.9rem] font-bold leading-none`}>~ menu ~</p>
           {(Object.keys(DRINKS) as Role[]).map(r => (
             <button
@@ -328,7 +329,7 @@ export default function SkillsPantry({ inWall = false }: { inWall?: boolean }) {
         })}
 
         {/* counter: butcher block top, green tile front */}
-        <div aria-hidden="true" data-night-keep className="absolute bottom-0 left-[28.5rem] top-[46rem] z-[3]" style={{ right: 'calc((100% - 100vw) / 2)' }}>
+        <div aria-hidden="true" data-night-surface="pantry-counter" className="absolute bottom-0 left-[28.5rem] top-[46rem] z-[3]" style={{ right: 'calc((100% - 100vw) / 2)' }}>
           <div className="h-[1.4rem] bg-[linear-gradient(#ecd3a6,#d9b47e)]" style={{ borderTop: B, borderBottom: B }} />
           <div className="absolute inset-x-0 bottom-0 top-[1.4rem]" style={{ borderLeft: B, background: 'repeating-linear-gradient(90deg,#3f6330 0 .18rem,#0000 .18rem 2.4rem),linear-gradient(#ffffff26,#0000 45%) 0 0/2.4rem 2.4rem,repeating-linear-gradient(#3f6330 0 .18rem,#6f9a57 .18rem 2.4rem)' }} />
         </div>

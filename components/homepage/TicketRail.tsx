@@ -241,7 +241,7 @@ const CORK = {
 
 export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivElement> }) {
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
+    <div data-night-surface="cork" className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
       <Header />
       <Footer />
       {/* loose pins stuck in the cork: part of the board, so they stay put while the rail pans (and sit behind the tickets) */}

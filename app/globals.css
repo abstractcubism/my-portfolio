@@ -209,25 +209,83 @@ html[data-intro-done] .intro-overlay {
 }
 
 /* ---------- after hours (night mode): see lib/night.ts ----------
- * The café scenes are drawn with hard-coded paper/ink colours, so night mode
- * flips each scene's lightness while keeping its hues: cream paper → dark
- * paper, ink → light text, matcha stays matcha. Photos, neon and string
- * lights are flipped back so they keep their real colours.
+ * A charcoal café: near-black surfaces, dark cards, light text; matcha green
+ * and the neon/string lights are the only bright colours. The café scenes use
+ * hard-coded paper/ink colours, so those are remapped here inside the home
+ * scenes ([data-night-scene]); big surfaces are tagged [data-night-surface].
  */
-html[data-night] { color-scheme: dark; }
-html[data-night] body { background-color: #15161d !important; }
+html[data-night] {
+  color-scheme: dark;
+  --n-bg: #121316;
+  --n-wall: #17181c;
+  --n-surface: #1d1f24;
+  --n-card: #25272e;
+  --n-card-edge: #34373f;
+  --n-line: #5d606b;
+  --n-text: #f1eee6;
+  --n-muted: #a4a5ae;
+  --n-matcha: #9fd67a;
+  --n-rust: #ff9d7e;
 
-/* invert + hue-rotate keeps hues; contrast lifts the blacks off pure black */
-html[data-night][data-route-home] [data-night-scene],
-html[data-night]:not([data-route-home]) [data-page-wrap] {
-  filter: invert(1) hue-rotate(180deg) contrast(0.86);
+  /* site-wide tokens (top bar, about/projects/resume, footer) */
+  --background: var(--n-bg);
+  --foreground: var(--n-text);
+  --card: var(--n-card);
+  --card-foreground: var(--n-text);
+  --popover: var(--n-card);
+  --popover-foreground: var(--n-text);
+  --primary: var(--n-text);
+  --primary-foreground: var(--n-bg);
+  --secondary: var(--n-surface);
+  --secondary-foreground: var(--n-text);
+  --muted: var(--n-surface);
+  --muted-foreground: var(--n-muted);
+  --accent: var(--n-surface);
+  --accent-foreground: var(--n-text);
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 12%);
+  --color-accent: var(--n-matcha);
+  --color-accent-hover: #b6e596;
+  --color-accent-muted: rgb(159 214 122 / 35%);
+  --color-accent-subtle: rgb(159 214 122 / 12%);
 }
-/* ...and the exact reverse for things that keep their real colours */
-html[data-night][data-route-home] [data-night-scene] [data-night-keep],
-html[data-night][data-route-home] [data-night-scene] :is(img, video, canvas, .night-only, [data-hero-name], [data-pantry-title] h2):not([data-night-keep] *),
-html[data-night]:not([data-route-home]) [data-page-wrap] :is(img, video, canvas) {
-  filter: contrast(1.163) hue-rotate(-180deg) invert(1);
+html[data-night] body { background-color: var(--n-bg) !important; color: var(--n-text) !important; }
+
+/* big surfaces */
+html[data-night] [data-night-surface] { transition: background 0.5s, background-color 0.5s; }
+html[data-night] [data-night-surface='tiles'] {
+  background-color: var(--n-wall) !important;
+  background-image: linear-gradient(#ffffff0d 2px, transparent 2px), linear-gradient(90deg, #ffffff0d 2px, transparent 2px) !important;
 }
+html[data-night] [data-night-surface='counter'] { background: #2a2520 !important; border-color: #0b0b0d !important; }
+html[data-night] [data-night-surface='floor'] { background: repeating-linear-gradient(90deg, #1b1916 0 2.9rem, #151311 2.9rem 3.1rem) !important; }
+html[data-night] [data-night-surface='cork'] {
+  background-color: #1c1a18 !important;
+  background-image: radial-gradient(#ffffff08 1px, transparent 1.5px) !important;
+  background-size: 0.6rem 0.6rem !important;
+  box-shadow: inset 0 0 0 1.1rem #0f0e0d, inset 0 0 4rem #000a !important;
+}
+html[data-night] [data-night-surface='frame'] { background-color: var(--n-bg) !important; }
+html[data-night] [data-night-surface='felt'] {
+  background: radial-gradient(ellipse at 50% 40%, #1d261d, #161c16) !important;
+  box-shadow: inset 0 0 0 0.9rem #0f0e0d, inset 0 0 0 1.05rem #2a2420, inset 0 0 3rem #000a !important;
+}
+html[data-night] [data-night-surface='wall'] { background: var(--n-wall) !important; }
+html[data-night] [data-night-surface='wainscot'] { background: repeating-linear-gradient(90deg, #1a2019 0 9.5rem, #151a14 9.5rem 10rem) !important; border-color: #24262c !important; }
+html[data-night] [data-night-surface='pantry'] { background: repeating-linear-gradient(90deg, #1a1917 0 3.6rem, #141311 3.6rem 3.75rem, #1c1b19 3.75rem 7.35rem, #141311 7.35rem 7.5rem) !important; }
+html[data-night] [data-night-surface='pantry-counter'] { filter: brightness(0.35) saturate(0.7); }
+
+/* paper, ink and outlines inside the café scenes */
+html[data-night] [data-night-scene] :is([class*='bg-[#fbfaf3]'], [class*='bg-[#fffdf8]'], [class*='bg-[#f3efe2]'], [class*='bg-[#efe9df]'], [class*='bg-[#fbf6ea]'], [class*='bg-[#fbf3da]'], [class*='bg-[#dcd8cf]'], .bg-white) {
+  background-color: var(--n-card) !important;
+}
+html[data-night] [data-night-scene] [class*='text-[#2b2a26]'] { color: var(--n-text) !important; }
+html[data-night] [data-night-scene] :is([class*='text-[#6b6860]'], [class*='text-[#77726a]'], [class*='text-[#4a4842]'], [class*='text-[#8a867c]'], [class*='text-[#9a968c]']) { color: var(--n-muted) !important; }
+html[data-night] [data-night-scene] :is([class*='text-[#23661a]'], [class*='text-[#3d6b2f]'], [class*='text-[#4d7c2c]']) { color: var(--n-matcha) !important; }
+html[data-night] [data-night-scene] .text-neutral-800 { color: var(--n-text) !important; }
+html[data-night] [data-night-scene] :is(.text-neutral-600, .text-neutral-500) { color: var(--n-muted) !important; }
+html[data-night] [data-night-scene] [class*='text-[#b0542e]'] { color: var(--n-rust) !important; }
+html[data-night] [data-night-scene] :is([class*='border-[#2b2a26]'], [class*='border-[#9a968c]'], [class*='border-[#cfc6b4]']) { border-color: var(--n-line) !important; }
 
 .night-only {
   opacity: 0;
@@ -249,30 +307,22 @@ html[data-night] .neon-pink { animation: neon-on 1.1s steps(1, end) both; }
   .night-only { transition: none; }
 }
 
-/* the community board's felt: drawn light so the flip lands on dark green */
-html[data-night] [data-felt] { background: radial-gradient(ellipse at 50% 40%, #b9d6b3, #c9e0c4) !important; }
-
 /* neon green name in the hero */
 html[data-night] #hero [data-hero-name] > span {
   color: #effde6;
   text-shadow: 0 0 0.03em #fff, 0 0 0.07em #46e04a, 0 0 0.18em #46e04a, 0 0 0.4em #2fbf3a, 0 0 0.8em #1f9a2b;
 }
 
-/* top bar after hours */
-html[data-night] [data-topbar] {
-  --background: oklch(0.2 0.015 280);
-  --foreground: oklch(0.94 0.015 85);
-  --border: oklch(1 0 0 / 14%);
-  --muted-foreground: oklch(0.78 0.015 280);
-  --color-accent: oklch(0.78 0.15 140);
-}
-
 /* projects chalkboard + pantry titles in neon */
+html[data-night] [data-board] {
+  background-color: #15191a !important;
+  border-color: #2a2420 !important;
+}
 html[data-night] [data-board] h2 {
   color: #fff0f7;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #ff4fa3, 0 0 0.25em #ff4fa3, 0 0 0.55em #e8328a;
 }
 html[data-night] [data-pantry-title] h2 {
-  color: #effde6;
+  color: #effde6 !important;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #46e04a, 0 0 0.25em #46e04a, 0 0 0.55em #1f9a2b;
 }

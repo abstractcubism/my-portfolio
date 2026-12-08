@@ -165,8 +165,8 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         className={`hidden desktop:flex ${LAYER} desktop:pointer-events-none desktop:z-[4] flex-col justify-center`}
       >
         {/* sage wall with a green wainscot; fades in behind the board as it drops */}
-        <div ref={projWallRef} aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(#cfdcc1, #c3d3b3)' }}>
-          <div data-night-keep className="absolute inset-x-0 bottom-0 h-[22%] border-t-[0.6rem] border-[#f3efe2]" style={{ background: 'repeating-linear-gradient(90deg,#3f6b37 0 9.5rem,#355d2f 9.5rem 10rem)' }} />
+        <div ref={projWallRef} aria-hidden data-night-surface="wall" className="absolute inset-0" style={{ background: 'linear-gradient(#cfdcc1, #c3d3b3)' }}>
+          <div data-night-surface="wainscot" className="absolute inset-x-0 bottom-0 h-[22%] border-t-[0.6rem] border-[#f3efe2]" style={{ background: 'repeating-linear-gradient(90deg,#3f6b37 0 9.5rem,#355d2f 9.5rem 10rem)' }} />
         </div>
         <div className="pointer-events-none relative -mt-[4vh] [&_[data-board]]:pointer-events-auto">
           <ProjectsMenu />

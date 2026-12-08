@@ -323,7 +323,7 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
       <Lamp x="calc(58vw - 1.9rem)" h="10vh" />
 
       {/* back wall tiles */}
-      <div
+      <div data-night-surface="tiles"
         aria-hidden="true"
         className="absolute inset-x-0 bottom-[calc(20vh+1.4rem)] h-[25vh]"
         style={{
@@ -357,8 +357,8 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
       </div>
 
       {/* counter */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-[20vh] h-[1.4rem] border-y-[3px] border-[#2b2a26] bg-[linear-gradient(#cfa676,#b98a5c)]" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[20vh] bg-[repeating-linear-gradient(90deg,#a87a4d_0_2.9rem,#9a6d43_2.9rem_3.1rem)]" />
+      <div aria-hidden="true" data-night-surface="counter" className="absolute inset-x-0 bottom-[20vh] h-[1.4rem] border-y-[3px] border-[#2b2a26] bg-[linear-gradient(#cfa676,#b98a5c)]" />
+      <div aria-hidden="true" data-night-surface="floor" className="absolute inset-x-0 bottom-0 h-[20vh] bg-[repeating-linear-gradient(90deg,#a87a4d_0_2.9rem,#9a6d43_2.9rem_3.1rem)]" />
     </div>
   );
 }

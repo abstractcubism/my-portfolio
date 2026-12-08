@@ -70,7 +70,7 @@ export default function ProjectsMenu() {
 
   return (
     <div ref={ref} className="mx-auto max-w-6xl px-6">
-      <div data-board data-night-keep className="relative grid gap-10 rounded-[1.75rem] border-[0.625rem] border-[#6b4f3a] bg-[#1f2d24] p-8 text-[#f3efe2] shadow-2xl md:grid-cols-[1.25fr_1fr] md:p-10">
+      <div data-board className="relative grid gap-10 rounded-[1.75rem] border-[0.625rem] border-[#6b4f3a] bg-[#1f2d24] p-8 text-[#f3efe2] shadow-2xl md:grid-cols-[1.25fr_1fr] md:p-10">
         <StringLights className="-top-[1.6rem] left-[2%] right-[2%] z-10 h-[2.6rem]" bulbs={18} sag={0.6} swags={1} />
         {/* menu */}
         <div>

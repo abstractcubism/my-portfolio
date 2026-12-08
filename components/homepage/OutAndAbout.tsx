@@ -209,9 +209,9 @@ const LOOSE_PINS = [
 
 function Board() {
   return (
-    <div className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
+    <div data-night-surface="frame" className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
       <div
-        data-felt
+        data-night-surface="felt"
         className="relative h-full w-full overflow-hidden"
         style={{
           background: 'radial-gradient(ellipse at 50% 40%, #4d7a48, #3a6236)',
