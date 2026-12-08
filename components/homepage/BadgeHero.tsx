@@ -54,6 +54,10 @@ export default function BadgeHero() {
   const rigRef = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
   const draggedRef = useRef(false);
+  /** tilt sets which way is "down"; a shake adds a kick. Shared with the physics loop. */
+  const motion = useRef({ gravity: 0, impulse: 0 });
+  // null until we know whether this device can do motion at all
+  const [tilt, setTilt] = useState<'on' | 'off' | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -91,8 +95,6 @@ export default function BadgeHero() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) swings.forEach(sw => (sw.a = 0));
 
-    let gravity = 0;
-    let impulse = 0;
     let raf = 0;
     let last = performance.now();
     let t = 0;
@@ -114,16 +116,16 @@ export default function BadgeHero() {
         if (!sw.drag) {
           const breeze = Math.sin(t * 0.7 + sw.k) * 0.8;
           sw.acc =
-            -sw.k * (sw.a - (gravity - pAbs)) -
+            -sw.k * (sw.a - (motion.current.gravity - pAbs)) -
             sw.d * sw.v +
             breeze +
             (sw.parent ? -sw.parent.acc * 0.85 : 0) +
-            impulse * (sw.parent ? 1.6 : 1);
+            motion.current.impulse * (sw.parent ? 1.6 : 1);
           sw.v += sw.acc * dt;
           sw.a = Math.max(-75, Math.min(75, sw.a + sw.v * dt));
         } else sw.acc = 0;
       }
-      impulse = 0;
+      motion.current.impulse = 0;
       render();
       raf = requestAnimationFrame(frame);
     };
@@ -160,7 +162,6 @@ export default function BadgeHero() {
       if (!active) return;
       active.sw.drag = false;
       active = null;
-      askMotion(); // iOS only lets us ask from a tap on the badge
     };
     // swallow the click that ends a drag so links / the flip don't fire
     const click = (e: MouseEvent) => {
@@ -170,33 +171,6 @@ export default function BadgeHero() {
         draggedRef.current = false;
       }
     };
-
-    /* ---- phone motion: tilt sets which way is down, a shake kicks it ---- */
-    let motionAsked = false;
-    const onMotion = (e: DeviceMotionEvent) => {
-      const g = e.accelerationIncludingGravity;
-      if (!g || g.x == null || g.y == null) return;
-      const flip = g.y < 0 ? -1 : 1; // iOS and Android disagree on sign
-      const ang = (Math.atan2(g.x * flip, Math.abs(g.y) + 0.5) * 180) / Math.PI;
-      gravity += (Math.max(-40, Math.min(40, ang)) - gravity) * 0.2;
-      const a = e.acceleration;
-      if (a && a.x != null && Math.abs(a.x) > 1.2) impulse += -a.x * 22 * flip;
-    };
-    type PermissionAPI = { requestPermission?: () => Promise<'granted' | 'denied'> };
-    const askMotion = () => {
-      if (motionAsked || typeof DeviceMotionEvent === 'undefined') return;
-      motionAsked = true;
-      const req = (DeviceMotionEvent as unknown as PermissionAPI).requestPermission;
-      if (req) {
-        // iOS: must be asked from a tap
-        req()
-          .then(r => r === 'granted' && window.addEventListener('devicemotion', onMotion))
-          .catch(() => {});
-      } else window.addEventListener('devicemotion', onMotion);
-    };
-    // Android etc. need no permission, so listen straight away
-    const needsPermission = typeof DeviceMotionEvent !== 'undefined' && 'requestPermission' in DeviceMotionEvent;
-    if (!needsPermission) askMotion();
 
     root.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
@@ -212,9 +186,59 @@ export default function BadgeHero() {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       root.removeEventListener('click', click, true);
-      window.removeEventListener('devicemotion', onMotion);
     };
   }, []);
+
+  /* ---- phone motion, behind a toggle ----
+     iPhones only show the motion permission popup after a tap, so tilt starts
+     off there and the toggle asks. Other phones need no popup and start on.
+     Turning it off is remembered. */
+  useEffect(() => {
+    if (typeof DeviceMotionEvent === 'undefined' || !window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('badge-tilt');
+    } catch {}
+    const needsPermission = 'requestPermission' in DeviceMotionEvent;
+    setTilt(saved === 'off' || needsPermission ? 'off' : 'on');
+  }, []);
+
+  useEffect(() => {
+    if (tilt !== 'on') {
+      motion.current.gravity = 0;
+      return;
+    }
+    const onMotion = (e: DeviceMotionEvent) => {
+      const g = e.accelerationIncludingGravity;
+      if (!g || g.x == null || g.y == null) return;
+      const sign = g.y < 0 ? -1 : 1; // iOS and Android disagree on sign
+      const ang = (Math.atan2(g.x * sign, Math.abs(g.y) + 0.5) * 180) / Math.PI;
+      // a gentle lean, not a full swing: about a third of the phone's tilt, capped
+      const target = Math.max(-12, Math.min(12, ang * 0.35));
+      motion.current.gravity += (target - motion.current.gravity) * 0.08;
+      const a = e.acceleration;
+      if (a && a.x != null && Math.abs(a.x) > 3) motion.current.impulse += -a.x * 6 * sign;
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, [tilt]);
+
+  type PermissionAPI = { requestPermission?: () => Promise<'granted' | 'denied'> };
+  const toggleTilt = async () => {
+    const next = tilt === 'on' ? 'off' : 'on';
+    if (next === 'on') {
+      const req = (DeviceMotionEvent as unknown as PermissionAPI).requestPermission;
+      if (req) {
+        const r = await req().catch(() => 'denied' as const);
+        if (r !== 'granted') return;
+      }
+    }
+    try {
+      localStorage.setItem('badge-tilt', next);
+    } catch {}
+    setTilt(next);
+  };
 
   const toggle = () => setFlipped(f => !f);
 
@@ -357,6 +381,13 @@ export default function BadgeHero() {
           </div>
         </div>
       </div>
+
+      {tilt && (
+        <button type="button" className={s.tiltToggle} onClick={toggleTilt} aria-pressed={tilt === 'on'}>
+          <span className={s.tiltDot} data-on={tilt === 'on'} />
+          tilt {tilt}
+        </button>
+      )}
 
       <div className={s.jump}>
         or jump to
