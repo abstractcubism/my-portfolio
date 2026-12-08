@@ -13,15 +13,16 @@ import SkillsPantry from './SkillsPantry';
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Desktop landing page = one long café wall you walk along.
- * hero (counter) → experience (corkboard; its tickets pan inside the frame)
- * → out & about (community board) → projects (menu board) → skills (pantry).
- * Every hand-off is the same sideways pan with a short pause at each stop,
- * so there is only one kind of motion on the page.
- * Phones only get the hero (children); everything else is desktop-only.
+ * Desktop landing page: one pinned stage, a different hand-off between each stop.
+ *  hero → experience   zoom into the hero's order rail until it is the corkboard
+ *  experience          tickets slide through the corkboard frame
+ *  → out & about       short sideways pan to the board next door
+ *  → projects          the menu board drops in on its hooks and swings to a stop
+ *  → skills            pull back: the menu board shrinks into the pantry's chalkboard
+ * Phones only get the hero (children). Reduced motion: the sections just stack.
  */
 
-/** wooden post between two stretches of wall */
+/** wooden post between the corkboard and the community board */
 function Post() {
   return (
     <div
@@ -31,37 +32,56 @@ function Post() {
         background:
           'linear-gradient(90deg,#3d2b1f,#6b4f3a 18%,#7d5c42 50%,#6b4f3a 82%,#3d2b1f), repeating-linear-gradient(180deg,#0000 0 2.2rem,#0000001a 2.2rem 2.3rem)',
         backgroundBlendMode: 'multiply',
-        boxShadow: '0 0 1.4rem rgba(40,25,10,0.45)',
       }}
     />
   );
 }
 
+const LAYER = 'desktop:absolute desktop:inset-0 desktop:h-screen desktop:w-screen desktop:overflow-hidden desktop:motion-reduce:relative';
 const PANEL = 'relative h-screen w-screen shrink-0 overflow-hidden';
 
 export default function LandingWall({ children }: { children: React.ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const wallRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const pairRef = useRef<HTMLDivElement>(null);
   const railTrack = useRef<HTMLDivElement>(null);
+  const projRef = useRef<HTMLDivElement>(null);
+  const projWallRef = useRef<HTMLDivElement>(null);
+  const pantryRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(`${DESKTOP_LAYOUT_QUERY} and (prefers-reduced-motion: no-preference)`, () => {
         const root = rootRef.current;
-        const wall = wallRef.current;
+        const hero = heroRef.current;
+        const pair = pairRef.current;
         const rail = railTrack.current;
-        if (!root || !wall || !rail) return;
+        const proj = projRef.current;
+        const projWall = projWallRef.current;
+        const pantry = pantryRef.current;
+        if (!root || !hero || !pair || !rail || !proj || !projWall || !pantry) return;
+        const board = proj.querySelector<HTMLElement>('[data-board]');
+        const heroRail = hero.querySelector<HTMLElement>('ol[aria-label^="orders"]');
+        const chalk = pantry.querySelector<HTMLElement>('nav[aria-label="pick a role"]');
+        if (!board) return;
 
-        const stops = gsap.utils.toArray<HTMLElement>('[data-stop]', wall);
         const vw = () => window.innerWidth;
         const vh = () => window.innerHeight;
-        const x = (i: number) => -stops[i].offsetLeft;
         const railPan = () => Math.max(0, rail.scrollWidth - vw());
+        const pairShift = () => pair.scrollWidth - vw();
 
-        // durations are in viewport-heights of scroll; moves run 1:1 with the wheel
-        const HOLD = 0.35;
-        const move = (from: number, to: number) => Math.abs(x(to) - x(from)) / vh();
+        // measured before anything moves
+        const hr = (heroRail ?? hero).getBoundingClientRect();
+        const heroOrigin = `${hr.left + hr.width / 2}px ${hr.top + hr.height / 2}px`;
+        const heroZoom = Math.min(4, (vw() / Math.max(hr.width, 1)) * 1.15);
+        const br = board.getBoundingClientRect();
+        const cr = chalk?.getBoundingClientRect();
+        const shrink = cr ? cr.width / br.width : 0.3;
+        const toChalk = cr ? { x: cr.left - br.left, y: cr.top - br.top } : { x: -br.left, y: 0 };
+
+        gsap.set([pair, projWall, pantry], { autoAlpha: 0 });
+        gsap.set(board, { autoAlpha: 0, y: -vh() * 1.1, rotation: -7, transformOrigin: '50% 0%' });
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -72,26 +92,49 @@ export default function LandingWall({ children }: { children: React.ReactNode })
             scrub: 0.6,
             pin: true,
             anticipatePin: 1,
-            invalidateOnRefresh: true,
           },
         });
 
-        tl.to({}, { duration: HOLD }) // hero
-          .to(wall, { x: () => x(1), duration: () => move(0, 1), ease: 'power1.inOut' }) // → corkboard
-          .to({}, { duration: HOLD * 0.6 })
-          .to(rail, { x: () => -railPan(), duration: () => railPan() / vh() }) // tickets slide through the frame
-          .to({}, { duration: HOLD })
-          .to(wall, { x: () => x(2), duration: () => move(1, 2), ease: 'power1.inOut' }) // → out & about
-          .to({}, { duration: HOLD })
-          .to(wall, { x: () => x(3), duration: () => move(2, 3), ease: 'power1.inOut' }) // → projects
-          .to({}, { duration: HOLD })
-          .to(wall, { x: () => x(4), duration: () => move(3, 4), ease: 'power1.inOut' }) // → skills
-          .to({}, { duration: HOLD * 0.6 });
+        tl.to({}, { duration: 0.3 })
+          // 1. zoom into the order rail; the corkboard takes over mid-zoom
+          .addLabel('zoom')
+          .to(hero, { scale: heroZoom, transformOrigin: heroOrigin, duration: 0.8, ease: 'power2.in' }, 'zoom')
+          .fromTo(pair, { autoAlpha: 0, scale: 1.25 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'power1.out' }, 'zoom+=0.45')
+          .set(hero, { autoAlpha: 0 })
+          .to({}, { duration: 0.2 })
+          // 2. tickets slide through the frame
+          .to(rail, { x: () => -railPan(), duration: railPan() / vh() })
+          .to({}, { duration: 0.3 })
+          // 3. sideways pan to the community board
+          .to(pair, { x: () => -pairShift(), duration: pairShift() / vh(), ease: 'power1.inOut' })
+          .to({}, { duration: 0.35 })
+          // 4. the menu board drops in, the wall behind it changes, it swings to a stop
+          .addLabel('drop')
+          .set(board, { autoAlpha: 1 }, 'drop')
+          .to(board, { y: 0, rotation: 4, duration: 0.45, ease: 'power2.in' }, 'drop')
+          .to(projWall, { autoAlpha: 1, duration: 0.35 }, 'drop+=0.15')
+          .to(board, { rotation: -2.5, duration: 0.14, ease: 'sine.inOut' })
+          .to(board, { rotation: 1.2, duration: 0.11, ease: 'sine.inOut' })
+          .to(board, { rotation: 0, duration: 0.09, ease: 'sine.out' })
+          .set(pair, { autoAlpha: 0 })
+          .to({}, { duration: 0.35 })
+          // 5. pull back: the board shrinks into the pantry's chalkboard menu
+          .addLabel('pull')
+          .to(board, { x: toChalk.x, y: toChalk.y, scale: shrink, transformOrigin: '0% 0%', duration: 0.6, ease: 'power2.inOut' }, 'pull')
+          .fromTo(
+            pantry,
+            { autoAlpha: 0, scale: 1.25 },
+            { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.inOut', transformOrigin: cr ? `${cr.left + cr.width / 2}px ${cr.top + cr.height / 2}px` : '50% 50%' },
+            'pull',
+          )
+          .to(projWall, { autoAlpha: 0, duration: 0.3 }, 'pull+=0.2')
+          .to(board, { autoAlpha: 0, duration: 0.15 }, 'pull+=0.5')
+          .to({}, { duration: 0.3 });
 
         return () => {
           tl.scrollTrigger?.kill();
           tl.kill();
-          gsap.set([wall, rail], { clearProps: 'transform' });
+          gsap.set([hero, pair, rail, projWall, pantry, board], { clearProps: 'all' });
         };
       });
       return () => mm.revert();
@@ -101,33 +144,36 @@ export default function LandingWall({ children }: { children: React.ReactNode })
 
   return (
     <div ref={rootRef} className="relative desktop:h-screen desktop:overflow-hidden desktop:motion-reduce:h-auto">
-      <div
-        ref={wallRef}
-        className="desktop:flex desktop:h-screen desktop:w-max desktop:will-change-transform desktop:motion-reduce:h-auto desktop:motion-reduce:w-full desktop:motion-reduce:flex-col"
-      >
-        <div data-stop className="desktop:relative desktop:h-screen desktop:w-screen desktop:shrink-0 desktop:overflow-hidden">
-          {children}
-        </div>
-        <Post />
-        <section data-stop id="experience" aria-label="experience and education" className={`hidden desktop:block ${PANEL}`}>
+      <div ref={heroRef} className={`${LAYER} desktop:z-[1]`}>{children}</div>
+
+      {/* corkboard + community board share one wall, side by side */}
+      <div ref={pairRef} className="hidden desktop:absolute desktop:left-0 desktop:top-0 desktop:z-[2] desktop:flex desktop:h-screen desktop:w-max desktop:motion-reduce:relative desktop:motion-reduce:h-auto desktop:motion-reduce:w-full desktop:motion-reduce:flex-col">
+        <section id="experience" aria-label="experience and education" className={PANEL}>
           <TicketRail trackRef={railTrack} />
         </section>
         <Post />
-        <div data-stop className={`hidden desktop:block ${PANEL}`}>
+        <div className={PANEL}>
           <OutAndAbout />
         </div>
-        <Post />
-        <section data-stop id="projects" aria-label="projects" className={`hidden desktop:flex ${PANEL} flex-col justify-center`} style={{ background: 'linear-gradient(#cfdcc1, #c3d3b3)' }}>
-          {/* sage wall with a green wainscot, so the menu board hangs on a real wall */}
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[22%] border-t-[0.6rem] border-[#f3efe2]" style={{ background: 'repeating-linear-gradient(90deg,#3f6b37 0 9.5rem,#355d2f 9.5rem 10rem)' }} />
-          <div className="relative -mt-[4vh]">
-            <ProjectsMenu />
-          </div>
-        </section>
-        <Post />
-        <div data-stop id="skills" className={`hidden desktop:block ${PANEL}`}>
-          <SkillsPantry inWall />
+      </div>
+
+      <section
+        ref={projRef}
+        id="projects"
+        aria-label="projects"
+        className={`hidden desktop:flex ${LAYER} desktop:pointer-events-none desktop:z-[4] flex-col justify-center`}
+      >
+        {/* sage wall with a green wainscot; fades in behind the board as it drops */}
+        <div ref={projWallRef} aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(#cfdcc1, #c3d3b3)' }}>
+          <div className="absolute inset-x-0 bottom-0 h-[22%] border-t-[0.6rem] border-[#f3efe2]" style={{ background: 'repeating-linear-gradient(90deg,#3f6b37 0 9.5rem,#355d2f 9.5rem 10rem)' }} />
         </div>
+        <div className="pointer-events-none relative -mt-[4vh] [&_[data-board]]:pointer-events-auto">
+          <ProjectsMenu />
+        </div>
+      </section>
+
+      <div ref={pantryRef} id="skills" className={`hidden desktop:block ${LAYER} desktop:z-[3]`}>
+        <SkillsPantry inWall />
       </div>
     </div>
   );

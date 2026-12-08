@@ -139,7 +139,7 @@ const ITEMS: Item[] = [
   { kind: 'flyer', src: '/bloombergPanel.jpg', w: 1600, h: 1066, pos: '40% 40%', title: 'bloomberg', sub: 'panel · 2025', band: '#d9534f', ar: '4/3', width: 14, l: 46, t: 51, r: 2.5 },
   { kind: 'flyer', src: '/startupGrind2024.jpg', w: 1200, h: 1600, pos: '50% 55%', title: 'startup grind', sub: '2024', band: '#c0392b', ar: '4/5', width: 12, l: 62.5, t: 41, r: -2 },
   { kind: 'polaroid', src: '/bloomberg.jpg', w: 2000, h: 1333, pos: '35% 40%', title: 'women in data', band: '#f6e2a6', ar: '4/3', width: 14, l: 78, t: 58, r: 3.5 },
-  { kind: 'flyer', src: '/arcellx.jpg', w: 1023, h: 512, pos: '50% 50%', title: 'arcellx', sub: 'road to silicon valley', band: '#2a9d8f', ar: '2/1', width: 15.5, l: 79.5, t: 33, r: -2 },
+  { kind: 'flyer', src: '/arcellx.jpg', w: 1023, h: 512, pos: '50% 50%', title: 'arcellx', sub: 'road to silicon valley · 2025', band: '#2a9d8f', ar: '2/1', width: 15.5, l: 79.5, t: 33, r: -2 },
 ];
 
 function Tabs({ n }: { n: number }) {
