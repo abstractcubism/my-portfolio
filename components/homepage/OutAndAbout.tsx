@@ -116,14 +116,16 @@ function Wall() {
   );
 }
 
-/* 3 — community board: flyers with tear-off tabs on a green board in a wood frame */
+/* 3 — community board: flyers of mixed sizes with tear-off tabs on a green board in a wood frame */
 function Board() {
+  // w = flyer width (vw), ar = photo aspect, l/t = position on the board (%)
   const flyers = [
-    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour', band: '#4a7fc1', r: -3, y: '0rem' },
-    { e: EVENTS[1], title: 'google', sub: 'office visit', band: '#e0b43a', r: 2.5, y: '2.5rem' },
-    { e: EVENTS[2], title: 'bloomberg', sub: 'tech event', band: '#d9534f', r: -1.5, y: '-0.5rem' },
-    { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 3, y: '3rem' },
-    { e: EVENTS[4], title: 'microsoft', sub: 'women in tech', band: '#b07fc1', r: -2, y: '0.5rem' },
+    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour', band: '#4a7fc1', r: -3, w: 18, ar: '4/3', l: 4, t: 20 },
+    { e: EVENTS[1], title: 'google', sub: 'office visit', band: '#e0b43a', r: 2.5, w: 13, ar: '3/4', l: 25, t: 15 },
+    { e: EVENTS[2], title: 'bloomberg', sub: 'tech event', band: '#d9534f', r: -1.5, w: 16, ar: '4/3', l: 24, t: 54 },
+    { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 2, w: 21, ar: '3/2', l: 43, t: 6 },
+    { e: EVENTS[4], title: 'microsoft', sub: 'women in tech', band: '#b07fc1', r: -2.5, w: 17, ar: '4/3', l: 73, t: 16 },
+    { e: EVENTS[5], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 11, ar: '4/5', l: 60, t: 50 },
   ];
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
@@ -135,27 +137,24 @@ function Board() {
         }}
       >
         <Title className="ml-[5vw] mt-[5vh]" pin="#e0b43a" />
-        <div className="absolute inset-x-[4vw] top-[24%] flex justify-between">
-          {flyers.map(({ e, title, sub, band, r, y }) => (
-            <div key={title + sub} className={`relative w-[clamp(11rem,15.5vw,15rem)] ${HOVER}`} style={{ marginTop: y, rotate: `${r}deg` }}>
-              <Pin color={band} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-              <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
-                <div className="h-2.5" style={{ background: band }} />
-                <div className="px-3 pt-2 text-[#2b2a26]">
-                  <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }} className="text-[1.75rem] leading-none">{title}</div>
-                  <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6860]">{sub}</div>
-                  <Image src={e.src} alt={title} width={e.w} height={e.h} sizes="15rem" className="mt-2 aspect-[4/5] w-full object-cover" style={{ objectPosition: e.pos }} />
-                  <div className={`${hand.className} py-1.5 text-center text-[1.25rem] leading-none text-[#b0542e]`}>leah was here ♡</div>
-                </div>
-                <div className="flex h-9 border-t border-dashed border-[#9a968c]">
-                  {Array.from({ length: 6 }).map((_, k) => (
-                    <span key={k} className={`flex-1 border-r border-dashed border-[#9a968c] last:border-r-0 ${k === 3 ? 'bg-[#3a6236]' : ''}`} />
-                  ))}
-                </div>
+        {flyers.map(({ e, title, sub, band, r, w, ar, l, t }) => (
+          <div key={title + sub} className={`absolute ${HOVER}`} style={{ left: `${l}%`, top: `${t}%`, width: `${w}vw`, rotate: `${r}deg` }}>
+            <Pin color={band} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
+            <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+              <div className="h-2.5" style={{ background: band }} />
+              <div className="px-3 pb-3 pt-2 text-[#2b2a26]">
+                <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: `clamp(1.3rem, ${w * 0.11}vw, 2.2rem)` }} className="leading-none">{title}</div>
+                <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6860]">{sub}</div>
+                <Image src={e.src} alt={title} width={e.w} height={e.h} sizes={`${w}vw`} className="mt-2 w-full object-cover" style={{ aspectRatio: ar, objectPosition: e.pos }} />
+              </div>
+              <div className="flex h-8 border-t border-dashed border-[#9a968c]">
+                {Array.from({ length: Math.round(w / 2.6) }).map((_, k) => (
+                  <span key={k} className={`flex-1 border-r border-dashed border-[#9a968c] last:border-r-0 ${k === 2 ? 'bg-[#3a6236]' : ''}`} />
+                ))}
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>
   );
