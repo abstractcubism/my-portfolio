@@ -168,97 +168,46 @@ function Lamp({ x, h }: { x: string; h: string }) {
   );
 }
 
-/** decorative cake-stand dome with one croissant */
-function PastryDome() {
+const MUG_COLORS: Record<string, string> = { linkedin: '#fffdf8', github: '#8fae6b', 'résumé': '#e2c46a', 'say hi': '#d78a63' };
+
+function Mug({ name, href, icon, hanging }: { name: string; href: string; icon: React.ReactNode; hanging: boolean }) {
+  const label = <span className={`${hand.className} text-[1.3rem] font-bold leading-none text-[var(--color-accent)] group-hover:underline`}>{name}</span>;
   return (
-    <svg viewBox="0 0 110 100" className="w-[6.5rem]" aria-hidden="true">
-      <path d="M14 78 Q14 18 55 16 Q96 18 96 78z" fill="#ffffff80" stroke={INK} strokeWidth="3.5" />
-      <circle cx="55" cy="12" r="5" fill="#dcd8cf" stroke={INK} strokeWidth="3" />
-      <path d="M26 66 q-2 -24 14 -36" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g transform="translate(25 48) scale(0.75)">
-        <g fill="#d99a4e" stroke={INK} strokeWidth="3.5" strokeLinejoin="round">
-          <ellipse cx="11" cy="33" rx="8" ry="6" transform="rotate(-35 11 33)" />
-          <ellipse cx="69" cy="33" rx="8" ry="6" transform="rotate(35 69 33)" />
-          <ellipse cx="24" cy="29" rx="10" ry="11" transform="rotate(-18 24 29)" />
-          <ellipse cx="56" cy="29" rx="10" ry="11" transform="rotate(18 56 29)" />
-          <ellipse cx="40" cy="27" rx="13" ry="14" />
-        </g>
-      </g>
-      <rect x="8" y="78" width="94" height="7" rx="3" fill="#8fae6b" stroke={INK} strokeWidth="3" />
-      <path d="M48 85 h14 l4 13 h-22z" fill="#8fae6b" stroke={INK} strokeWidth="3" />
-    </svg>
+    <a
+      data-mug={hanging ? '' : undefined}
+      href={href}
+      {...ext(href)}
+      aria-label={name}
+      className={`group flex flex-col items-center transition-transform ${hanging ? 'origin-top hover:rotate-[8deg]' : 'origin-bottom hover:-translate-y-1.5 hover:rotate-[-6deg]'}`}
+    >
+      {!hanging && <span className="mb-1">{label}</span>}
+      <span className="relative flex h-[3.4rem] w-[3.6rem] items-center justify-center rounded-b-[1rem] border-[3px] border-[#2b2a26] text-[1.25rem] text-[#2b2a26]" style={{ background: MUG_COLORS[name] }}>
+        {icon}
+        <span aria-hidden="true" className="absolute -right-[1.05rem] top-2 h-7 w-4 rounded-r-full border-[3px] border-l-0 border-[#2b2a26]" />
+      </span>
+      {hanging && <span className="mt-1">{label}</span>}
+    </a>
   );
 }
 
-function Plant() {
-  return (
-    <svg viewBox="0 0 70 100" className="w-[3.8rem]" aria-hidden="true">
-      <g fill="#6f8f52" stroke={INK} strokeWidth="3">
-        <path d="M35 62 C20 50 8 40 12 20 C28 26 34 42 35 62z" />
-        <path d="M35 62 C50 48 62 36 58 14 C42 22 36 40 35 62z" />
-        <path d="M35 62 C33 40 34 22 36 4 C44 22 42 44 35 62z" fill="#8fae6b" />
-      </g>
-      <path d="M16 60 h38 l-5 38 h-28z" fill="#d78a63" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
-      <rect x="13" y="56" width="44" height="9" rx="2" fill="#b0542e" stroke={INK} strokeWidth="3" />
-    </svg>
-  );
-}
-
-function TipJarSmall() {
-  return (
-    <span aria-hidden="true" className="relative block h-[4.6rem] w-[3.6rem] overflow-hidden rounded-[0.5rem_0.5rem_0.9rem_0.9rem] border-[3px] border-[#2b2a26] bg-white/60">
-      <span className="absolute -inset-x-1 -top-1 h-3 border-b-[3px] border-[#2b2a26] bg-[#dcd8cf]" />
-      <span className="absolute bottom-1 left-1.5 h-3 w-6 rotate-[-12deg] border-2 border-[#2b2a26] bg-[#c8dcb0]" />
-      <span className="absolute bottom-2 right-1.5 h-4 w-4 rounded-full border-2 border-[#2b2a26] bg-[#e2c46a]" />
-      <span className={`${hand.className} absolute inset-x-1 top-[1.3rem] rotate-[-4deg] border-2 border-[#2b2a26] bg-[#fffdf8] text-center text-[0.85rem] font-bold leading-tight text-[var(--color-accent)]`}>tips ♡</span>
-    </span>
-  );
-}
-
-function ShelfJar({ fill, label }: { fill: string; label?: string }) {
-  return (
-    <span aria-hidden="true" className="relative block h-[3.2rem] w-[2.4rem] rounded-[0.4rem_0.4rem_0.7rem_0.7rem] border-[3px] border-[#2b2a26] bg-white/60">
-      <span className="absolute -inset-x-[3px] -top-[3px] h-2.5 rounded-t-[0.3rem] border-[3px] border-[#2b2a26] bg-[#b98a5c]" />
-      <span className="absolute inset-x-[2px] bottom-[2px] h-[55%] rounded-b-[0.5rem]" style={{ background: fill }} />
-      {label && <span className={`${hand.className} absolute inset-x-0 top-[1.1rem] rotate-[-4deg] bg-[#fffdf8] text-center text-[0.7rem] leading-tight text-[#2b2a26]`}>{label}</span>}
-    </span>
-  );
-}
-
+/** wall shelf: radio and two mugs on top, two mugs hanging from hooks underneath */
 function MugShelf() {
-  const colors = ['#fffdf8', '#8fae6b', '#e2c46a', '#d78a63'];
+  const onTop = LINK_ROWS.filter(([n]) => n === 'résumé' || n === 'say hi');
+  const hanging = LINK_ROWS.filter(([n]) => n === 'linkedin' || n === 'github');
   return (
     <div className="pointer-events-auto relative w-[min(30vw,28rem)]">
       <div className="flex items-end justify-between px-4">
         <div className="scale-[0.85] origin-bottom-left"><Radio /></div>
-        {(
-          <div className="flex items-end gap-1.5">
-            <ShelfJar fill="repeating-radial-gradient(circle at 30% 40%,#6b3e1f 0 3px,#8a5a33 3px 6px)" />
-            <ShelfJar fill="#8fae6b" />
-            <span aria-hidden="true" className="flex flex-col">
-              <span className="h-[0.7rem] w-[3.4rem] rounded-[2px] border-2 border-[#2b2a26] bg-[#c8dcb0]" />
-              <span className="h-[0.7rem] w-[3.1rem] rounded-[2px] border-2 border-t-0 border-[#2b2a26] bg-[#d78a63]" />
-              <span className="h-[0.7rem] w-[3.5rem] rounded-[2px] border-2 border-t-0 border-[#2b2a26] bg-[#e2c46a]" />
-            </span>
-          </div>
-        )}
-        <svg viewBox="0 0 60 70" className="w-[2.6rem]" aria-hidden="true">
-          <path d="M30 68 C18 50 14 32 30 8 C46 32 42 50 30 68z" fill="#6f8f52" stroke={INK} strokeWidth="3" />
-          <path d="M30 66 V20" stroke={INK} strokeWidth="2.5" />
-        </svg>
+        <div className="flex items-end gap-6 pr-3">
+          {onTop.map(([name, href, icon]) => <Mug key={name} name={name} href={href} icon={icon} hanging={false} />)}
+        </div>
       </div>
       <div aria-hidden="true" className="h-[0.9rem] rounded-[0.2rem] border-[3px] border-[#2b2a26] bg-[#b98a5c]" />
-      <ul className="flex justify-around px-3">
-        {LINK_ROWS.map(([name, href, icon], i) => (
+      <ul className="flex justify-center gap-[3.5rem] pr-[5rem]">
+        {hanging.map(([name, href, icon]) => (
           <li key={name} className="flex flex-col items-center">
             <span aria-hidden="true" className="h-4 w-[3px] bg-[#2b2a26]" />
-            <a data-mug href={href} {...ext(href)} aria-label={name} className="group flex origin-top flex-col items-center transition-transform hover:rotate-[8deg]">
-              <span className="relative flex h-[3.4rem] w-[3.6rem] items-center justify-center rounded-b-[1rem] border-[3px] border-[#2b2a26] text-[1.25rem] text-[#2b2a26]" style={{ background: colors[i] }}>
-                {icon}
-                <span aria-hidden="true" className="absolute -right-[1.05rem] top-2 h-7 w-4 rounded-r-full border-[3px] border-l-0 border-[#2b2a26]" />
-              </span>
-              <span className={`${hand.className} mt-1 text-[1.3rem] font-bold leading-none text-[var(--color-accent)] group-hover:underline`}>{name}</span>
-            </a>
+            <Mug name={name} href={href} icon={icon} hanging />
           </li>
         ))}
       </ul>
@@ -340,10 +289,6 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
       <div className="absolute right-[5vw] top-[16vh]"><MugShelf /></div>
 
       {/* things on the counter */}
-      <div className="pointer-events-auto absolute bottom-[calc(20vh+1.4rem)] left-[max(2rem,6vw)] flex items-end gap-4">
-        <TipJarSmall />
-        <Plant />
-      </div>
       <div className="absolute bottom-[calc(20vh+1.4rem)] left-[38vw] w-[min(36vw,56vh)] translate-y-[2px]">
         <Machine />
         {machineScreen && (
@@ -353,7 +298,6 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
       </div>
       <div className="pointer-events-auto absolute bottom-[calc(20vh+1.4rem)] right-[6vw] flex items-end gap-[2vw]">
         <Bell />
-        <PastryDome />
       </div>
 
       {/* counter */}
