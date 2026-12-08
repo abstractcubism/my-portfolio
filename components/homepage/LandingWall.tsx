@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
  * Desktop landing page: one pinned stage, a different hand-off between each stop.
- *  hero → experience   zoom into the hero's order rail until it is the corkboard
+ *  hero → experience   zoom into the "now" ticket taped to the espresso machine until it is the corkboard
  *  experience          tickets slide through the corkboard frame
  *  → out & about       short sideways pan to the board next door
  *  → projects          the menu board drops in on its hooks and swings to a stop
@@ -62,7 +62,7 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         const pantry = pantryRef.current;
         if (!root || !hero || !pair || !rail || !proj || !projWall || !pantry) return;
         const board = proj.querySelector<HTMLElement>('[data-board]');
-        const heroRail = hero.querySelector<HTMLElement>('ol[aria-label^="orders"]');
+        const heroTicket = hero.querySelector<HTMLElement>('[data-hero-zoom]');
         const chalk = pantry.querySelector<HTMLElement>('nav[aria-label="pick a role"]');
         if (!board) return;
 
@@ -72,7 +72,7 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         const pairShift = () => pair.scrollWidth - vw();
 
         // measured before anything moves
-        const hr = (heroRail ?? hero).getBoundingClientRect();
+        const hr = (heroTicket ?? hero).getBoundingClientRect();
         const heroOrigin = `${hr.left + hr.width / 2}px ${hr.top + hr.height / 2}px`;
         const heroZoom = Math.min(4, (vw() / Math.max(hr.width, 1)) * 1.15);
         const br = board.getBoundingClientRect();
@@ -96,7 +96,7 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         });
 
         tl.to({}, { duration: 0.3 })
-          // 1. zoom into the order rail; the corkboard takes over mid-zoom
+          // 1. zoom into the taped ticket; the corkboard takes over mid-zoom
           .addLabel('zoom')
           .to(hero, { scale: heroZoom, transformOrigin: heroOrigin, duration: 0.8, ease: 'power2.in' }, 'zoom')
           .fromTo(pair, { autoAlpha: 0, scale: 1.25 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'power1.out' }, 'zoom+=0.45')
