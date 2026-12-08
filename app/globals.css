@@ -284,6 +284,7 @@ html[data-night] [data-night-scene] :is([class*='text-[#6b6860]'], [class*='text
 html[data-night] [data-night-scene] :is([class*='text-[#23661a]'], [class*='text-[#3d6b2f]'], [class*='text-[#4d7c2c]']) { color: var(--n-matcha) !important; }
 html[data-night] [data-night-scene] .text-neutral-800 { color: var(--n-text) !important; }
 html[data-night] [data-night-scene] :is(.text-neutral-600, .text-neutral-500) { color: var(--n-muted) !important; }
+html[data-night] [data-night-scene] [data-mug] svg { color: #1a1b20; }
 html[data-night] [data-night-scene] [class*='text-[#b0542e]'] { color: var(--n-rust) !important; }
 html[data-night] [data-night-scene] :is([class*='border-[#2b2a26]'], [class*='border-[#9a968c]'], [class*='border-[#cfc6b4]']) { border-color: var(--n-line) !important; }
 
