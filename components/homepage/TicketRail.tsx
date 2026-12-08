@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { hand } from './handFont';
 
@@ -195,7 +194,7 @@ function Receipt({ t, i }: { t: Ticket; i: number }) {
 
 /* ── photos (mock): work photos clip onto their tickets; event photos get their own spot ── */
 
-function Clip({ className = '' }: { className?: string }) {
+export function Clip({ className = '' }: { className?: string }) {
   // a little black binder clip
   return (
     <span aria-hidden className={`absolute z-20 block ${className}`}>
@@ -214,103 +213,6 @@ function WorkPhoto({ p, i }: { p: NonNullable<Ticket['photo']>; i: number }) {
         <div className={`${hand.className} pt-1 text-center text-[1.35rem] leading-none text-[#2b2a26]`}>{p.caption}</div>
       </div>
     </div>
-  );
-}
-
-type EventPhoto = { src: string; w: number; h: number; caption: string; date: string; pos?: string };
-const EVENTS: EventPhoto[] = [
-  { src: '/microsoftAI.jpg', w: 2048, h: 1536, caption: 'microsoft', date: "'25", pos: '62% 50%' },
-  { src: '/google.jpg', w: 960, h: 1280, caption: 'google', date: "'25", pos: '50% 45%' },
-  { src: '/bloomberg.jpg', w: 2000, h: 1333, caption: 'bloomberg', date: "'25", pos: '35% 40%' },
-  { src: '/startup2025.jpg', w: 3600, h: 2399, caption: "startup '25", date: "'25" },
-  { src: '/microsoftRSVP.jpg', w: 4032, h: 3024, caption: 'the microsoft crew', date: "'25", pos: '50% 60%' },
-  { src: '/startup2025CloseUp.jpg', w: 3600, h: 2400, caption: 'new friends', date: "'25", pos: '50% 30%' },
-];
-
-const HOVER = 'transition-transform duration-300 hover:z-50 hover:rotate-0 hover:scale-[1.35]';
-
-/* option 1: photo booth strips hanging off the rail */
-function BoothStrips() {
-  const strips = [EVENTS.slice(0, 3), EVENTS.slice(3, 6)];
-  return (
-    <li className="relative flex w-[clamp(19rem,27vw,27rem)] shrink-0 justify-center gap-6">
-      {strips.map((strip, s) => (
-        <div key={s} className={`relative origin-top ${s ? 'mt-10' : ''}`} style={{ rotate: `${s ? 3 : -2.5}deg` }}>
-          <span aria-hidden className="absolute left-1/2 top-0 z-30 h-6 w-6 -translate-x-1/2 rounded-full shadow-[0_3px_4px_rgba(0,0,0,0.4)]" style={BEARING} />
-          <Clip className="left-1/2 top-3 -translate-x-1/2" />
-          <div className={`mt-5 w-[clamp(8rem,11vw,10.5rem)] bg-[#fbfaf3] p-2 shadow-[0_10px_18px_rgba(60,35,10,0.35)] ${HOVER}`}>
-            {strip.map((e) => (
-              <Image key={e.src} src={e.src} alt={e.caption} width={e.w} height={e.h} sizes="11rem" className="mb-2 aspect-[5/4] w-full object-cover" style={{ objectPosition: e.pos }} />
-            ))}
-            <div className={`${hand.className} text-center text-[1.3rem] leading-none text-[#2b2a26]`}>{s ? 'startup 2025 ✿' : 'out & about ♡'}</div>
-          </div>
-        </div>
-      ))}
-    </li>
-  );
-}
-
-/* option 2: a "regulars" wall of polaroids pinned straight to the cork */
-function RegularsWall() {
-  const spots = [
-    { l: '0%', t: '4.5rem', r: -5 },
-    { l: '30%', t: '2.2rem', r: 4 },
-    { l: '62%', t: '5rem', r: -2 },
-    { l: '6%', t: '19rem', r: 3 },
-    { l: '38%', t: '17.5rem', r: -4 },
-    { l: '68%', t: '20rem', r: 5 },
-  ];
-  return (
-    <li className="relative h-[34rem] w-[clamp(28rem,40vw,40rem)] shrink-0">
-      <div className="absolute left-[34%] top-[-0.2rem] z-30">
-        <Pin color="#4a7fc1" className="left-1/2 top-[-0.4rem] -translate-x-1/2" />
-        <span className={`${hand.className} block rotate-[-3deg] bg-[#fbfaf3] px-4 py-1 text-[1.9rem] font-bold leading-none text-[#2b2a26] shadow-[0_5px_10px_rgba(60,35,10,0.3)]`}>out &amp; about ♡</span>
-      </div>
-      {EVENTS.map((e, i) => (
-        <div key={e.src} className={`absolute w-[31%] ${HOVER}`} style={{ left: spots[i].l, top: spots[i].t, rotate: `${spots[i].r}deg` }}>
-          <Pin color={['#d9534f', '#e0b43a', '#4f8a3c', '#4a7fc1', '#d9534f', '#e0b43a'][i]} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-          <div className="bg-white p-2 pb-1 shadow-[0_8px_16px_rgba(60,35,10,0.35)]">
-            <Image src={e.src} alt={e.caption} width={e.w} height={e.h} sizes="13rem" className="aspect-square w-full object-cover" style={{ objectPosition: e.pos }} />
-            <div className={`${hand.className} py-1 text-center text-[1.3rem] leading-none text-[#2b2a26]`}>{e.caption}</div>
-          </div>
-        </div>
-      ))}
-    </li>
-  );
-}
-
-/* option 3: community-board flyers, one per event, with tear-off tabs */
-function Flyers() {
-  const flyers = [
-    { e: EVENTS[0], title: 'microsoft', sub: 'ai tour · nyc', band: '#4a7fc1', r: -3, t: '3rem' },
-    { e: EVENTS[1], title: 'google', sub: 'office visit', band: '#e0b43a', r: 2.5, t: '5.5rem' },
-    { e: EVENTS[2], title: 'bloomberg', sub: 'tech event', band: '#d9534f', r: -1.5, t: '2.5rem' },
-    { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 3, t: '6rem' },
-  ];
-  return (
-    <li className="relative flex w-max shrink-0 gap-5">
-      {flyers.map(({ e, title, sub, band, r, t }, i) => (
-        <div key={title} className={`relative w-[clamp(11rem,14vw,13.5rem)] ${HOVER}`} style={{ marginTop: t, rotate: `${r}deg` }}>
-          <Pin color={band} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-          <div className="bg-[#fbfaf3] shadow-[0_8px_16px_rgba(60,35,10,0.35)]">
-            <div className="h-2" style={{ background: band }} />
-            <div className="px-3 pt-2 text-[#2b2a26]">
-              <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }} className="text-[1.65rem] leading-none">{title}</div>
-              <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[#6b6860]">{sub} · {e.date}</div>
-              <Image src={e.src} alt={title} width={e.w} height={e.h} sizes="13rem" className="mt-2 aspect-[4/3] w-full object-cover" style={{ objectPosition: e.pos }} />
-              <div className={`${hand.className} py-1 text-center text-[1.15rem] leading-none text-[#b0542e]`}>{i % 2 ? 'i was here ☆' : 'leah was here ♡'}</div>
-            </div>
-            <div className="flex border-t border-dashed border-[#9a968c]">
-              {Array.from({ length: 6 }).map((_, k) => (
-                <span key={k} className={`h-10 flex-1 border-r border-dashed border-[#9a968c] last:border-r-0 ${k === 2 ? 'opacity-0' : ''}`}>
-                  <span className="block origin-center translate-y-4 rotate-90 whitespace-nowrap font-mono text-[0.45rem] tracking-wider text-[#8a867c]">say hi</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
-    </li>
   );
 }
 
@@ -337,8 +239,6 @@ const CORK = {
 } as const;
 
 export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivElement> }) {
-  const [ev, setEv] = useState<string | null>(null);
-  useEffect(() => setEv(new URLSearchParams(window.location.search).get('events')), []);
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
       <Header />
@@ -363,9 +263,6 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
               <Receipt t={t} i={i} />
             </li>
           ))}
-          {ev === 'booth' && <BoothStrips />}
-          {ev === 'wall' && <RegularsWall />}
-          {ev === 'flyers' && <Flyers />}
           <li className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
             <span aria-hidden className="absolute left-1/2 top-0 z-30 h-6 w-6 -translate-x-1/2 rounded-full" style={BEARING} />
             <div data-ticket-card className="relative origin-top will-change-transform" style={{ rotate: '-1deg' }}>
