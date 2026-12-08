@@ -118,7 +118,7 @@ export default function Hero() {
         <NeonSign className="left-[23vw] top-[31vh] z-[9]" />
       </div>
       {/* the light switch: a pull chain on HeroCafe's low lamp (left 45vw - 1.9rem, cord 16vh), above the shade */}
-      <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: '45vw', top: 'calc(16vh + 2.4rem)' }} />
+      <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: 'calc(45vw + 1.3rem)', top: 'calc(16vh + 2.4rem)' }} />
 
       {/* Text Content */}
       <div className="max-w-6xl mx-auto h-full px-6 desktop:lg:pointer-events-none desktop:lg:relative desktop:lg:z-10 desktop:lg:flex desktop:lg:h-auto desktop:lg:w-full desktop:lg:max-w-none desktop:lg:flex-1 desktop:lg:px-[max(2rem,6vw)]">

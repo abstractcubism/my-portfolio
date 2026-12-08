@@ -41,7 +41,6 @@ export default function PullChain({
       className={`group pointer-events-auto absolute flex -translate-x-1/2 origin-top cursor-pointer flex-col items-center outline-none ${className}`}
       style={style}
       animate={controls}
-      whileHover={reduce ? undefined : { rotate: [0, 4, -3, 0], transition: { duration: 0.6 } }}
     >
       {Array.from({ length: beads }).map((_, i) => (
         <span key={i} className="mb-[0.12rem] block h-[0.3rem] w-[0.3rem] rounded-full bg-[#9a968c] shadow-[inset_-0.05rem_-0.05rem_0_#5f5b52]" />
