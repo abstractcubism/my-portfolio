@@ -32,7 +32,7 @@ const level = (c: number, max: number) => {
 };
 
 /** Sunday-first weeks, padded with nulls before the first day */
-function toWeeks(days: ContributionDay[]) {
+export function toWeeks(days: ContributionDay[]) {
   const weeks: (ContributionDay | null)[][] = [];
   let week: (ContributionDay | null)[] = Array(new Date(days[0].date + 'T00:00:00Z').getUTCDay()).fill(null);
   for (const d of days) {
@@ -44,7 +44,7 @@ function toWeeks(days: ContributionDay[]) {
 }
 
 /** The pixel grid as SVG so it scales with the machine. */
-function Grid({ weeks, max, cell, gap, glow }: { weeks: (ContributionDay | null)[][]; max: number; cell: number; gap: number; glow?: boolean }) {
+export function Grid({ weeks, max, cell, gap, glow }: { weeks: (ContributionDay | null)[][]; max: number; cell: number; gap: number; glow?: boolean }) {
   const step = cell + gap;
   return (
     <svg viewBox={`0 0 ${weeks.length * step - gap} ${7 * step - gap}`} className="block h-auto w-full" aria-hidden="true">

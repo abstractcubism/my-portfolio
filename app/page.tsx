@@ -1,6 +1,5 @@
 import Hero from '@/components/homepage/Hero';
-import HeroGallery from '@/components/homepage/HeroGallery';
-import DesktopProjects from '@/components/homepage/DesktopProjects';
+import LandingWall from '@/components/homepage/LandingWall';
 import History from '@/components/homepage/HeroHistory';
 import TechStack from '@/components/homepage/HeroTechStack';
 import Projects from '@/components/homepage/HeroProjects';
@@ -8,24 +7,21 @@ import Footer from '@/components/homepage/HeroFooter';
 
 export default function HomePage() {
   return (
-    <main className="desktop:flex desktop:flex-col">
-      <div className="contents desktop:block">
-        <HeroGallery>
-          <Hero />
-        </HeroGallery>
-      </div>
-      <div className="desktop:order-2">
+    <main>
+      {/* desktop: one café wall, hero → experience → out & about → projects → skills */}
+      <LandingWall>
+        <Hero />
+      </LandingWall>
+      {/* phones keep their own stack */}
+      <div className="desktop:hidden">
         <TechStack>
           <History />
         </TechStack>
+        <section id="projects-phone">
+          <Projects />
+        </section>
       </div>
-      <section id="projects" className="desktop:order-1">
-        <DesktopProjects />
-        <Projects />
-      </section>
-      <div className="desktop:order-3">
-        <Footer />
-      </div>
+      <Footer />
     </main>
   );
 }

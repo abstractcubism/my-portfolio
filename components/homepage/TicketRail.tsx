@@ -183,10 +183,35 @@ function Receipt({ t, i }: { t: Ticket; i: number }) {
         </div>
         {i === 2 && <span aria-hidden className="pointer-events-none absolute bottom-10 right-5 h-20 w-20 rounded-full border-[5px] border-[#8d5a2b]/15" />}
       </div>
+      {t.photo && <WorkPhoto p={t.photo} i={i} />}
       {i % 3 !== 1 && <Tape i={i} />}
       {t.sticker && (
         <Image src={t.sticker} alt="" width={110} height={110} className="absolute -bottom-5 -right-6 z-10 h-[5.5rem] w-[5.5rem] rotate-[12deg] object-contain" />
       )}
+    </div>
+  );
+}
+
+/* ── photos (mock): work photos clip onto their tickets; event photos get their own spot ── */
+
+export function Clip({ className = '' }: { className?: string }) {
+  // a little black binder clip
+  return (
+    <span aria-hidden className={`absolute z-20 block ${className}`}>
+      <span className="block h-[1.1rem] w-[2.6rem] rounded-[0.2rem] bg-[#26241f] shadow-[0_3px_5px_rgba(0,0,0,0.35)]" />
+      <span className="absolute -top-[0.9rem] left-[0.35rem] h-[1.1rem] w-[1.9rem] rounded-t-full border-[0.18rem] border-b-0 border-[#b9bbb7]" />
+    </span>
+  );
+}
+
+function WorkPhoto({ p, i }: { p: NonNullable<Ticket['photo']>; i: number }) {
+  return (
+    <div className="relative z-20 mx-auto -mt-3 w-[64%] transition-transform duration-300 hover:z-50 hover:rotate-0 hover:scale-[1.6]" style={{ rotate: `${i % 2 ? 4 : -4}deg` }}>
+      <Clip className="left-1/2 -top-2 -translate-x-1/2" />
+      <div className="bg-white p-2 pb-1 shadow-[0_8px_16px_rgba(60,35,10,0.35)]">
+        <Image src={p.src} alt={p.caption} width={p.w} height={p.h} sizes="16rem" className="aspect-[4/3] w-full object-cover" />
+        <div className={`${hand.className} pt-1 text-center text-[1.35rem] leading-none text-[#2b2a26]`}>{p.caption}</div>
+      </div>
     </div>
   );
 }
@@ -218,6 +243,13 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
     <div className="relative flex h-full w-full flex-col overflow-hidden motion-reduce:overflow-x-auto" style={CORK}>
       <Header />
       <Footer />
+      {/* loose pins stuck in the cork: part of the board, so they stay put while the rail pans (and sit behind the tickets) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
+        <Pin color="#e0b43a" className="bottom-[24vh] left-[31%]" />
+        <Pin color="#4a7fc1" className="bottom-[17vh] left-[52%]" />
+        <Pin color="#4f8a3c" className="bottom-[27vh] left-[74%]" />
+        <Pin color="#d9534f" className="bottom-[13vh] left-[18%]" />
+      </div>
       <div ref={trackRef} data-rail-track className="relative mt-[3vh] flex w-max flex-col will-change-transform">
         <span
           aria-hidden="true"
@@ -229,8 +261,6 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
             <li key={i} className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">
               <span aria-hidden className="absolute left-1/2 top-0 z-30 h-6 w-6 -translate-x-1/2 rounded-full shadow-[0_3px_4px_rgba(0,0,0,0.4)]" style={BEARING} />
               <Receipt t={t} i={i} />
-              {i % 3 === 1 && <Pin color={['#e0b43a', '#4a7fc1', '#d9534f'][i % 3]} className="-bottom-12 left-[18%]" />}
-              {i % 4 === 3 && <Pin color="#4f8a3c" className="-bottom-20 right-[12%]" />}
             </li>
           ))}
           <li className="relative w-[clamp(17rem,25vw,25rem)] shrink-0">

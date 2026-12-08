@@ -1,14 +1,17 @@
 import { FaLinkedin, FaGithub } from 'react-icons/fa';
 import { MdOutlineEmail } from 'react-icons/md';
+import FooterReceipt from './FooterReceipt';
 
 export default function Footer() {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden bg-[var(--background)] px-6 pt-28"
+      className="relative overflow-hidden bg-[var(--background)] px-6 pt-28 desktop:min-h-[46rem]"
     >
       {/* Faint decorative rule at top */}
       <div className="absolute left-6 right-6 top-0 h-px bg-[var(--border)]" />
+
+      <FooterReceipt />
 
       {/* Spotlight-visible zone — no z-index so the blob shines over this content.
           Text turns white via JS; the green glow is visible on the cream background. */}
