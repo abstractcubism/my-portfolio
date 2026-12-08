@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import NightShade from '@/components/night/NightShade';
+import StringLights from '@/components/night/StringLights';
 import Link from 'next/link';
 import { hand } from './handFont';
 
@@ -250,6 +252,9 @@ export default function TicketRail({ trackRef }: { trackRef?: React.Ref<HTMLDivE
         <Pin color="#4f8a3c" className="bottom-[27vh] left-[74%]" />
         <Pin color="#d9534f" className="bottom-[13vh] left-[18%]" />
       </div>
+      {/* after hours: dusk over the board, fairy lights strung along the top of the frame */}
+      <NightShade className="z-[35]" />
+      <StringLights className="inset-x-0 top-0 z-[36] h-[6vh]" bulbs={26} sag={0.8} swags={4} />
       <div ref={trackRef} data-rail-track className="relative mt-[3vh] flex w-max flex-col will-change-transform">
         <span
           aria-hidden="true"

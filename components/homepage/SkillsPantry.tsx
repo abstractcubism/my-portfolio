@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import NightShade from '@/components/night/NightShade';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import {
@@ -169,6 +170,7 @@ function Container({ skill, shape, w, h, hit }: { skill: Skill; shape: Shape; w:
       className="relative shrink-0 list-none transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(.3,1.5,.5,1)]"
       style={{ width: `${w}rem`, height: `${h}rem`, transform: hit ? 'translateY(-.7rem)' : undefined, opacity: hit ? 1 : 0.42, filter: hit ? undefined : 'grayscale(1)' }}
       aria-label={`${skill.name}${hit ? ' (in this order)' : ''}`}
+      data-stocked={hit || undefined}
     >
       {hit && (
         <span aria-hidden="true" className="absolute -right-2 -top-3.5 z-[5] flex h-6 w-6 items-center justify-center rounded-full text-[0.85rem] font-bold text-[#fffdf8]" style={{ background: '#23661a', border: `2.5px solid ${INK}` }}>✓</span>
@@ -289,7 +291,8 @@ export default function SkillsPantry({ inWall = false }: { inWall?: boolean }) {
     >
       {/* 4rem clears the fixed site nav */}
       <div className={`relative mx-auto h-[56.25rem] w-[90rem] max-w-full ${inWall ? '' : 'mt-16'}`}>
-        <div className="absolute left-[6rem] top-[3.2rem] z-10">
+        <NightShade className="z-[12]" />
+        <div data-pantry-title className="absolute left-[6rem] top-[3.2rem] z-10">
           <p className="font-mono text-[0.72rem] tracking-[0.24em] text-[#77726a]">skills</p>
           <h2 id="pantry-title" className="mt-2 font-[family-name:var(--font-display)] text-[3.6rem] font-bold italic leading-none text-[#23661a]">the pantry</h2>
         </div>
@@ -316,7 +319,7 @@ export default function SkillsPantry({ inWall = false }: { inWall?: boolean }) {
           return (
             <div key={i}>
               <span aria-hidden="true" className="absolute left-[30rem] right-[4rem] z-[2] h-4 rounded-[.25rem] bg-[#9a6d43]" style={{ top: `${top + 7.8}rem`, border: B }} />
-              <ul className="absolute left-[31rem] right-[5rem] z-[2] flex h-[7.8rem] items-end justify-between" style={{ top: `${top}rem` }}>
+              <ul data-pantry-shelf className="absolute left-[31rem] right-[5rem] z-[2] flex h-[7.8rem] items-end justify-between" style={{ top: `${top}rem` }}>
                 {row.map(s => {
                   const [shape, w, h] = MIX[(k++) % MIX.length];
                   return <Container key={s.name} skill={s} shape={shape} w={w} h={h} hit={inOrder(s.roles, role)} />;

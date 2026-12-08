@@ -1,4 +1,5 @@
 import { FaLinkedin, FaGithub } from 'react-icons/fa';
+import NightShade from '@/components/night/NightShade';
 import { MdOutlineEmail } from 'react-icons/md';
 import FooterReceipt from './FooterReceipt';
 
@@ -99,6 +100,8 @@ export default function Footer() {
 
         </div>
       </div>
+      {/* after hours */}
+      <NightShade className="z-[30]" />
     </footer>
   );
 }

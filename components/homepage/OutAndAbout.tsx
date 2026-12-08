@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import NightShade from '@/components/night/NightShade';
+import StringLights from '@/components/night/StringLights';
 import { useEffect, useState } from 'react';
 import { hand } from './handFont';
 import { Clip, Pin } from './TicketRail';
@@ -248,6 +250,8 @@ export default function OutAndAbout() {
       {v === 'booth' && <Booth />}
       {v === 'wall' && <Wall />}
       {v === 'board' && <Board />}
+      <NightShade className="z-[60]" />
+      <StringLights className="inset-x-0 top-0 z-[61] h-[9vh]" bulbs={24} sag={0.75} swags={3} colors={['#ff8fc2', '#ffd58a', '#9df29a', '#9cc8ff']} />
     </section>
   );
 }

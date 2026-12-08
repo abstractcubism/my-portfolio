@@ -5,6 +5,8 @@ import Navbar from '@/components/Navbar';
 import GrainOverlay from '@/components/GrainOverlay';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
+import PageNightShade from '@/components/night/PageNightShade';
+import { NIGHT_BOOT } from '@/lib/nightBoot';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -83,6 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "try{if(sessionStorage.getItem('portfolio-loaded')||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.setAttribute('data-intro-done','')}}catch(e){}",
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: NIGHT_BOOT }} />
       </head>
       <body className="bg-[var(--background)] text-[var(--foreground)] transition-colors duration-500">
         <div className="flex min-h-screen flex-col">
@@ -90,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <GrainOverlay />
             <Navbar />
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
+            <PageNightShade />
           </LoadAnimation>
         </div>
       </body>
