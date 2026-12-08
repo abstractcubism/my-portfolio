@@ -17,6 +17,7 @@ const EVENTS: EventPhoto[] = [
   { src: '/bloomberg.jpg', w: 2000, h: 1333, caption: 'bloomberg', pos: '35% 40%' },
   { src: '/startup2025.jpg', w: 3600, h: 2399, caption: "startup '25" },
   { src: '/microsoftRSVP.jpg', w: 4032, h: 3024, caption: 'the microsoft crew', pos: '50% 60%' },
+  { src: '/startupGrind2024.jpg', w: 1200, h: 1600, caption: 'startup grind 2024', pos: '50% 55%' },
   { src: '/startup2025CloseUp.jpg', w: 3600, h: 2400, caption: 'new friends', pos: '50% 30%' },
 ];
 
@@ -125,7 +126,8 @@ function Board() {
     { e: EVENTS[2], title: 'bloomberg', sub: 'tech event', band: '#d9534f', r: -1.5, w: 16, ar: '4/3', l: 24, t: 54 },
     { e: EVENTS[3], title: 'startup 2025', sub: 'conference', band: '#4f8a3c', r: 2, w: 21, ar: '3/2', l: 43, t: 6 },
     { e: EVENTS[4], title: 'microsoft', sub: 'women in tech', band: '#b07fc1', r: -2.5, w: 17, ar: '4/3', l: 73, t: 16 },
-    { e: EVENTS[5], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 11, ar: '4/5', l: 60, t: 50 },
+    { e: EVENTS[5], title: 'startup grind', sub: '2024', band: '#c0392b', r: 3, w: 11.5, ar: '4/5', l: 77, t: 56 },
+    { e: EVENTS[6], title: 'new friends', sub: "startup '25", band: '#e58fae', r: 4, w: 11, ar: '4/5', l: 60, t: 50 },
   ];
   return (
     <div className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
