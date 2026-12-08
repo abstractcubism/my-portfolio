@@ -38,7 +38,7 @@ export const PROJECTS: Project[] = [
     live: null,
     private: false,
     images: [],
-    video: '/demoVideos/ReRootDemo.mov',
+    video: '/demoVideos/ReRootDemo.mp4',
   },
   {
     number: '03',
