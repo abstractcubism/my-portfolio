@@ -74,12 +74,14 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         // measured before anything moves
         const hr = (heroTicket ?? hero).getBoundingClientRect();
         const heroOrigin = `${hr.left + hr.width / 2}px ${hr.top + hr.height / 2}px`;
-        const heroZoom = Math.min(4, (vw() / Math.max(hr.width, 1)) * 1.15);
+        const heroZoom = Math.min(2.4, (vw() / Math.max(hr.width, 1)) * 1.1);
         const br = board.getBoundingClientRect();
         const cr = chalk?.getBoundingClientRect();
         const shrink = cr ? cr.width / br.width : 0.3;
         const toChalk = cr ? { x: cr.left - br.left, y: cr.top - br.top } : { x: -br.left, y: 0 };
 
+        // keep every moving layer on its own GPU layer so the browser never re-rasterizes mid-scroll
+        gsap.set([hero, pair, board, pantry, projWall], { willChange: 'transform, opacity', force3D: true });
         gsap.set([pair, projWall, pantry], { autoAlpha: 0 });
         gsap.set(board, { autoAlpha: 0, y: -vh() * 1.1, rotation: -7, transformOrigin: '50% 0%' });
 
@@ -99,7 +101,7 @@ export default function LandingWall({ children }: { children: React.ReactNode })
           // 1. zoom into the taped ticket; the corkboard takes over mid-zoom
           .addLabel('zoom')
           .to(hero, { scale: heroZoom, transformOrigin: heroOrigin, duration: 0.8, ease: 'power2.in' }, 'zoom')
-          .fromTo(pair, { autoAlpha: 0, scale: 1.25 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'power1.out' }, 'zoom+=0.45')
+          .fromTo(pair, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 'zoom+=0.4')
           .set(hero, { autoAlpha: 0 })
           .to({}, { duration: 0.2 })
           // 2. tickets slide through the frame

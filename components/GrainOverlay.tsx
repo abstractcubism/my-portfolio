@@ -38,15 +38,24 @@ export default function GrainOverlay() {
       return;
     }
 
+    // hold the grain still while the page is scrolling: repainting a full-screen
+    // blended canvas on top of moving layers is what made scroll animations stutter
+    let scrollingUntil = 0;
+    const onScroll = () => { scrollingUntil = performance.now() + 250; };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
-      if (now - last < 66) return; // ~15 fps
+      if (now - last < 66 || now < scrollingUntil) return; // ~15 fps, paused mid-scroll
       last = now;
       paint();
     };
 
     raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (
@@ -60,8 +69,8 @@ export default function GrainOverlay() {
         height: '100%',
         pointerEvents: 'none',
         zIndex: 6,
-        opacity: 0.45,
-        mixBlendMode: 'overlay',
+        // normal blending: 'overlay' forced a full-screen re-blend on every scroll frame
+        opacity: 0.1,
         display: hiddenRoutes.has(pathname) ? 'none' : 'block',
       }}
     />
