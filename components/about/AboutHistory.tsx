@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "motion/react";
-import { EDUCATION, EXPERIENCE } from "@/lib/aboutHistory";
+import { EDUCATION, EXPERIENCE } from "@/lib/timeline";
 
 const entries = [EDUCATION[0], ...EXPERIENCE, EDUCATION[1]];
 

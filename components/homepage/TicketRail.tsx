@@ -4,89 +4,12 @@ import Image from 'next/image';
 import StringLights from '@/components/night/StringLights';
 import Link from 'next/link';
 import { hand } from './handFont';
+import { TICKETS, type Ticket } from '@/lib/timeline';
 
 /**
  * Close-up of the café order rail: every job and school, oldest first.
  * The parent pans the track sideways on scroll; this file is only markup.
  */
-
-type Ticket = {
-  years: string;
-  org: string;
-  role: string;
-  notes: string[];
-  school?: boolean;
-  now?: boolean;
-  photo?: { src: string; w: number; h: number; caption: string };
-  sticker?: string;
-};
-
-export const TICKETS: Ticket[] = [
-  {
-    years: "'19–'23",
-    org: 'voorhees cs academy',
-    role: 'Computer Science & Applied Engineering Academy, Voorhees HS',
-    notes: ['four years of CS and engineering coursework'],
-    school: true,
-  },
-  {
-    years: "'21–'25",
-    org: 'kuay tiew noodles',
-    role: 'Manager',
-    notes: ['supervised 10+ staff, kept a 4.6 Google rating', 'designed the menus in InDesign + Illustrator'],
-    sticker: '/stickers/adobesticker.png',
-  },
-  {
-    years: "'23–'24",
-    org: 'voorhees high school',
-    role: 'IT Intern',
-    notes: ['reimaged and refurbished 1,000+ laptops/desktops', 'repaired screens, batteries, keyboards'],
-  },
-  {
-    years: "'23–'27",
-    org: 'rutgers',
-    role: 'B.S. Business Analytics & IT + Computer Science',
-    notes: ['graduating May 2027'],
-    school: true,
-    now: true,
-  },
-  {
-    years: "'24–",
-    org: 'rutgers oit',
-    role: 'Head Supervisor / IT Support Specialist',
-    notes: ['lead help desk operations, 200+ consultants', 'handle outages solo on late shifts'],
-    now: true,
-    sticker: '/stickers/recieptsticker.png',
-    photo: { src: '/oitTeam.jpg', w: 1100, h: 643, caption: 'the help desk crew' },
-  },
-  {
-    years: "'25",
-    org: 'construction specialties',
-    role: 'AI Engineer Intern',
-    notes: ['data analytics assistant in Azure AI Foundry + Fabric', 'HR LLM in Python + Flask'],
-  },
-  {
-    years: "'25–'26",
-    org: 'construction specialties',
-    role: 'AI Technician Co-Op',
-    notes: ['multi-agent ITSM solution', 'MCP server for Outlook Calendar + Fabric tables'],
-  },
-  {
-    years: "'26–",
-    org: 'taxflow',
-    role: 'Full Stack Developer (freelance)',
-    notes: ['React rebuild wired to Supabase, Stripe, Clerk', 'document-identification LLM with confidence scores'],
-    now: true,
-    sticker: '/stickers/matchasticker.png',
-  },
-  {
-    years: "'26",
-    org: "macy's",
-    role: 'Technology Intern, MTECH',
-    notes: ['AI and data analytics team'],
-    photo: { src: '/macys.jpg', w: 1200, h: 1600, caption: 'mtech!' },
-  },
-];
 
 const TILT = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 2, -1];
 const num = (i: number) => `#${String(i + 1).padStart(2, '0')}`;

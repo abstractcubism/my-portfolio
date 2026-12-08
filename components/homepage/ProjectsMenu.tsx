@@ -19,10 +19,8 @@ const RESULT: Record<string, string> = {
   'Portfolio Website': "you're looking at it",
 };
 
-const ITEMS = PROJECTS.filter((p) => !p.comingSoon).map((project) => ({
-  ...project,
-  images: project.title === 'reroot' ? ['/projects/reroot.jpg'] : ['/projects/portfolio.jpg'],
-})).sort((a, b) => Number(b.title === 'reroot') - Number(a.title === 'reroot'));
+// every real project, in lib/projects.ts order (reroot first); ones without a screenshot get a placeholder
+const ITEMS = PROJECTS.filter((p) => !p.comingSoon);
 
 function Shot({ p }: { p: Project }) {
   const src = p.images[0];

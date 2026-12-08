@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Caveat } from 'next/font/google';
+import { hand } from './handFont';
 import type { ContributionDay } from '@/lib/github';
-
-const hand = Caveat({ subsets: ['latin'], weight: ['600'], display: 'swap' });
 
 type Brew = {
   total: number;
