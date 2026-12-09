@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import GrainOverlay from '@/components/GrainOverlay';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
+import { Analytics } from '@vercel/analytics/next';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
           </LoadAnimation>
         </div>
+        <Analytics />
       </body>
     </html>
   );
