@@ -158,6 +158,10 @@
 .flipped .flipper {
   transform: rotateY(180deg);
 }
+/* the hero's global `#hero *` color transition would otherwise override the flip's transition */
+:global(#hero) .flipper {
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
 .face {
   position: absolute;
   inset: 0;
