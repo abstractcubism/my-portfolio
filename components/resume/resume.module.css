@@ -1,0 +1,67 @@
+/* Same matcha, ink and butter as the projects page. */
+.page { --matcha: #a5c46f; --ink: #17330f; --paper: #fffaf0; --on-ink: #fffaf0; --line: #17330f55; background: var(--matcha); color: var(--ink); overflow-x: clip; }
+:global(html[data-night]) .page { --matcha: #1d3318; --ink: #cfe3a4; --on-ink: #17330f; --line: #cfe3a440; }
+
+.main { height: 100svh; min-height: 34rem; padding-top: 4rem; display: grid; grid-template-columns: 25rem minmax(0, 1fr); padding-left: 3.5rem; }
+.side { display: flex; flex-direction: column; align-items: flex-start; padding: min(3rem, 4svh) 0 1.5rem; min-height: 0; }
+.title { font-size: 7.2rem; line-height: 0.95; letter-spacing: -0.01em; white-space: nowrap; user-select: none; margin-left: -0.3rem; }
+.title span { display: inline-block; }
+.download { display: inline-flex; align-items: center; gap: 0.7rem; margin-top: 1.6rem; padding: 1rem 1.9rem; border-radius: 3rem; background: var(--ink); color: var(--on-ink); font-size: 1.35rem; font-weight: 700; transition: transform 0.2s; }
+.download:hover { transform: translateY(-0.2rem); }
+
+.note { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1.8rem; }
+.hint, .words { min-height: 6.6rem; font-size: 1.1rem; font-weight: 500; }
+.words { animation: arrive 0.35s ease-out; }
+.words b { display: block; font-size: 1.3rem; line-height: 1.2; }
+.words p { margin-top: 0.5rem; line-height: 1.35; }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.4rem); } }
+
+/* a loose pile of photos; the one for the section being read comes to the front */
+.prints { position: relative; flex: 1; min-height: 0; }
+.print { --r: -5deg; --x: 0rem; position: absolute; left: 0.8rem; top: 0; height: min(100%, 18rem); aspect-ratio: 1 / 1.12; display: flex; flex-direction: column; padding: 0.6rem 0.6rem 0; background: var(--paper); color: #17330f; box-shadow: 0 1px 2px #17330f40, 0 0.7rem 1.6rem #17330f38; transform: translateX(var(--x)) rotate(var(--r)); transition: transform 0.5s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.3s; }
+.print:nth-child(2) { --r: 4deg; --x: 1.4rem; }
+.print:nth-child(3) { --r: -2deg; --x: 2.8rem; }
+.print:nth-child(4) { --r: 6deg; --x: 4.2rem; }
+.print:nth-child(5) { --r: 1deg; --x: 5.6rem; }
+.busy .print { opacity: 0; transform: translateY(1.5rem) rotate(var(--r)); }
+.busy .front { opacity: 1; transform: rotate(-2deg); z-index: 2; }
+.shot { position: relative; flex: 1; min-height: 0; background: #ddd; }
+.print figcaption { font: 600 1.4rem/1 var(--hand); padding: 0.55rem 0.2rem 0.7rem; }
+
+.desk { position: relative; overflow: hidden; min-width: 0; }
+.paper { position: absolute; left: 0; top: 0; visibility: hidden; transform-origin: 0 0; will-change: transform; background: #fff; box-shadow: 0 1px 2px #17330f40, 0 0.4rem 1.1rem #17330f45; cursor: zoom-in; }
+.paper[data-zoomed] { cursor: pointer; }
+.scan { display: block; width: 100%; height: auto; user-select: none; }
+.mark { position: absolute; background: #ffe04d; mix-blend-mode: multiply; border-radius: 0.3em 0.7em 0.4em 0.8em; transform-origin: 0 50%; transition: opacity 0.3s; pointer-events: none; animation: swipe 0.5s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+.quiet { opacity: 0.35; }
+@keyframes swipe { from { transform: scaleX(0); } }
+.foot { padding: 0 3.5rem 3rem; --border: var(--line); --color-accent: var(--ink); }
+.page :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+
+/* narrow windows: title and button in a row, page underneath */
+@media (max-width: 64rem) {
+  .main { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); padding-left: 0; }
+  .side { flex-direction: row; align-items: center; justify-content: space-between; padding: 1rem 2rem 0; }
+  .title { font-size: 5rem; }
+  .download { margin: 0; }
+  .note { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark, .words { animation: none; }
+  .print, .download { transition: none; }
+}
+
+/* ---------- phones: the page on its clipboard ---------- */
+.view { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.view.reading { display: block; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.small { position: relative; display: block; width: min(100%, 100cqh * 0.7727); padding: 0; background: #fff; box-shadow: 0 0.15rem 0.5rem #0003; transform-origin: 0 0; }
+.reading .small { width: 240%; }
+/* tall phones have room under the page for a few photos */
+.taped { display: none; }
+@container (max-aspect-ratio: 11 / 20) {
+  .view:not(.reading) { place-items: start center; }
+  .taped { position: absolute; inset: auto 0 0.4rem; height: min(37cqw, 100cqh - 129.4cqw - 1.6rem); display: flex; justify-content: center; }
+  .corner.corner { top: calc(129.4cqw - 1.4rem); bottom: auto; }
+  .taped .print { position: relative; left: 0; height: 100%; margin: 0 -0.7rem; padding: 0.35rem 0.35rem 0; transform: rotate(var(--r)); }
+  .taped figcaption { font-size: 1rem; padding: 0.3rem 0.1rem 0.4rem; white-space: nowrap; }
+}
