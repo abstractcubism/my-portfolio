@@ -103,7 +103,11 @@ export default function BadgeHero() {
       for (const sw of swings) {
         sw.abs = (sw.parent ? sw.parent.abs : 0) + sw.a;
         sw.el.style.transform = `rotate(${sw.a.toFixed(2)}deg)`;
-        if (sw.twist) sw.twist.style.setProperty('--tw', Math.max(-25, Math.min(25, -sw.v * 0.35)).toFixed(2));
+        if (sw.twist) {
+          sw.twist.style.setProperty('--tw', Math.max(-25, Math.min(25, -sw.v * 0.35)).toFixed(2));
+          // glare slides with the tilt and the swing
+          sw.twist.style.setProperty('--gl', Math.max(-40, Math.min(40, motion.current.gravity * 3 + sw.a * 0.6 - sw.v * 0.4)).toFixed(2));
+        }
       }
     };
 
