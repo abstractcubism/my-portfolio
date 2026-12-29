@@ -350,16 +350,24 @@ export default function BadgeHero() {
                         <i>email</i>
                       </span>
                     </a>
-                    <div className={s.cell}>
-                      your
-                      <br />
-                      stamp
-                    </div>
-                    <div className={s.cell}>
-                      free
-                      <br />
-                      hire ✦
-                    </div>
+                    {[
+                      ['linkedin', '/qr/linkedin.svg', LINKS.linkedin],
+                      ['github', '/qr/github.svg', LINKS.github],
+                    ].map(([label, qr, href]) => (
+                      <a
+                        key={label}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${s.cell} ${s.qrCell}`}
+                        tabIndex={flipped ? 0 : -1}
+                        aria-label={`${label} QR code, opens ${label}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={qr} alt="" className={s.qr} />
+                        <b>{label}</b>
+                      </a>
+                    ))}
                   </div>
                   <div className={s.backTag}>
                     <button type="button" className={s.flipTag} onClick={toggle} tabIndex={flipped ? 0 : -1}>
