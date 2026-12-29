@@ -515,14 +515,15 @@
 }
 .shiftOrg {
   display: block;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   line-height: 1.1;
   color: var(--matcha-d);
+  margin-top: 0.1rem;
 }
 .shiftRole {
   display: block;
-  font-weight: 500;
-  font-size: 0.92rem;
+  font-weight: 800;
+  font-size: 1rem;
   line-height: 1.2;
 }
 .shiftNote {
@@ -736,4 +737,66 @@
 }
 .dockOn .dockLabel {
   border-bottom: 0.12rem solid var(--matcha);
+}
+
+/* phone education: diploma cards */
+.eduCard {
+  position: relative;
+  border: 0.13rem solid var(--ink);
+  border-radius: 0.8rem;
+  background: #fffdf8;
+  padding: 0.9rem 0.85rem 0.8rem;
+  margin-bottom: 0.9rem;
+  box-shadow: 0.25rem 0.3rem 0 #2b2a2622;
+}
+.eduStamp {
+  position: absolute;
+  top: -0.55rem;
+  right: 0.7rem;
+  background: var(--butter);
+  border: 0.1rem solid var(--ink);
+  border-radius: 0.4rem;
+  padding: 0.12rem 0.45rem;
+  font: 0.7rem var(--font-mono);
+  transform: rotate(3deg);
+}
+.eduTop {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+}
+.eduLogo {
+  position: relative;
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+}
+.eduName {
+  display: block;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--matcha-d);
+}
+.eduSub {
+  display: block;
+  font-size: 0.8rem;
+  color: #55524a;
+  margin-top: 0.2rem;
+}
+.eduNote {
+  font: 0.72rem var(--font-mono);
+  color: var(--rust);
+  margin: 0.6rem 0 0.4rem;
+}
+.eduChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.eduChip {
+  font-size: 0.74rem;
+  line-height: 1.25;
+  border: 0.1rem dashed #2b2a2666;
+  border-radius: 0.5rem;
+  padding: 0.22rem 0.5rem;
 }
