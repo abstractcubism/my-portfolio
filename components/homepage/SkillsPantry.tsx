@@ -75,7 +75,7 @@ export default function SkillsPantry() {
   const count = SKILLS.filter((s) => s.roles.includes(role)).length;
 
   return (
-    <section aria-labelledby="skills-heading" className="relative mx-auto grid w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-[3rem] px-[6rem] py-[3rem]">
+    <section aria-labelledby="skills-heading" className="relative mx-auto grid h-[100svh] max-h-[100svh] w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-[3rem] overflow-hidden px-[6rem] pb-[1.2rem] pt-[clamp(4.5rem,9vh,6rem)]">
       <div>
         <p className="font-mono text-[0.95rem] tracking-[0.2em] text-[#77726a]">skills</p>
         <h2 id="skills-heading" className="mt-[1rem] font-serif text-[4.2rem] italic leading-[1] text-[#2a6418]">the loyalty card</h2>
@@ -102,34 +102,34 @@ export default function SkillsPantry() {
         <p aria-live="polite" className="sr-only">{label}: {count} skills</p>
       </div>
 
-      <div className="flex flex-col gap-[1.6rem]">
+      <div className="flex min-h-0 flex-col gap-[1.2rem]">
         {CARDS.map((card, ci) => {
           const items = SKILLS.filter((s) => card.groups.includes(s.group));
           return (
             <div
               key={card.title}
-              className="border-[0.25rem] border-[#2b2a26] rounded-[1rem] bg-[#e8d9b8] px-[1.6rem] pb-[1.1rem] pt-[1.1rem] shadow-[0.5rem_0.6rem_0_#2b2a26]"
+              className="border-[0.25rem] border-[#2b2a26] rounded-[1rem] bg-[#e8d9b8] px-[1.4rem] pb-[0.9rem] pt-[0.9rem] shadow-[0.5rem_0.6rem_0_#2b2a26]"
               style={{ transform: `rotate(${ci === 0 ? '-0.8deg' : '0.9deg'})` }}
             >
               <div className="flex items-baseline justify-between">
-                <h3 className="font-serif text-[1.8rem] italic font-bold text-[#2a6418]">{card.title}</h3>
+                <h3 className="font-serif text-[clamp(1.4rem,3.2vh,1.8rem)] italic font-bold text-[#2a6418]">{card.title}</h3>
                 <span className={`${hand.className} text-right text-[1.1rem] leading-tight text-[#b0542e]`}>
                   {card.stamp}<br />get a new hire free
                 </span>
               </div>
-              <ul className="mt-[0.6rem] grid grid-cols-6 gap-x-[0.6rem] gap-y-[0.6rem]">
+              <ul className="mt-[0.5rem] grid grid-cols-6 gap-x-[0.5rem] gap-y-[0.4rem]">
                 {items.map((s) => {
                   const on = s.roles.includes(role);
                   return (
                     <li key={s.name} className="flex flex-col items-center text-center">
                       <span
-                        className={`flex h-[3.2rem] w-[3.2rem] items-center justify-center rounded-full border-[0.2rem] transition-colors ${
+                        className={`flex h-[clamp(2.2rem,4.2vh,3.2rem)] w-[clamp(2.2rem,4.2vh,3.2rem)] items-center justify-center rounded-full border-[0.2rem] transition-colors ${
                           on ? 'border-[#2a6418] bg-[#2a6418] text-[#fffdf8]' : 'border-dashed border-[#a89c7e] text-[#a89c7e]'
                         }`}
                       >
-                        <span className="h-[1.6rem] w-[1.6rem] [&>svg]:h-full [&>svg]:w-full">{s.icon}</span>
+                        <span className="h-[55%] w-[55%] [&>svg]:h-full [&>svg]:w-full">{s.icon}</span>
                       </span>
-                      <span className="mt-[0.2rem] text-[0.74rem] leading-tight text-[#2b2a26]">{s.name}</span>
+                      <span className="mt-[0.1rem] text-[clamp(0.62rem,1.1vh,0.74rem)] leading-tight text-[#2b2a26]">{s.name}</span>
                     </li>
                   );
                 })}
