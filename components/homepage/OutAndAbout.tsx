@@ -157,10 +157,16 @@ const PIN_COLORS = ['#d9534f', '#e0b43a', '#4a7fc1', '#4f8a3c', '#b07fc1'];
 
 type Off = { x: number; y: number };
 
+/* hand-placed nudges so the photos sit loosely, not on a tidy grid */
+const HAND = [
+  { x: -0.8, y: 0.6 }, { x: 0.9, y: -0.8 }, { x: -0.3, y: 1.2 }, { x: 1.1, y: 0.2 }, { x: -1.0, y: -0.6 }, { x: 0.4, y: 0.9 },
+  { x: 0.8, y: -0.3 }, { x: -0.6, y: 0.7 }, { x: 1.0, y: -1.0 }, { x: -0.9, y: 0.2 }, { x: 0.2, y: -0.7 }, { x: -0.2, y: 0.8 },
+];
+
 function BoardItem({ it, i, off, onDrag }: { it: Item; i: number; off: Off; onDrag: (src: string, x: number, y: number) => void }) {
   const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
   const [lifted, setLifted] = useState(false);
-  const img = <Image src={it.src} alt={it.title} width={it.w} height={it.h} sizes="22vw" className="w-full object-cover" style={{ aspectRatio: it.ar, objectPosition: it.pos }} />;
+  const img = <Image src={it.src} alt={it.title} width={it.w} height={it.h} sizes="22vw" draggable={false} className="pointer-events-none w-full object-cover" style={{ aspectRatio: it.ar, objectPosition: it.pos }} />;
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { px: e.clientX, py: e.clientY, ox: off.x, oy: off.y };
@@ -177,8 +183,9 @@ function BoardItem({ it, i, off, onDrag }: { it: Item; i: number; off: Off; onDr
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
-      className="relative cursor-grab touch-none select-none active:cursor-grabbing"
-      style={{ transform: `translate(${off.x}px, ${off.y}px) rotate(${it.r}deg)`, zIndex: lifted ? 60 : 10 + (i % 4) }}
+      className="relative cursor-grab touch-none select-none active:cursor-grabbing [&_*]:select-none"
+      onDragStart={(e) => e.preventDefault()}
+      style={{ transform: `translate(calc(${HAND[i % HAND.length].x}vw + ${off.x}px), calc(${HAND[i % HAND.length].y}vh + ${off.y}px)) rotate(${it.r}deg)`, zIndex: lifted ? 60 : 10 + (i % 4) }}
     >
       {it.kind === 'polaroid' ? (
         <div className={HOVER}>
@@ -269,7 +276,7 @@ function Board() {
         {LOOSE_PINS.map((p, i) => (
           <DragPin key={'p' + i} id={'p' + i} left={p.l} top={p.t} color={p.c} off={offs['p' + i] ?? { x: 0, y: 0 }} onDrag={(id, x, y) => setOffs((o) => ({ ...o, [id]: { x, y } }))} />
         ))}
-        <div className="absolute inset-0 grid grid-cols-6 content-center gap-x-[2vw] gap-y-[5vh] px-[5vw] pb-[16vh] pt-[18vh]">
+        <div className="absolute inset-0 grid grid-cols-6 content-center gap-x-[3vw] gap-y-[7vh] px-[5vw] pb-[16vh] pt-[18vh]">
           {ITEMS.map((it, i) => (
             <BoardItem key={it.src} it={it} i={i} off={offs[it.src] ?? { x: 0, y: 0 }} onDrag={(src, x, y) => setOffs((o) => ({ ...o, [src]: { x, y } }))} />
           ))}
