@@ -62,15 +62,15 @@ export default function ProjectsClient() {
     });
   }, []);
 
-  const hop = useCallback((dir: number) => {
+  const hop = useCallback((dir: number, slow = false) => {
     const all = letters();
     (dir < 0 ? [...all].reverse() : all).forEach((el, n) => {
       const i = all.indexOf(el);
       gsap.killTweensOf(el);
       gsap
-        .timeline({ delay: n * 0.025 })
-        .to(el, { yPercent: WOBBLE_Y[i] - 11, rotation: WOBBLE_R[i] + dir * 6, y: 0, opacity: 1, duration: 0.14, ease: 'power2.out' })
-        .to(el, { yPercent: WOBBLE_Y[i], rotation: WOBBLE_R[i], duration: 0.55, ease: 'back.out(3)' });
+        .timeline({ delay: n * (slow ? 0.06 : 0.025) })
+        .to(el, { yPercent: WOBBLE_Y[i] - 11, rotation: WOBBLE_R[i] + dir * 6, y: 0, opacity: 1, duration: slow ? 0.24 : 0.14, ease: 'power2.out' })
+        .to(el, { yPercent: WOBBLE_Y[i], rotation: WOBBLE_R[i], duration: slow ? 0.8 : 0.55, ease: 'back.out(3)' });
     });
   }, []);
 
@@ -90,7 +90,7 @@ export default function ProjectsClient() {
     const depth = order.current.indexOf(k);
     const out = slow ? 1.1 : 0.32;
     const back = slow ? 1.2 : 0.55;
-    if (!slow) hop(dir);
+    hop(dir, slow);
     if (depth) gsap.set(el, { zIndex: 40 });
     gsap
       .timeline({ defaults: { overwrite: 'auto' } })
