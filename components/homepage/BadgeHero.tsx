@@ -240,19 +240,7 @@ export default function BadgeHero() {
     setTilt(next);
   };
 
-  const toggle = () => {
-    // a small lift while the card turns, then it settles
-    const card = rootRef.current?.querySelector<HTMLElement>('[data-twist]');
-    card?.animate(
-      [
-        { transform: 'perspective(40rem) translateY(0)' },
-        { transform: 'perspective(40rem) translateY(-0.6rem)', offset: 0.5 },
-        { transform: 'perspective(40rem) translateY(0)' },
-      ],
-      { duration: 750, easing: 'ease-in-out' },
-    );
-    setFlipped(f => !f);
-  };
+  const toggle = () => setFlipped(f => !f);
 
   return (
     <div ref={rootRef} className={s.root} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
