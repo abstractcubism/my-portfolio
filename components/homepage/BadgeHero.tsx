@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { FaLinkedinIn } from 'react-icons/fa';
 import { HiOutlineMail } from 'react-icons/hi';
 import { hand } from './handFont';
 import s from './BadgeHero.module.css';
@@ -279,9 +279,9 @@ export default function BadgeHero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="github"
-                style={{ right: '2.85rem', top: '8.45rem', background: '#2b2a26', color: '#fff', transform: 'rotate(10deg)' }}
+                style={{ right: '2.85rem', top: '8.45rem', background: '#fff', transform: 'rotate(10deg)', padding: '0.35rem' }}
               >
-                <FaGithub />
+                <img src="/logos/cs.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </a>
               <a
                 className={s.pin}
@@ -311,7 +311,7 @@ export default function BadgeHero() {
                     <span>STAFF</span>
                   </span>
                   <span className={s.photo}>
-                    <Image src="/logos/cs.png" alt="" fill sizes="8rem" priority style={{ objectFit: 'contain', padding: '1rem', background: '#fff' }} />
+                    <Image src="/headshot.jpg" alt="" fill sizes="8rem" priority style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
                     <Image src="/logos/rutgers.png" alt="" width={52} height={52} className={s.photoSticker} style={{ objectFit: 'contain' }} />
                   </span>
                   <span className={s.name}>Leah Hamilton</span>
