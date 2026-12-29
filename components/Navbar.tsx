@@ -7,6 +7,7 @@ import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FaLinkedin, FaGithub, FaBars, FaTimes } from 'react-icons/fa';
 import NavDock from '@/components/NavDock';
+import PhoneBar from '@/components/phone/PhoneBar';
 
 type NavLink = {
   label: string;
@@ -150,12 +151,16 @@ export default function Navbar() {
 
   return (
     <>
+    {/* phones + tablets get their own bar (none on the badge landing) */}
+    <div className="desktop:hidden">
+      <PhoneBar />
+    </div>
     <NavDock visible={showDock} />
     <nav
       data-topbar
       aria-hidden={hideTop || undefined}
       inert={hideTop || undefined}
-      className="fixed top-0 left-0 w-full z-50 transition-[transform,opacity,background,box-shadow] duration-300 ease-out"
+      className="fixed top-0 left-0 hidden w-full z-50 transition-[transform,opacity,background,box-shadow] duration-300 ease-out desktop:block"
       style={{
         transform: hideTop ? 'translateY(-110%)' : 'translateY(0)',
         opacity: hideTop ? 0 : 1,

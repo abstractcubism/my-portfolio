@@ -86,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: NIGHT_BOOT }} />
       </head>
       <body className="bg-[var(--background)] text-[var(--foreground)] transition-colors duration-500">
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-svh flex-col">
           <LoadAnimation>
             <Navbar />
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
