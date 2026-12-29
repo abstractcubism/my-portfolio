@@ -8,7 +8,7 @@ import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import { hand } from '@/components/homepage/handFont';
 import s from './phone.module.css';
 
-const TITLES: Record<string, string> = { '/projects': 'projects', '/about': 'about', '/resume': 'résumé' };
+const TITLES: Record<string, string> = { '/projects': 'projects', '/about': 'Leah Hamilton', '/resume': 'résumé' };
 
 /**
  * Phone top bar for the inner pages: a tiny swinging badge that takes you

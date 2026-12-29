@@ -129,7 +129,6 @@ function Shifts({ list, title, open }: { list: typeof EXPERIENCE; title: string;
     <>
       <div className={s.sheetHd}>
         <b className={s.hand}>{title}</b>
-        <span className={s.kick}>{list.length} entries</span>
       </div>
       {list.map(j => (
         <div key={j.date + j.role} className={s.shift}>

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
-import { FaLinkedinIn } from 'react-icons/fa';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import { HiOutlineMail } from 'react-icons/hi';
 import { hand } from './handFont';
 import s from './BadgeHero.module.css';
@@ -44,7 +44,7 @@ const FlipIcon = () => (
 );
 
 const CHARMS = [
-  { href: '/about', label: 'about me', src: '/stickers/profilesticker.png', left: '20%', ring: 1.6, pose: -14, k: 36 },
+  { href: '/about', label: 'about me', src: '/logos/cs.png', left: '20%', ring: 1.6, pose: -14, k: 36 },
   { href: '/about?tab=projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
   { href: '/resume', label: 'résumé', src: '/logos/macys.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
 ];
@@ -267,9 +267,9 @@ export default function BadgeHero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="github"
-                style={{ right: '2.85rem', top: '8.45rem', background: '#fff', transform: 'rotate(10deg)', padding: '0.35rem' }}
+                style={{ right: '2.85rem', top: '8.45rem', background: '#2b2a26', color: '#fff', transform: 'rotate(10deg)' }}
               >
-                <img src="/logos/cs.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                <FaGithub />
               </a>
               <a
                 className={s.pin}
