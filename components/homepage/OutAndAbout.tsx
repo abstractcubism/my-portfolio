@@ -159,9 +159,11 @@ type Off = { x: number; y: number };
 
 /* hand-placed nudges so the photos sit loosely, not on a tidy grid */
 const HAND = [
-  { x: -0.8, y: 0.6 }, { x: 0.9, y: -0.8 }, { x: -0.3, y: 1.2 }, { x: 1.1, y: 0.2 }, { x: -1.0, y: -0.6 }, { x: 0.4, y: 0.9 },
-  { x: 0.8, y: -0.3 }, { x: -0.6, y: 0.7 }, { x: 1.0, y: -1.0 }, { x: -0.9, y: 0.2 }, { x: 0.2, y: -0.7 }, { x: -0.2, y: 0.8 },
+  { x: -2.2, y: 1.5 }, { x: 1.8, y: -2.0 }, { x: -1.0, y: 2.5 }, { x: 2.6, y: -1.0 }, { x: -2.8, y: 0.5 }, { x: 0.6, y: 2.0 },
+  { x: 2.0, y: -2.5 }, { x: -1.6, y: 1.0 }, { x: 1.2, y: -1.5 }, { x: -2.4, y: 2.2 }, { x: 0.4, y: -0.5 }, { x: -0.8, y: 1.8 },
 ];
+/* varied tilts so the photos look tossed on, not lined up */
+const TILT = [-6, 4, -3, 7, -5, 2, 5, -7, 3, -2, 6, -4];
 
 function BoardItem({ it, i, off, onDrag }: { it: Item; i: number; off: Off; onDrag: (src: string, x: number, y: number) => void }) {
   const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
@@ -185,7 +187,7 @@ function BoardItem({ it, i, off, onDrag }: { it: Item; i: number; off: Off; onDr
       onPointerCancel={onUp}
       className="relative cursor-grab touch-none select-none active:cursor-grabbing [&_*]:select-none"
       onDragStart={(e) => e.preventDefault()}
-      style={{ transform: `translate(calc(${HAND[i % HAND.length].x}vw + ${off.x}px), calc(${HAND[i % HAND.length].y}vh + ${off.y}px)) rotate(${it.r}deg)`, zIndex: lifted ? 60 : 10 + (i % 4) }}
+      style={{ transform: `translate(calc(${HAND[i % HAND.length].x}vw + ${off.x}px), calc(${HAND[i % HAND.length].y}vh + ${off.y}px)) rotate(${TILT[i % TILT.length]}deg)`, zIndex: lifted ? 60 : 10 + (i % 4) }}
     >
       {it.kind === 'polaroid' ? (
         <div className={HOVER}>
@@ -276,7 +278,7 @@ function Board() {
         {LOOSE_PINS.map((p, i) => (
           <DragPin key={'p' + i} id={'p' + i} left={p.l} top={p.t} color={p.c} off={offs['p' + i] ?? { x: 0, y: 0 }} onDrag={(id, x, y) => setOffs((o) => ({ ...o, [id]: { x, y } }))} />
         ))}
-        <div className="absolute inset-0 grid grid-cols-6 content-center gap-x-[3vw] gap-y-[7vh] px-[5vw] pb-[16vh] pt-[18vh]">
+        <div className="absolute inset-0 grid grid-cols-6 content-center gap-x-[1.5vw] gap-y-[5vh] px-[5vw] pb-[16vh] pt-[18vh]">
           {ITEMS.map((it, i) => (
             <BoardItem key={it.src} it={it} i={i} off={offs[it.src] ?? { x: 0, y: 0 }} onDrag={(src, x, y) => setOffs((o) => ({ ...o, [src]: { x, y } }))} />
           ))}

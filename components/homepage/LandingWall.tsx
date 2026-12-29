@@ -115,6 +115,17 @@ export default function LandingWall({ children }: { children: React.ReactNode })
             },
             'railStart',
           )
+          // the photos clipped to the tickets: a looser, bigger pendulum than the receipts
+          .to(
+            rail.querySelectorAll('[data-photo-attach]'),
+            {
+              keyframes: { rotation: [0, -11, 9, -8, 6, -4, 3, -1, 0] },
+              ease: 'none',
+              transformOrigin: '50% 0%',
+              duration: railPan() / vh(),
+            },
+            'railStart',
+          )
           .to({}, { duration: 0.3 })
           // 3. sideways pan to the community board
           .to(pair, { x: () => -pairShift(), duration: pairShift() / vh(), ease: 'power1.inOut' })

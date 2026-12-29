@@ -207,7 +207,7 @@ export function Clip({ className = '' }: { className?: string }) {
 
 function WorkPhoto({ p, i }: { p: NonNullable<Ticket['photo']>; i: number }) {
   return (
-    <div className="relative z-20 mx-auto -mt-3 w-[64%] transition-transform duration-300 hover:z-50 hover:rotate-0 hover:scale-[1.6]" style={{ rotate: `${i % 2 ? 4 : -4}deg` }}>
+    <div data-photo-attach className="relative z-20 mx-auto -mt-3 w-[64%] transition-transform duration-300 hover:z-50 hover:rotate-0 hover:scale-[1.6]" style={{ rotate: `${i % 2 ? 4 : -4}deg` }}>
       <Clip className="left-1/2 -top-2 -translate-x-1/2" />
       <div className="bg-white p-2 pb-1 shadow-[0_8px_16px_rgba(60,35,10,0.35)]">
         <Image src={p.src} alt={p.caption} width={p.w} height={p.h} sizes="16rem" className="aspect-[4/3] w-full object-cover" />
