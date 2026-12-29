@@ -10,10 +10,10 @@
 .download:hover { transform: translateY(-0.2rem); }
 
 .note { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1.8rem; }
-.hint, .words { min-height: 6.6rem; font-size: 1.1rem; font-weight: 500; }
+.hint, .words { min-height: 8.6rem; font-size: 1.1rem; font-weight: 500; }
 .words { animation: arrive 0.35s ease-out; }
 .words b { display: block; font-size: 1.3rem; line-height: 1.2; }
-.words p { margin-top: 0.5rem; line-height: 1.35; }
+.words p { margin-top: 0.4rem; line-height: 1.4; max-width: 23rem; }
 @keyframes arrive { from { opacity: 0; transform: translateY(0.4rem); } }
 
 /* a loose pile of photos; the one for the section being read comes to the front */

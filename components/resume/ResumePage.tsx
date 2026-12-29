@@ -149,7 +149,6 @@ export default function ResumePage() {
             {note ? (
               <div key={note.id} className={s.words}>
                 <b>{note.name}</b>
-                <span>{note.role}</span>
                 <p>{note.line}</p>
               </div>
             ) : (
