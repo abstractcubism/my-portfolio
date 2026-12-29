@@ -13,8 +13,7 @@
   --sky: #d9e3f0;
   position: relative;
   height: 100svh;
-  padding-top: 0.6rem;
-  padding-bottom: 5.4rem;
+  padding-top: 4rem;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -394,9 +393,9 @@
   flex: 1 1 auto;
   text-align: center;
   white-space: nowrap;
-  font-size: clamp(0.8rem, 3.6vw, 1.1rem);
+  font-size: clamp(0.72rem, 3.2vw, 1rem);
   line-height: 1;
-  padding: 0.6rem 0.3rem 0.5rem;
+  padding: 0.6rem 0.25rem 0.5rem;
   border: 0.13rem solid var(--ink);
   border-bottom: 0;
   border-radius: 0.7rem 0.7rem 0 0;

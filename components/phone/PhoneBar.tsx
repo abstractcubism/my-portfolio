@@ -4,42 +4,40 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React from 'react';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import { hand } from '@/components/homepage/handFont';
 import s from './phone.module.css';
 
-/**
- * Phone bottom navigation for the inner pages: the same stickers that hang
- * off the lanyard, sitting at the bottom of the screen. The landing itself
- * has no bar; the badge is the navigation there.
- */
-const NAV = [
-  { href: '/about', label: 'about', src: '/logos/cs.png' },
-  { href: '/projects', label: 'projects', src: '/stickers/matchasticker.png' },
-  { href: '/resume', label: 'résumé', src: '/logos/macys.png' },
-];
+const TITLES: Record<string, string> = { '/projects': 'projects', '/about': 'Leah Hamilton', '/resume': 'résumé' };
 
+/**
+ * Phone top bar for the inner pages: a tiny swinging badge that takes you
+ * back to the landing, the page name, and the two social pins. The landing
+ * itself has no bar (the lanyard is the navigation).
+ */
 export default function PhoneBar() {
   const pathname = usePathname();
   if (pathname === '/') return null;
   return (
-    <nav className={s.dock} aria-label="pages" style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
-      <Link href="/" className={s.dockHome} aria-label="back to the badge">
-        <span className={s.dockHomeDot}>
-          <Image src="/headshot.jpg" alt="" fill sizes="2.6rem" style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
+    <header className={s.bar} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
+      <Link href="/" className={s.mini} aria-label="back to the badge">
+        <span className={s.miniStrap} />
+        <span className={s.miniCard}>
+          <span className={s.miniBand} />
+          <span className={s.miniPhoto}>
+            <Image src="/headshot.jpg" alt="" fill sizes="2rem" style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
+          </span>
         </span>
-        <span className={`${s.dockLabel} ${s.hand}`}>home</span>
       </Link>
-      {NAV.map(n => {
-        const on = pathname === n.href;
-        return (
-          <Link key={n.href} href={n.href} className={`${s.dockItem} ${on ? s.dockOn : ''}`} aria-current={on ? 'page' : undefined}>
-            <span className={s.dockSticker}>
-              <Image src={n.src} alt="" fill sizes="3.4rem" style={{ objectFit: 'contain' }} />
-            </span>
-            <span className={`${s.dockLabel} ${s.hand}`}>{n.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
+      <span className={`${s.barTitle} ${s.hand}`}>{TITLES[pathname] ?? ''}</span>
+      <span className={s.pins}>
+        <a className={s.pin} style={{ background: '#2c5f9e' }} href="https://www.linkedin.com/in/leahhami" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <FaLinkedinIn />
+        </a>
+        <a className={s.pin} style={{ background: '#2b2a26' }} href="https://github.com/abstractcubism" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <FaGithub />
+        </a>
+      </span>
+    </header>
   );
 }
