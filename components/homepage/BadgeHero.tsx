@@ -44,7 +44,7 @@ const FlipIcon = () => (
 );
 
 const CHARMS = [
-  { href: '/about', label: 'about me', src: '/logos/cs.png', left: '20%', ring: 1.6, pose: -14, k: 36 },
+  { href: '/about', label: 'about me', src: '/logos/cs.png', left: '20%', ring: 1.6, pose: -14, k: 36, pos: 'center top' },
   { href: '/about?tab=projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
   { href: '/resume', label: 'résumé', src: '/logos/macys.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
 ];
@@ -372,7 +372,7 @@ export default function BadgeHero() {
                   <Link data-hang href={c.href} className={`${s.hang} ${s.charm}`} aria-label={c.label}>
                     <span className={s.jumpRing} style={{ height: `${c.ring}rem` }} />
                     <span className={s.charmImg}>
-                      <Image src={c.src} alt="" fill sizes="3.6rem" style={{ objectFit: 'contain' }} />
+                      <Image src={c.src} alt="" fill sizes="3.6rem" style={{ objectFit: 'contain', objectPosition: c.pos ?? 'center' }} />
                     </span>
                   </Link>
                 </div>
