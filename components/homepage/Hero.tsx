@@ -82,17 +82,6 @@ export default function Hero() {
       id="hero"
       className="relative mt-16 h-[calc(100vh-4rem)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
-      {/* Paper texture overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/></filter><rect width='256' height='256' filter='url(%23p)'/></svg>")`,
-          backgroundSize: '256px 256px',
-          opacity: 0.072,
-          zIndex: 1,
-        }}
-      />
 
       {/* the leah café (lg+): order rail, espresso machine, pastry case */}
       <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
