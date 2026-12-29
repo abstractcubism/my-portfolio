@@ -228,6 +228,29 @@ const LOOSE_PINS = [
   { c: '#b07fc1', l: 27, t: 92 },
 ];
 
+/* a loose pin you can pull out of the felt and move */
+function DragPin({ id, left, top, color, off, onDrag }: { id: string; left: number; top: number; color: string; off: Off; onDrag: (id: string, x: number, y: number) => void }) {
+  const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
+  return (
+    <div
+      className="absolute z-40 cursor-grab touch-none select-none active:cursor-grabbing"
+      style={{ left: `${left}%`, top: `${top}%`, transform: `translate(${off.x}px, ${off.y}px)` }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { px: e.clientX, py: e.clientY, ox: off.x, oy: off.y };
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (d) onDrag(id, d.ox + e.clientX - d.px, d.oy + e.clientY - d.py);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <Pin color={color} className="left-0 top-0" />
+    </div>
+  );
+}
+
 function Board() {
   const [offs, setOffs] = useState<Record<string, Off>>({});
   return (
@@ -244,7 +267,7 @@ function Board() {
         <div aria-hidden className="absolute inset-0 opacity-[0.12]" style={{ background: 'radial-gradient(circle at 42% 88%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 57% 42%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 12% 50%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 88% 92%, #fff 0 0.15rem, transparent 0.2rem)' }} />
         <Title className="ml-[3.5vw] mt-[4.5vh]" pin="#e0b43a" />
         {LOOSE_PINS.map((p, i) => (
-          <span key={'p' + i} className="absolute" style={{ left: `${p.l}%`, top: `${p.t}%` }}><Pin color={p.c} className="left-0 top-0" /></span>
+          <DragPin key={'p' + i} id={'p' + i} left={p.l} top={p.t} color={p.c} off={offs['p' + i] ?? { x: 0, y: 0 }} onDrag={(id, x, y) => setOffs((o) => ({ ...o, [id]: { x, y } }))} />
         ))}
         <div className="absolute inset-0 grid grid-cols-6 content-center gap-x-[2vw] gap-y-[5vh] px-[5vw] pb-[16vh] pt-[18vh]">
           {ITEMS.map((it, i) => (
