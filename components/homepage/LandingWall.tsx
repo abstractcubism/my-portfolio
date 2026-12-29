@@ -17,8 +17,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  *  hero → experience   zoom into the "now" ticket taped to the espresso machine until it is the corkboard
  *  experience          tickets slide through the corkboard frame
  *  → out & about       short sideways pan to the board next door
- *  → projects          the menu board drops in on its hooks and swings to a stop
- *  → skills            pull back: the menu board shrinks into the pantry's chalkboard
+ *  → skills            the corkboard swings away, the punch cards slide up from the counter
+ *  → projects          the cards slide off and the menu board drops in and swings to a stop
  * Phones only get the hero (children). Reduced motion: the sections just stack.
  */
 
@@ -63,7 +63,6 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         if (!root || !hero || !pair || !rail || !proj || !projWall || !pantry) return;
         const board = proj.querySelector<HTMLElement>('[data-board]');
         const heroTicket = hero.querySelector<HTMLElement>('[data-hero-zoom]');
-        const chalk = pantry.querySelector<HTMLElement>('nav[aria-label="pick a role"]');
         if (!board) return;
 
         const vw = () => window.innerWidth;
@@ -75,14 +74,11 @@ export default function LandingWall({ children }: { children: React.ReactNode })
         const hr = (heroTicket ?? hero).getBoundingClientRect();
         const heroOrigin = `${hr.left + hr.width / 2}px ${hr.top + hr.height / 2}px`;
         const heroZoom = Math.min(2.4, (vw() / Math.max(hr.width, 1)) * 1.1);
-        const br = board.getBoundingClientRect();
-        const cr = chalk?.getBoundingClientRect();
-        const shrink = cr ? cr.width / br.width : 0.3;
-        const toChalk = cr ? { x: cr.left - br.left, y: cr.top - br.top } : { x: -br.left, y: 0 };
 
         // keep every moving layer on its own GPU layer so the browser never re-rasterizes mid-scroll
         gsap.set([hero, pair, board, pantry, projWall], { willChange: 'transform, opacity', force3D: true });
         gsap.set([pair, projWall, pantry], { autoAlpha: 0 });
+        gsap.set(pantry, { y: () => vh() });
         gsap.set(board, { autoAlpha: 0, y: -vh() * 1.1, rotation: -7, transformOrigin: '50% 0%' });
 
         const tl = gsap.timeline({
@@ -110,27 +106,24 @@ export default function LandingWall({ children }: { children: React.ReactNode })
           // 3. sideways pan to the community board
           .to(pair, { x: () => -pairShift(), duration: pairShift() / vh(), ease: 'power1.inOut' })
           .to({}, { duration: 0.35 })
-          // 4. the menu board drops in, the wall behind it changes, it swings to a stop
+          // 4. the corkboard and community board swing up off the wall; the punch cards slide up from the counter
+          .addLabel('cards')
+          .to(pair, { yPercent: -100, rotation: -4, transformOrigin: '50% 0%', duration: 0.6, ease: 'power2.in' }, 'cards')
+          .set(pair, { autoAlpha: 0 }, 'cards+=0.6')
+          .to(pantry, { autoAlpha: 1, duration: 0.2 }, 'cards+=0.2')
+          .fromTo(pantry, { y: () => vh() }, { y: 0, duration: 0.6, ease: 'power2.out' }, 'cards+=0.2')
+          .to({}, { duration: 0.5 })
+          // 5. the cards slide off the top; the menu board drops in and swings to a stop
           .addLabel('drop')
+          .to(pantry, { y: () => -vh(), duration: 0.5, ease: 'power2.in' }, 'drop')
           .set(board, { autoAlpha: 1 }, 'drop')
-          .to(board, { y: 0, rotation: 4, duration: 0.45, ease: 'power2.in' }, 'drop')
-          .to(projWall, { autoAlpha: 1, duration: 0.35 }, 'drop+=0.15')
+          .to(board, { y: 0, rotation: 4, duration: 0.45, ease: 'power2.in' }, 'drop+=0.25')
+          .to(projWall, { autoAlpha: 1, duration: 0.35 }, 'drop+=0.3')
+          .set(pantry, { autoAlpha: 0 }, 'drop+=0.5')
           .to(board, { rotation: -2.5, duration: 0.14, ease: 'sine.inOut' })
           .to(board, { rotation: 1.2, duration: 0.11, ease: 'sine.inOut' })
           .to(board, { rotation: 0, duration: 0.09, ease: 'sine.out' })
           .set(pair, { autoAlpha: 0 })
-          .to({}, { duration: 0.35 })
-          // 5. pull back: the board shrinks into the pantry's chalkboard menu
-          .addLabel('pull')
-          .to(board, { x: toChalk.x, y: toChalk.y, scale: shrink, transformOrigin: '0% 0%', duration: 0.6, ease: 'power2.inOut' }, 'pull')
-          .fromTo(
-            pantry,
-            { autoAlpha: 0, scale: 1.25 },
-            { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'power2.inOut', transformOrigin: cr ? `${cr.left + cr.width / 2}px ${cr.top + cr.height / 2}px` : '50% 50%' },
-            'pull',
-          )
-          .to(projWall, { autoAlpha: 0, duration: 0.3 }, 'pull+=0.2')
-          .to(board, { autoAlpha: 0, duration: 0.15 }, 'pull+=0.5')
           .to({}, { duration: 0.3 });
 
         return () => {
@@ -176,7 +169,7 @@ export default function LandingWall({ children }: { children: React.ReactNode })
       </section>
 
       <div ref={pantryRef} data-night-scene id="skills" className={`hidden desktop:block ${LAYER} desktop:z-[3]`}>
-        <SkillsPantry inWall />
+        <SkillsPantry />
       </div>
     </div>
   );
