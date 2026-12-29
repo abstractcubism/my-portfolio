@@ -6,140 +6,136 @@
  * Any plain click on a link to /projects is caught here: the pour covers the
  * page, the route changes underneath, and because the projects page is the same
  * green, the liquid simply becomes its background.
+ *
+ * The sheets of liquid are drawn once, ahead of time, and only ever moved with
+ * transforms. That keeps the pour on the compositor, so it stays smooth while
+ * the main thread is busy swapping pages.
  */
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import s from './MatchaPour.module.css';
 
 export const POURED = 'matcha-poured';
 
-const DAY = ['#5f8a34', '#86ab4f', '#a5c46f'];
-const NIGHT = ['#3f6a2a', '#2c4d20', '#1d3318'];
-const POUR_MS = 1250;
+const FALL_MS = 560;
+// three greens, each a beat behind the last; "runners" are the quick drips out in front
+const SHEETS = [
+  { tone: s.dark, delay: 0, runners: true },
+  { tone: s.dark, delay: 0 },
+  { tone: s.mid, delay: 80 },
+  { tone: s.light, delay: 160 },
+];
+const LAST_MS = FALL_MS + 160;
 
-type Drip = { x: number; delay: number; reach: number; w: number };
-type Layer = { color: string; delay: number; drips: Drip[] };
-
-const easeIn = (t: number) => t * t * (1.6 - 0.6 * t);
-
-function makeLayers(colors: string[], width: number): Layer[] {
-  const n = Math.max(6, Math.round(width / 135));
-  return colors.map((color, l) => ({
-    color,
-    delay: l * 0.11,
-    drips: Array.from({ length: n + 1 }, (_, i) => ({
-      x: (i + (Math.random() - 0.5) * 0.4) / n,
-      // the middle runs ahead, the way a real pour does
-      delay: Math.abs(i / n - 0.5) * 0.24 + Math.random() * 0.12,
-      reach: 0.14 + Math.random() * 0.26,
-      w: 0.24 + Math.random() * 0.12,
-    })),
-  }));
+/** A full-screen sheet with rounded drips along its bottom edge. */
+function sheetPath(w: number, h: number) {
+  const n = Math.max(5, Math.round(w / 150));
+  const gap = w / n;
+  let d = `M-40 0V${h}`;
+  for (let i = 0; i < n; i++) {
+    const x = (i + 0.5 + (Math.random() - 0.5) * 0.3) * gap;
+    const r = gap * (0.2 + Math.random() * 0.1);
+    // the middle runs ahead, the way a real pour does
+    const middle = 1 - Math.abs((i + 0.5) / n - 0.5) * 1.4;
+    const tip = h * (1.06 + middle * 0.14 + Math.random() * 0.14);
+    d += `C${x - r - gap * 0.12} ${h},${x - r} ${h},${x - r} ${h + r}V${tip}A${r} ${r} 0 0 0 ${x + r} ${tip}V${h + r}C${x + r} ${h},${x + r + gap * 0.12} ${h},${(i + 1) * gap} ${h}`;
+  }
+  return `${d}H${w + 40}V0Z`;
 }
 
-/** One sheet of liquid: a straight body with rounded drips hanging off its edge. */
-function drawLayer(ctx: CanvasRenderingContext2D, layer: Layer, t: number, w: number, h: number, shine: boolean) {
-  const gap = w / (layer.drips.length - 1);
-  const edge = layer.drips.map((d) => {
-    const p = Math.max(0, (t - layer.delay - d.delay) / 0.62);
-    const y = easeIn(p) * h * 1.35 - 20;
-    return { x: d.x * w, y, tip: y + Math.min(1, p * 2.2) * d.reach * h, r: gap * d.w };
-  });
-  ctx.fillStyle = layer.color;
-  ctx.beginPath();
-  ctx.moveTo(-60, -40);
-  ctx.lineTo(-60, edge[0].y);
-  edge.forEach((d, i) => {
-    const left = d.x - d.r;
-    const right = d.x + d.r;
-    const next = edge[i + 1];
-    ctx.lineTo(left, Math.max(d.y, -30));
-    ctx.lineTo(left, d.tip - d.r);
-    ctx.arc(d.x, d.tip - d.r, d.r, Math.PI, 0, true);
-    ctx.lineTo(right, d.y);
-    if (next) {
-      // the web of liquid between two drips
-      const nl = next.x - next.r;
-      const top = Math.min(d.y, next.y) - gap * 0.25;
-      ctx.bezierCurveTo(right, top, nl, top, nl, Math.max(next.y, -30));
-    }
-  });
-  ctx.lineTo(w + 60, edge[edge.length - 1].y);
-  ctx.lineTo(w + 60, -40);
-  ctx.closePath();
-  ctx.fill();
-  if (!shine) return;
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-  ctx.lineCap = 'round';
-  edge.forEach((d, i) => {
-    if (i % 2 || d.tip < 60) return;
-    ctx.lineWidth = d.r * 0.2;
-    ctx.beginPath();
-    ctx.moveTo(d.x - d.r * 0.5, d.tip - d.r * 1.1 - h * 0.09);
-    ctx.lineTo(d.x - d.r * 0.5, d.tip - d.r * 1.1);
-    ctx.stroke();
-  });
+/** A few long, thin drips that fall faster than the sheet behind them. */
+function runnersPath(w: number, h: number) {
+  const n = Math.max(2, Math.round(w / 380));
+  return Array.from({ length: n }, (_, i) => {
+    const x = ((i + 0.2 + Math.random() * 0.6) / n) * w;
+    const r = 11 + Math.random() * 15;
+    const tip = h * (1.1 + Math.random() * 0.32);
+    return `M${x - r} 0V${tip}A${r} ${r} 0 0 0 ${x + r} ${tip}V0Z`;
+  }).join('');
 }
 
 export default function MatchaPour() {
   const router = useRouter();
   const pathname = usePathname();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const pathRef = useRef(pathname);
   const covering = useRef(false);
+  const landed = useRef<Promise<unknown>>(Promise.resolve());
 
-  // The new page is in: give it a beat to paint, then let the liquid go.
+  const clear = () => {
+    covering.current = false;
+    box.current?.removeAttribute('data-on');
+    box.current?.removeAttribute('data-ready');
+    // back above the screen once the fade is over
+    window.setTimeout(() => {
+      if (!covering.current) box.current?.querySelectorAll('svg').forEach((svg) => svg.getAnimations().forEach((a) => a.cancel()));
+    }, 240);
+  };
+
+  // The new page is in: once the last sheet has landed, let the liquid go.
   useEffect(() => {
     pathRef.current = pathname;
-    const canvas = canvasRef.current;
-    if (!covering.current || !canvas) return;
-    const id = window.setTimeout(() => clear(canvas, covering), 240);
-    return () => window.clearTimeout(id);
+    if (!covering.current) return;
+    let live = true;
+    landed.current.then(() => requestAnimationFrame(() => live && clear()));
+    return () => {
+      live = false;
+    };
   }, [pathname]);
 
   useEffect(() => {
-    let raf = 0;
     let bail = 0;
+    let resize = 0;
+    const svgs = [...box.current!.querySelectorAll('svg')];
 
-    const pour = (href: string) => {
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (!canvas || !ctx) return router.push(href);
-      covering.current = true;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const draw = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx.scale(dpr, dpr);
-      canvas.style.transition = 'none';
-      canvas.style.opacity = '1';
-      canvas.style.visibility = 'visible';
-      const colors = document.documentElement.hasAttribute('data-night') ? NIGHT : DAY;
-      const layers = makeLayers(colors, w);
-      const start = performance.now();
+      svgs.forEach((svg, i) => {
+        svg.setAttribute('viewBox', `0 0 ${w} ${h * 1.5}`);
+        svg.firstElementChild!.setAttribute('d', SHEETS[i].runners ? runnersPath(w, h) : sheetPath(w, h));
+      });
+    };
+    const onResize = () => {
+      window.clearTimeout(resize);
+      resize = window.setTimeout(draw, 200);
+    };
 
-      const done = () => {
-        ctx.fillStyle = colors[2];
-        ctx.fillRect(0, 0, w, h);
-        bail = window.setTimeout(() => clear(canvas, covering), 5000);
-        if (pathRef.current === '/projects') {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          window.dispatchEvent(new Event(POURED));
-          window.setTimeout(() => clear(canvas, covering), 80);
-        } else {
-          router.push(href);
-        }
-      };
-      const frame = (now: number) => {
-        const t = (now - start) / POUR_MS;
-        if (t >= 1.12) return done();
-        ctx.clearRect(0, 0, w, h);
-        layers.forEach((layer, i) => drawLayer(ctx, layer, t, w, h, i === 2));
-        raf = requestAnimationFrame(frame);
-      };
+    const pour = (href: string) => {
+      covering.current = true;
+      router.prefetch(href);
+      box.current!.setAttribute('data-on', '');
+      const falls = svgs.map((svg, i) =>
+        svg.animate([{ transform: 'translate3d(0,-100%,0)' }, { transform: 'translate3d(0,0,0)' }], {
+          duration: FALL_MS,
+          delay: SHEETS[i].delay,
+          easing: SHEETS[i].runners ? 'cubic-bezier(.3,.1,.6,.9)' : 'cubic-bezier(.5,.05,.7,.75)',
+          fill: 'both',
+        })
+      );
+      const timeout = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+      landed.current = Promise.race([Promise.allSettled(falls.map((f) => f.finished)), timeout(LAST_MS + 600)]);
+
+      // the first sheet already hides the page, so swap it then instead of waiting for all three
+      Promise.race([falls[1].finished, timeout(FALL_MS + 600)]).then(() => {
+        if (pathRef.current !== '/projects') return router.push(href);
+        const target = href.includes('#') && document.getElementById(href.split('#')[1]);
+        if (target) target.scrollIntoView({ behavior: 'instant' });
+        else window.scrollTo({ top: 0, behavior: 'instant' });
+        landed.current.then(() => {
+          if (!target) window.dispatchEvent(new Event(POURED));
+          clear();
+        });
+      });
       window.clearTimeout(bail);
-      raf = requestAnimationFrame(frame);
+      bail = window.setTimeout(clear, 6000);
+    };
+
+    // hovering a projects link gets the sheets painted before the click needs them
+    const onOver = (e: PointerEvent) => {
+      if (covering.current || svgs[0].getAnimations().length) return;
+      if ((e.target as Element | null)?.closest?.('a[href^="/projects"]')) box.current!.setAttribute('data-ready', '');
     };
 
     const onClick = (e: MouseEvent) => {
@@ -151,29 +147,28 @@ export default function MatchaPour() {
       e.stopPropagation();
       if (!covering.current) pour(link.getAttribute('href')!);
     };
+
+    draw();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('pointerover', onOver, { passive: true });
     // window capture runs before next/link sees the click
     window.addEventListener('click', onClick, true);
     return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointerover', onOver);
       window.removeEventListener('click', onClick, true);
-      cancelAnimationFrame(raf);
       window.clearTimeout(bail);
+      window.clearTimeout(resize);
     };
   }, [router]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      data-matcha-pour
-      className="pointer-events-none fixed inset-0 z-[80] h-full w-full"
-      style={{ visibility: 'hidden' }}
-    />
+    <div ref={box} aria-hidden="true" data-matcha-pour className={s.pour}>
+      {SHEETS.map((sheet, i) => (
+        <svg key={i} className={sheet.tone} preserveAspectRatio="none">
+          <path />
+        </svg>
+      ))}
+    </div>
   );
-}
-
-function clear(canvas: HTMLCanvasElement, covering: { current: boolean }) {
-  covering.current = false;
-  canvas.style.transition = 'opacity 0.25s, visibility 0s 0.25s';
-  canvas.style.opacity = '0';
-  canvas.style.visibility = 'hidden';
 }

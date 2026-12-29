@@ -11,6 +11,8 @@ export type Project = {
   video?: string | null;
   /** looping, silent clip that plays in the project's print on /projects */
   clip?: { src: string; poster: string };
+  /** real photo tucked beside the clip in the project's section */
+  photo?: { src: string; alt: string };
   /** short line under the name in the /projects list */
   kicker?: string;
   /** one-sentence version of the description, for /projects */
@@ -36,6 +38,7 @@ export const PROJECTS: Project[] = [
     blurb: 'Matches students with the right roommate, the right home, or both.',
     headline: 'Top 5 at Techstart',
     clip: { src: '/projects/clips/reroot.mp4', poster: '/projects/clips/reroot.jpg' },
+    photo: { src: '/rerootPresentation.JPEG', alt: 'the reroot team pitching on stage at Techstart' },
     highlighted: true,
     description:
       'reroot lets students match their way, whether it\'s the right roommate, the right home, or both, powered by adaptive AI.',

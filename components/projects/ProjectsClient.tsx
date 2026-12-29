@@ -9,6 +9,7 @@ import { useGSAP } from '@gsap/react';
 import FooterBottom from '@/components/FooterBottom';
 import { POURED } from '@/components/MatchaPour';
 import { PRINTS } from '@/lib/projects';
+import ProjectSection from './ProjectSection';
 import s from './projects.module.css';
 
 gsap.registerPlugin(Draggable, useGSAP);
@@ -27,12 +28,21 @@ const pose = (depth: number) =>
     ? { x: 0, y: 0, rotation: -0.8 }
     : { x: (depth % 2 ? 1 : -1) * (4 + depth * 4), y: depth * 3, rotation: (depth % 2 ? 1 : -1) * (1.2 + depth * 0.65) };
 
-/** Projects as a pile of prints: flick the top one away, or pick from the list. */
+/** how long a print stays on top before the pile turns itself */
+const REST_S = 5;
+/** and how long it is left alone after someone touches it */
+const TOUCHED_S = 9;
+
+/** Projects as a pile of prints that turns slowly on its own, or by drag, click or list. */
 export default function ProjectsClient() {
   const root = useRef<HTMLDivElement>(null);
   const order = useRef(PRINTS.map((_, i) => i));
+  const pile = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(0);
   const project = PRINTS[top];
+  const [paused, setPaused] = useState(false);
+  const timer = useRef<gsap.core.Tween | null>(null);
+  const holds = useRef({ hover: false, focus: false, away: false, paused: false });
 
   const prints = () => gsap.utils.toArray<HTMLElement>('[data-print]', root.current);
   const letters = () => gsap.utils.toArray<HTMLElement>('[data-letter]', root.current);
@@ -59,33 +69,38 @@ export default function ProjectsClient() {
     });
   }, []);
 
-  /** fling a print out to the side, then drop it at its new depth */
-  const fling = useCallback((k: number, dir: number) => {
+  /** (re)start the countdown to the next turn, unless something is holding the pile still */
+  const wait = useCallback((seconds: number) => {
+    timer.current?.kill();
+    timer.current = null;
+    if (reduced() || Object.values(holds.current).some(Boolean)) return;
+    timer.current = gsap.delayedCall(seconds, () => turn.current());
+  }, []);
+
+  /** slide a print clear of the pile, then tuck it in at its new depth */
+  const fling = useCallback((k: number, dir: number, slow = false) => {
     setTop(order.current[0]);
     if (reduced()) return settle();
-    hop(dir);
     const el = prints()[k];
     const depth = order.current.indexOf(k);
+    const out = slow ? 1.1 : 0.32;
+    const back = slow ? 1.2 : 0.55;
+    if (!slow) hop(dir);
     if (depth) gsap.set(el, { zIndex: 40 });
-    gsap.to(el, {
-      x: dir * el.offsetWidth * 0.8,
-      y: -14,
-      rotation: dir * 13,
-      duration: 0.26,
-      ease: 'power1.out',
-      overwrite: true,
-      onComplete: () => {
-        gsap.set(el, { zIndex: depth ? 20 - depth : 40 });
-        gsap.to(el, { ...pose(depth), duration: 0.5, ease: 'power3.inOut' });
-      },
-    });
-    settle(k);
-  }, [hop, settle]);
+    gsap
+      .timeline({ defaults: { overwrite: 'auto' } })
+      .to(el, { x: dir * el.offsetWidth * 1.04, y: -18, rotation: dir * 9, duration: out, ease: slow ? 'sine.inOut' : 'power2.out' })
+      // only change places once it is clear of the others, so nothing pops
+      .set(el, { zIndex: depth ? 20 - depth : 40 })
+      .to(el, { ...pose(depth), duration: back, ease: slow ? 'sine.inOut' : 'power2.inOut' });
+    settle(k, slow ? 1.9 : 0.6);
+    wait(slow ? REST_S + out + back : TOUCHED_S);
+  }, [hop, settle, wait]);
 
-  const next = useCallback((dir = 1) => {
+  const next = useCallback((dir = 1, slow = false) => {
     const k = order.current[0];
     order.current = [...order.current.slice(1), k];
-    fling(k, dir);
+    fling(k, dir, slow);
   }, [fling]);
 
   const pick = useCallback((k: number) => {
@@ -93,6 +108,35 @@ export default function ProjectsClient() {
     order.current = [k, ...order.current.filter((x) => x !== k)];
     fling(k, 1);
   }, [fling]);
+
+  const turn = useRef(() => {});
+  useEffect(() => {
+    turn.current = () => next(1, true);
+  }, [next]);
+
+  const hold = useCallback((why: keyof typeof holds.current, on: boolean) => {
+    if (holds.current[why] === on) return;
+    holds.current[why] = on;
+    wait(why === 'paused' ? 0.6 : REST_S / 2);
+  }, [wait]);
+
+  // turn only while the pile is on screen and the tab is open
+  useEffect(() => {
+    let seen = true;
+    const update = () => hold('away', !seen || document.hidden);
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      update();
+    }, { threshold: 0.35 });
+    io.observe(pile.current!);
+    document.addEventListener('visibilitychange', update);
+    wait(REST_S);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      timer.current?.kill();
+    };
+  }, [hold, wait]);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -112,7 +156,9 @@ export default function ProjectsClient() {
           minimumMovement: 5,
           onPress() {
             if (k !== order.current[0]) return this.endDrag(this.pointerEvent);
+            gsap.killTweensOf(el);
             gsap.set(el, { zIndex: 40 });
+            timer.current?.kill();
           },
           onDragStart() {
             lastX = this.x;
@@ -128,7 +174,10 @@ export default function ProjectsClient() {
           },
           onDragEnd() {
             if (Math.abs(this.x) > 90 || Math.abs(speed) > 0.6) next(Math.sign(this.x) || 1);
-            else settle();
+            else {
+              settle();
+              wait(TOUCHED_S);
+            }
           },
           onClick: () => next(1),
         })[0];
@@ -140,8 +189,8 @@ export default function ProjectsClient() {
 
   /** prints drop onto the page and the title pops up */
   function deal() {
-    gsap.fromTo(prints(), { y: () => -window.innerHeight, opacity: 1 }, { y: (k: number) => pose(order.current.indexOf(k)).y, duration: 0.7, delay: 0.25, ease: 'power3.out', stagger: { each: 0.08, from: 'end' }, overwrite: 'auto' });
-    gsap.fromTo(letters(), { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, delay: 0.2, ease: 'back.out(2)', stagger: 0.035 });
+    gsap.fromTo(prints(), { y: () => -window.innerHeight, opacity: 1 }, { y: (k: number) => pose(order.current.indexOf(k)).y, duration: 0.55, delay: 0.05, ease: 'power3.out', stagger: { each: 0.05, from: 'end' }, overwrite: 'auto' });
+    gsap.fromTo(letters(), { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.025 });
   }
 
   // clicking "projects" while already here pours again and re-deals the pile
@@ -150,17 +199,6 @@ export default function ProjectsClient() {
     window.addEventListener(POURED, again);
     return () => window.removeEventListener(POURED, again);
   });
-
-  // the homepage menu links straight to a project, e.g. /projects#project-02
-  useEffect(() => {
-    const fromHash = () => {
-      const k = PRINTS.findIndex((p) => `#project-${p.number}` === window.location.hash);
-      if (k > 0) pick(k);
-    };
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
-  }, [pick]);
 
   // only the print on top plays
   useEffect(() => {
@@ -180,14 +218,14 @@ export default function ProjectsClient() {
             ))}
           </h1>
 
-          <div className={s.row}>
+          <div className={s.row} onPointerEnter={(e) => e.pointerType === 'mouse' && hold('hover', true)} onPointerLeave={() => hold('hover', false)} onFocus={(e) => hold('focus', e.target.matches(':focus-visible'))} onBlur={() => hold('focus', false)}>
             <div>
-              <div className={s.now} aria-live="polite">
+              <div key={top} className={s.now}>
                 <p>{project.blurb}</p>
                 <small>{project.tags.join(', ')}</small>
                 <div className={s.links}>
                   {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">See the code</a>}
-                  <a href="#story">Read more</a>
+                  <a href={`#project-${project.number}`}>Read more</a>
                 </div>
               </div>
               <ul className={s.list}>
@@ -203,7 +241,7 @@ export default function ProjectsClient() {
               </ul>
             </div>
 
-            <div className={s.pile}>
+            <div ref={pile} className={s.pile}>
               {PRINTS.map((p, k) => (
                 <div key={p.number} data-print aria-hidden={k !== top} className={s.print} style={{ zIndex: 20 - k }}>
                   <div className={s.media}>
@@ -215,31 +253,25 @@ export default function ProjectsClient() {
                   </div>
                 </div>
               ))}
-              <p className={s.hint}>Drag the pile for the next one</p>
+              <p className={s.hint}>
+                Drag or click to flip through
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaused(!paused);
+                    hold('paused', !paused);
+                  }}
+                >
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+              </p>
             </div>
           </div>
         </section>
 
-        <section id="story" className={s.story}>
-          <div className={s.storyIn}>
-            <div className={s.big}>
-              {project.title === 'reroot' ? (
-                <Image src="/rerootPresentation.JPEG" alt="the reroot team pitching on stage at Techstart" width={1450} height={1260} />
-              ) : (
-                <Image src={project.clip!.poster} alt={project.title} width={1200} height={750} />
-              )}
-            </div>
-            <div>
-              <h2 className={chunky.className}>{project.headline}</h2>
-              <p>{project.details}</p>
-              {project.github && (
-                <a className={s.cta} href={project.github} target="_blank" rel="noopener noreferrer">
-                  See the {project.title} code
-                </a>
-              )}
-            </div>
-          </div>
-        </section>
+        {PRINTS.map((p, i) => (
+          <ProjectSection key={p.number} project={p} index={i} font={chunky.className} />
+        ))}
       </main>
       <footer className={s.foot}><FooterBottom /></footer>
     </div>
