@@ -101,7 +101,22 @@ export default function LandingWall({ children }: { children: React.ReactNode })
           .set(hero, { autoAlpha: 0, willChange: 'auto' })
           .to({}, { duration: 0.2 })
           // 2. tickets slide through the frame
-          .to(rail, { x: () => -railPan(), duration: railPan() / vh() })
+          .addLabel('railStart')
+          .to(rail, { x: () => -railPan(), duration: railPan() / vh() }, 'railStart')
+          // the tickets (and the photos clipped to them) swing as they slide past the frame
+          .to(
+            rail.querySelectorAll('[data-ticket-card]'),
+            {
+              rotation: 4,
+              transformOrigin: '50% 0%',
+              ease: 'sine.inOut',
+              duration: (railPan() / vh()) / 8,
+              repeat: 7,
+              yoyo: true,
+              stagger: { each: 0.04, from: 'start' },
+            },
+            'railStart',
+          )
           .to({}, { duration: 0.3 })
           // 3. sideways pan to the community board
           .to(pair, { x: () => -pairShift(), duration: pairShift() / vh(), ease: 'power1.inOut' })
