@@ -17,8 +17,8 @@ const WOBBLE = [[-4, 2], [3, -3], [-2, 3], [4, -2], [-3, 3], [5, -2]];
 const PHOTOS = RESUME_SECTIONS.filter((x) => x.photo);
 
 /**
- * The whole résumé on one screen. Moving the mouse over it zooms it to full reading width, and the
- * height of the mouse picks the part of the page in view, so nothing has to be scrolled or clicked.
+ * The whole résumé on one screen. Moving the mouse over it zooms it to reading width around the mouse.
+ * The page then holds still while the mouse moves; the wheel scrolls it, and so does resting near an edge.
  */
 export default function ResumePage() {
   const desk = useRef<HTMLDivElement>(null);
@@ -31,16 +31,21 @@ export default function ResumePage() {
     const box = desk.current!;
     const sheet = paper.current!;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    // zoom: 0 is the whole page, 1 is reading size. at: how far down the page, 0 to 1.
-    const view = { zoom: 0, at: 0 };
+    // zoom: 0 is the whole page, 1 is reading size. top: how far the reading-size page is scrolled, in px.
+    const view = { zoom: 0, top: 0 };
     let w = 0, h = 0, edge = 0, fullW = 0, fullH = 0, rest = 1;
     let open = false;
+    let mouseY = 0;
+    let goal = 0;
 
+    const limit = (top: number) => gsap.utils.clamp(-edge, Math.max(-edge, fullH - h + edge), top);
     const draw = () => {
       const scale = rest + (1 - rest) * view.zoom;
       const restY = (h - fullH * rest) / 2;
-      const readY = edge - view.at * (fullH - h + 2 * edge);
-      gsap.set(sheet, { scale, x: (w - fullW * scale) / 2, y: restY + (readY - restY) * view.zoom });
+      gsap.set(sheet, { scale, x: (w - fullW * scale) / 2, y: restY + (-view.top - restY) * view.zoom });
+      if (!open) return;
+      const down = ((mouseY + goal) / fullH) * 100;
+      setActive(RESUME_SECTIONS.findLast((x) => x.top <= down + 0.5)?.id ?? null);
     };
     const measure = () => {
       w = box.clientWidth;
@@ -50,6 +55,7 @@ export default function ResumePage() {
       fullH = (fullW * RESUME_PAGE.height) / RESUME_PAGE.width;
       rest = Math.min(1, (h - 2 * edge) / fullH);
       sheet.style.width = `${fullW}px`;
+      goal = view.top = limit(view.top);
       draw();
     };
     measure();
@@ -57,38 +63,71 @@ export default function ResumePage() {
     const ro = new ResizeObserver(measure);
     ro.observe(box);
 
-    const go = (zoom: number, at: number) => {
-      const time = still.matches ? 0 : 0.5;
-      if (zoom !== Number(open) || !time) gsap.to(view, { zoom, duration: time, ease: 'power3.out', onUpdate: draw, overwrite: 'auto' });
-      gsap.to(view, { at, duration: time * 0.8, ease: 'power2.out', onUpdate: draw, overwrite: 'auto' });
+    const zoomTo = (zoom: number) => {
       open = Boolean(zoom);
       setZoomed(open);
+      gsap.to(view, { zoom, duration: still.matches ? 0 : 0.5, ease: 'power3.out', onUpdate: draw, overwrite: 'auto' });
+    };
+    const scrollTo = (top: number) => {
+      goal = limit(top);
+      gsap.to(view, { top: goal, duration: still.matches ? 0 : 0.3, ease: 'power2.out', onUpdate: draw, overwrite: 'auto' });
     };
     const leave = () => {
-      go(0, view.at);
+      zoomTo(0);
       setActive(null);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const r = box.getBoundingClientRect();
       const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
+      mouseY = e.clientY - r.top;
       // it opens from the small page, and stays open anywhere on the big one
       const half = ((open ? 1 : rest) * fullW) / 2;
       if (Math.abs(x - w / 2) > half) return open ? leave() : undefined;
-      const at = gsap.utils.clamp(0, 1, (y - edge) / (h - 2 * edge));
-      go(1, at);
-      const down = ((y - edge + at * (fullH - h + 2 * edge)) / fullH) * 100;
-      setActive(RESUME_SECTIONS.findLast((x) => x.top <= down + 0.5)?.id ?? null);
+      if (open) return draw();
+      // grow around the mouse, so the line being pointed at stays under it
+      const scale = rest + (1 - rest) * view.zoom;
+      const line = (mouseY - Number(gsap.getProperty(sheet, 'y'))) / scale;
+      gsap.killTweensOf(view);
+      goal = limit(line - mouseY);
+      // when it is still closing from last time, slide there rather than jump
+      if (view.zoom < 0.05) view.top = goal;
+      else scrollTo(goal);
+      zoomTo(1);
+      draw();
+    };
+    // the wheel scrolls the résumé first; at either end it goes back to scrolling the site
+    const wheel = (e: WheelEvent) => {
+      if (!open || e.ctrlKey) return;
+      const next = limit(goal + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1));
+      if (Math.abs(next - goal) < 0.5) return;
+      e.preventDefault();
+      scrollTo(next);
+    };
+    // resting near the top or bottom edge drifts that way, so the wheel is never required
+    const drift = (_time: number, ms: number) => {
+      if (!open || view.zoom < 0.98 || still.matches) return;
+      const zone = h * 0.14;
+      const push = mouseY > h - zone ? (mouseY - h + zone) / zone : mouseY < zone ? (mouseY - zone) / zone : 0;
+      const next = limit(goal + push * Math.min(ms, 50) * 0.45);
+      if (!push || next === goal) return;
+      gsap.killTweensOf(view, 'top');
+      goal = next;
+      view.top += (goal - view.top) * 0.35;
+      draw();
     };
     const out = () => open && leave();
     box.addEventListener('pointermove', move);
     box.addEventListener('pointerleave', out);
+    box.addEventListener('wheel', wheel, { passive: false });
+    gsap.ticker.add(drift);
     return () => {
       ro.disconnect();
       gsap.killTweensOf(view);
       box.removeEventListener('pointermove', move);
       box.removeEventListener('pointerleave', out);
+      box.removeEventListener('wheel', wheel);
+      gsap.ticker.remove(drift);
     };
   }, []);
 
@@ -114,7 +153,7 @@ export default function ResumePage() {
                 <p>{note.line}</p>
               </div>
             ) : (
-              <p className={s.hint}>Hover over the page to read it up close.</p>
+              <p className={s.hint}>Hover over the page to read it up close, and scroll to move down it.</p>
             )}
             <div className={`${s.prints} ${note ? s.busy : ''}`} aria-hidden="true">
               {PHOTOS.map(({ id, photo }) => (
