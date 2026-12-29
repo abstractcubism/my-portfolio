@@ -65,7 +65,8 @@ const ROLES: { key: Role; label: string }[] = [
 
 const CARDS: { title: string; groups: Group[]; stamp: string }[] = [
   { title: 'languages & data', groups: ['lang', 'data'], stamp: 'stamp 11' },
-  { title: 'ai, web & tools', groups: ['ai', 'web', 'ops'], stamp: 'stamp 12' },
+  { title: 'ai & tools', groups: ['ai', 'ops'], stamp: 'stamp 12' },
+  { title: 'web', groups: ['web'], stamp: 'stamp 13' },
 ];
 
 export default function SkillsPantry() {
@@ -74,7 +75,7 @@ export default function SkillsPantry() {
   const count = SKILLS.filter((s) => s.roles.includes(role)).length;
 
   return (
-    <section aria-labelledby="skills-heading" className="relative mx-auto grid min-h-[56rem] w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-[3rem] px-[6rem] py-[5rem]">
+    <section aria-labelledby="skills-heading" className="relative mx-auto grid w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-[3rem] px-[6rem] py-[3rem]">
       <div>
         <p className="font-mono text-[0.95rem] tracking-[0.2em] text-[#77726a]">skills</p>
         <h2 id="skills-heading" className="mt-[1rem] font-serif text-[4.2rem] italic leading-[1] text-[#2a6418]">the loyalty card</h2>
@@ -101,34 +102,34 @@ export default function SkillsPantry() {
         <p aria-live="polite" className="sr-only">{label}: {count} skills</p>
       </div>
 
-      <div className="flex flex-col gap-[2.4rem]">
+      <div className="flex flex-col gap-[1.6rem]">
         {CARDS.map((card, ci) => {
           const items = SKILLS.filter((s) => card.groups.includes(s.group));
           return (
             <div
               key={card.title}
-              className="border-[0.25rem] border-[#2b2a26] rounded-[1rem] bg-[#e8d9b8] px-[1.8rem] pb-[1.6rem] pt-[1.4rem] shadow-[0.5rem_0.6rem_0_#2b2a26]"
+              className="border-[0.25rem] border-[#2b2a26] rounded-[1rem] bg-[#e8d9b8] px-[1.6rem] pb-[1.1rem] pt-[1.1rem] shadow-[0.5rem_0.6rem_0_#2b2a26]"
               style={{ transform: `rotate(${ci === 0 ? '-0.8deg' : '0.9deg'})` }}
             >
               <div className="flex items-baseline justify-between">
-                <h3 className="font-serif text-[2.1rem] italic font-bold text-[#2a6418]">{card.title}</h3>
+                <h3 className="font-serif text-[1.8rem] italic font-bold text-[#2a6418]">{card.title}</h3>
                 <span className={`${hand.className} text-right text-[1.1rem] leading-tight text-[#b0542e]`}>
                   {card.stamp}<br />get a new hire free
                 </span>
               </div>
-              <ul className="mt-[1rem] grid grid-cols-6 gap-x-[0.6rem] gap-y-[0.9rem]">
+              <ul className="mt-[0.6rem] grid grid-cols-6 gap-x-[0.6rem] gap-y-[0.6rem]">
                 {items.map((s) => {
                   const on = s.roles.includes(role);
                   return (
                     <li key={s.name} className="flex flex-col items-center text-center">
                       <span
-                        className={`flex h-[3.6rem] w-[3.6rem] items-center justify-center rounded-full border-[0.2rem] transition-colors ${
+                        className={`flex h-[3.2rem] w-[3.2rem] items-center justify-center rounded-full border-[0.2rem] transition-colors ${
                           on ? 'border-[#2a6418] bg-[#2a6418] text-[#fffdf8]' : 'border-dashed border-[#a89c7e] text-[#a89c7e]'
                         }`}
                       >
-                        <span className="h-[1.8rem] w-[1.8rem] [&>svg]:h-full [&>svg]:w-full">{s.icon}</span>
+                        <span className="h-[1.6rem] w-[1.6rem] [&>svg]:h-full [&>svg]:w-full">{s.icon}</span>
                       </span>
-                      <span className="mt-[0.3rem] text-[0.78rem] leading-tight text-[#2b2a26]">{s.name}</span>
+                      <span className="mt-[0.2rem] text-[0.74rem] leading-tight text-[#2b2a26]">{s.name}</span>
                     </li>
                   );
                 })}
