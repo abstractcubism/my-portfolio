@@ -76,12 +76,12 @@ export default function SkillsPantry() {
   return (
     <section aria-labelledby="skills-heading" className="relative mx-auto grid min-h-[56rem] w-full max-w-[90rem] grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-[3rem] px-[6rem] py-[5rem]">
       <div>
-        <p className="font-mono text-[0.95rem] tracking-[0.3em] text-[#77726a]">skills</p>
+        <p className="font-mono text-[0.95rem] tracking-[0.2em] text-[#77726a]">skills</p>
         <h2 id="skills-heading" className="mt-[1rem] font-serif text-[4.2rem] italic leading-[1] text-[#2a6418]">the loyalty card</h2>
-        <p className={`${hand.className} mt-[1.4rem] text-[1.5rem] leading-snug text-[#b0542e]`}>
-          {count} punches and counting. pick a role to see the ones it used.
+        <p className={`${hand.className} mt-[1.2rem] text-[1.5rem] leading-snug text-[#b0542e]`}>
+          pick a role to fill its punches.
         </p>
-        <div role="group" aria-label="role" className="mt-[2.4rem] flex flex-wrap gap-[0.8rem]">
+        <div role="group" aria-label="role" className="mt-[2rem] flex flex-wrap gap-[0.8rem]">
           {ROLES.map((r) => (
             <button
               key={r.key}
