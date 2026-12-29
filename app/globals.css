@@ -246,6 +246,15 @@ html[data-night]:has(#projects-page) {
   --muted-foreground: #a9c283;
   --color-accent: #cfe3a4;
 }
+/* stickers only on desktop; phones keep the bar, in plain matcha */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  html:has(#projects-page) [data-topbar] { display: none; }
+}
+html:has(#projects-page) [data-topbar] {
+  background: var(--background) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
 html:has(#projects-page) body {
   background-color: var(--background) !important;
   transition: none;

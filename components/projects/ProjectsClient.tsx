@@ -10,6 +10,7 @@ import FooterBottom from '@/components/FooterBottom';
 import { POURED } from '@/components/MatchaPour';
 import { PRINTS } from '@/lib/projects';
 import ProjectSection from './ProjectSection';
+import MoreBrewing from './MoreBrewing';
 import s from './projects.module.css';
 
 gsap.registerPlugin(Draggable, useGSAP);
@@ -29,9 +30,13 @@ const pose = (depth: number) =>
     : { x: (depth % 2 ? 1 : -1) * (4 + depth * 4), y: depth * 3, rotation: (depth % 2 ? 1 : -1) * (1.2 + depth * 0.65) };
 
 /** how long a print stays on top before the pile turns itself */
-const REST_S = 5;
+const REST_S = 3.6;
+/** the first turn comes right after the prints land */
+const FIRST_S = 1.5;
+/** a mouse resting on the pile only holds it this long */
+const STILL_MS = 2500;
 /** and how long it is left alone after someone touches it */
-const TOUCHED_S = 9;
+const TOUCHED_S = 7;
 
 /** Projects as a pile of prints that turns slowly on its own, or by drag, click or list. */
 export default function ProjectsClient() {
@@ -117,8 +122,21 @@ export default function ProjectsClient() {
   const hold = useCallback((why: keyof typeof holds.current, on: boolean) => {
     if (holds.current[why] === on) return;
     holds.current[why] = on;
-    wait(why === 'paused' ? 0.6 : REST_S / 2);
+    wait(why === 'paused' ? 0.6 : FIRST_S);
   }, [wait]);
+
+  // a moving mouse holds the pile; one that was simply left there doesn't
+  const still = useRef(0);
+  const onMouse = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    hold('hover', true);
+    window.clearTimeout(still.current);
+    still.current = window.setTimeout(() => hold('hover', false), STILL_MS);
+  };
+  const offMouse = () => {
+    window.clearTimeout(still.current);
+    hold('hover', false);
+  };
 
   // turn only while the pile is on screen and the tab is open
   useEffect(() => {
@@ -130,7 +148,7 @@ export default function ProjectsClient() {
     }, { threshold: 0.35 });
     io.observe(pile.current!);
     document.addEventListener('visibilitychange', update);
-    wait(REST_S);
+    wait(FIRST_S);
     return () => {
       io.disconnect();
       document.removeEventListener('visibilitychange', update);
@@ -218,7 +236,7 @@ export default function ProjectsClient() {
             ))}
           </h1>
 
-          <div className={s.row} onPointerEnter={(e) => e.pointerType === 'mouse' && hold('hover', true)} onPointerLeave={() => hold('hover', false)} onFocus={(e) => hold('focus', e.target.matches(':focus-visible'))} onBlur={() => hold('focus', false)}>
+          <div className={s.row} onPointerMove={onMouse} onPointerLeave={offMouse} onFocus={(e) => hold('focus', e.target.matches(':focus-visible'))} onBlur={() => hold('focus', false)}>
             <div>
               <div key={top} className={s.now}>
                 <p>{project.blurb}</p>
@@ -272,6 +290,7 @@ export default function ProjectsClient() {
         {PRINTS.map((p, i) => (
           <ProjectSection key={p.number} project={p} index={i} font={chunky.className} />
         ))}
+        <MoreBrewing font={chunky.className} />
       </main>
       <footer className={s.foot}><FooterBottom /></footer>
     </div>
