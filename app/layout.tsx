@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Space_Grotesk, Cormorant_Garamond } from 'next/font/google';
 import Navbar from '@/components/Navbar';
-import GrainOverlay from '@/components/GrainOverlay';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
 
@@ -87,7 +86,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-[var(--background)] text-[var(--foreground)] transition-colors duration-500">
         <div className="flex min-h-screen flex-col">
           <LoadAnimation>
-            <GrainOverlay />
             <Navbar />
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
           </LoadAnimation>

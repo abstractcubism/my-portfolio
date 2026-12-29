@@ -189,7 +189,7 @@ export default function HeroGallery({ children }: { children: React.ReactNode })
         {children}
       </div>
 
-      {/* Keep the photo layer above the site grain. */}
+      {/* Photo layer: sits above the hero scene. */}
       <div
         id="gallery"
         aria-label="Photos"

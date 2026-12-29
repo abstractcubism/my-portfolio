@@ -90,18 +90,6 @@ export default function Hero() {
       id="hero"
       className="relative mt-[64px] h-[calc(100vh-64px)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
-      {/* Paper texture overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/></filter><rect width='256' height='256' filter='url(%23p)'/></svg>")`,
-          backgroundSize: '256px 256px',
-          opacity: 0.072,
-          zIndex: 1,
-        }}
-      />
-
       {/* ASCII Cube — hidden on mobile so text has room */}
       <div className="hidden md:flex desktop:lg:hidden absolute right-0 top-0 h-full w-[65%] items-center justify-center overflow-hidden z-[6]">
         <AsciiCube />
