@@ -4,6 +4,7 @@ import { Space_Grotesk, Cormorant_Garamond } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
+import MatchaPour from '@/components/MatchaPour';
 import { NIGHT_BOOT } from '@/lib/nightBoot';
 
 const spaceGrotesk = Space_Grotesk({
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Navbar />
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
           </LoadAnimation>
+          <MatchaPour />
         </div>
       </body>
     </html>
