@@ -23,7 +23,7 @@ const ITEMS = [...PROJECTS].sort(
 );
 
 /** Phone projects page: one menu card per project, swiped sideways. */
-export default function PhoneProjects() {
+export default function PhoneProjects({ embedded = false }: { embedded?: boolean }) {
   const snapRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -43,7 +43,7 @@ export default function PhoneProjects() {
   };
 
   return (
-    <div className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
+    <div className={`${s.page} ${embedded ? s.embedded : ''}`} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
       <div className={s.projHd}>
         <h1 className={s.h1}>the menu</h1>
         <span className={s.kick}>{ITEMS.length} on the menu</span>

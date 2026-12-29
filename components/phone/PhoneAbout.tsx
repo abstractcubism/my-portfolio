@@ -8,11 +8,13 @@ import { hand } from '@/components/homepage/handFont';
 import { INTERESTS } from '@/components/about/AboutInterests';
 import { STACK } from '@/components/about/AboutTechStack';
 import { EDUCATION, EXPERIENCE } from '@/lib/aboutHistory';
+import PhoneProjects from '@/components/phone/PhoneProjects';
 import type { ContributionDay } from '@/lib/github';
 import s from './phone.module.css';
 
 const TABS = [
   { id: 'me', label: 'about', bg: '#e8dcc4' },
+  { id: 'projects', label: 'projects', bg: '#cfe6d6' },
   { id: 'shifts', label: 'experience', bg: '#c8dcb0' },
   { id: 'school', label: 'education', bg: '#f3cf93' },
   { id: 'pantry', label: 'skills', bg: '#f6c6b5' },
@@ -201,6 +203,11 @@ function OffTheClock() {
 /** Phone about page: a binder with café tabs, one screen per tab. */
 export default function PhoneAbout() {
   const [tab, setTab] = useState<TabId>('me');
+  // deep link from the badge / jump row: /about?tab=projects
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && TABS.some(x => x.id === t)) setTab(t as TabId);
+  }, []);
   return (
     <div className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
       <div className={s.tabs} role="tablist" aria-label="about leah">
@@ -220,6 +227,7 @@ export default function PhoneAbout() {
       </div>
       <div className={s.sheet} role="tabpanel" style={tab === 'me' ? { background: '#f1f6ea' } : undefined}>
         {tab === 'me' && <Me />}
+        {tab === 'projects' && <PhoneProjects embedded />}
         {tab === 'shifts' && <Shifts list={EXPERIENCE} title="experience" />}
         {tab === 'school' && <Shifts list={EDUCATION} title="education" open />}
         {tab === 'pantry' && <Pantry />}

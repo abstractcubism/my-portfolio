@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
-import { FaLinkedinIn } from 'react-icons/fa';
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import { HiOutlineMail } from 'react-icons/hi';
 import { hand } from './handFont';
 import s from './BadgeHero.module.css';
@@ -45,7 +45,7 @@ const FlipIcon = () => (
 
 const CHARMS = [
   { href: '/about', label: 'about me', src: '/stickers/profilesticker.png', left: '20%', ring: 1.6, pose: -14, k: 36 },
-  { href: '/projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
+  { href: '/about?tab=projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
   { href: '/resume', label: 'résumé', src: '/logos/macys.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
 ];
 
@@ -241,16 +241,15 @@ export default function BadgeHero() {
   };
 
   const toggle = () => {
-    // lift the card off the wall while it turns, then let it settle
+    // a small lift while the card turns, then it settles
     const card = rootRef.current?.querySelector<HTMLElement>('[data-twist]');
     card?.animate(
       [
-        { transform: 'perspective(40rem) translateY(0) rotate(0deg)' },
-        { transform: 'perspective(40rem) translateY(-1rem) rotate(-3deg)', offset: 0.35 },
-        { transform: 'perspective(40rem) translateY(-0.4rem) rotate(2deg)', offset: 0.7 },
-        { transform: 'perspective(40rem) translateY(0) rotate(0deg)' },
+        { transform: 'perspective(40rem) translateY(0)' },
+        { transform: 'perspective(40rem) translateY(-0.6rem)', offset: 0.5 },
+        { transform: 'perspective(40rem) translateY(0)' },
       ],
-      { duration: 900, easing: 'ease-in-out' },
+      { duration: 750, easing: 'ease-in-out' },
     );
     setFlipped(f => !f);
   };
@@ -280,9 +279,9 @@ export default function BadgeHero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="github"
-                style={{ right: '2.85rem', top: '8.45rem', background: '#fff', transform: 'rotate(10deg)', padding: '0.35rem' }}
+                style={{ right: '2.85rem', top: '8.45rem', background: '#2b2a26', color: '#fff', transform: 'rotate(10deg)' }}
               >
-                <img src="/logos/cs.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                <FaGithub />
               </a>
               <a
                 className={s.pin}
@@ -312,8 +311,8 @@ export default function BadgeHero() {
                     <span>STAFF</span>
                   </span>
                   <span className={s.photo}>
-                    <Image src="/headshot.jpg" alt="" fill sizes="8rem" priority style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
-                    <Image src="/logos/rutgers.png" alt="" width={52} height={52} className={s.photoSticker} />
+                    <Image src="/logos/cs.png" alt="" fill sizes="8rem" priority style={{ objectFit: 'contain', padding: '1rem', background: '#fff' }} />
+                    <Image src="/logos/rutgers.png" alt="" width={52} height={52} className={s.photoSticker} style={{ objectFit: 'contain' }} />
                   </span>
                   <span className={s.name}>Leah Hamilton</span>
                   <span className={s.role} style={{ fontFamily: 'var(--font-sans)' }}>your next ai engineer</span>
@@ -340,7 +339,7 @@ export default function BadgeHero() {
                   </div>
                   <div className={s.grid}>
                     {[
-                      ['/projects', 'projects', 'the menu'],
+                      ['/about?tab=projects', 'projects', 'the menu'],
                       ['/about', 'about', 'the barista'],
                       ['/resume', 'résumé', 'pdf'],
                     ].map(([href, label, note]) => (
@@ -405,7 +404,7 @@ export default function BadgeHero() {
       <div className={s.jump}>
         or jump to
         <br />
-        <Link href="/projects">projects</Link>
+        <Link href="/about?tab=projects">projects</Link>
         <Link href="/about">about</Link>
         <Link href="/resume">résumé</Link>
       </div>
