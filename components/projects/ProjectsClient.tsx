@@ -285,6 +285,17 @@ export default function ProjectsClient() {
               </p>
             </div>
           </div>
+          <a
+            href={`#project-${PRINTS[0].number}`}
+            className={s.down}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(`project-${PRINTS[0].number}`)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+            }}
+          >
+            Scroll
+            <i aria-hidden="true">↓</i>
+          </a>
         </section>
 
         {PRINTS.map((p, i) => (
