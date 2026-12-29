@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
-import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
+import { FaLinkedinIn } from 'react-icons/fa';
 import { HiOutlineMail } from 'react-icons/hi';
 import { hand } from './handFont';
 import s from './BadgeHero.module.css';
@@ -46,7 +46,7 @@ const FlipIcon = () => (
 const CHARMS = [
   { href: '/about', label: 'about me', src: '/stickers/profilesticker.png', left: '20%', ring: 1.6, pose: -14, k: 36 },
   { href: '/projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
-  { href: '/resume', label: 'résumé', src: '/stickers/recieptsticker.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
+  { href: '/resume', label: 'résumé', src: '/logos/macys.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
 ];
 
 export default function BadgeHero() {
@@ -280,9 +280,9 @@ export default function BadgeHero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="github"
-                style={{ right: '2.85rem', top: '8.45rem', background: '#2b2a26', color: '#fff', transform: 'rotate(10deg)' }}
+                style={{ right: '2.85rem', top: '8.45rem', background: '#fff', transform: 'rotate(10deg)', padding: '0.35rem' }}
               >
-                <FaGithub />
+                <img src="/logos/cs.png" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               </a>
               <a
                 className={s.pin}
@@ -313,7 +313,7 @@ export default function BadgeHero() {
                   </span>
                   <span className={s.photo}>
                     <Image src="/headshot.jpg" alt="" fill sizes="8rem" priority style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
-                    <Image src="/stickers/matchasticker.png" alt="" width={52} height={52} className={s.photoSticker} />
+                    <Image src="/logos/rutgers.png" alt="" width={52} height={52} className={s.photoSticker} />
                   </span>
                   <span className={s.name}>Leah Hamilton</span>
                   <span className={s.role} style={{ fontFamily: 'var(--font-sans)' }}>your next ai engineer</span>
