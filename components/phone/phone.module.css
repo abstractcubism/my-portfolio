@@ -13,7 +13,8 @@
   --sky: #d9e3f0;
   position: relative;
   height: 100svh;
-  padding-top: 4rem;
+  padding-top: 0.6rem;
+  padding-bottom: 5.4rem;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -684,4 +685,55 @@
 }
 .embedded .projHd {
   padding-top: 0.4rem;
+}
+
+/* bottom sticker navigation (inner phone pages) */
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  padding: 0.5rem 0.8rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--paper) 70%, transparent);
+}
+.dockItem,
+.dockHome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 4.4rem;
+}
+.dockSticker,
+.dockHomeDot {
+  position: relative;
+  display: block;
+  width: 3.4rem;
+  height: 3.4rem;
+  transition: transform 0.2s;
+}
+.dockHomeDot {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0.13rem solid var(--ink);
+  border-radius: 50%;
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+.dockLabel {
+  font-size: 1rem;
+  line-height: 1;
+}
+.dockOn .dockSticker {
+  transform: translateY(-0.3rem) rotate(-6deg) scale(1.12);
+  filter: drop-shadow(0.12rem 0.18rem 0 #2b2a2655);
+}
+.dockOn .dockLabel {
+  border-bottom: 0.12rem solid var(--matcha);
 }
