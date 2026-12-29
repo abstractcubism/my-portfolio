@@ -84,9 +84,11 @@ export const PROJECTS: Project[] = [
   {
     number: '05',
     title: 'Minecraft Server',
-    description: 'A Minecraft server I set up and host on Oracle Cloud.',
-    details: 'Runs on a cloud machine instead of my own computer.',
-    tags: ['Oracle Cloud', 'Minecraft'],
+    description:
+      'A private modded Minecraft server I run on an ARM Linux machine in Oracle Cloud. It starts itself on boot and recovers from crashes on its own.',
+    details:
+      'Runs the Craftoria modpack on Ubuntu, managed as a systemd service inside tmux. I tuned Java memory and garbage collection to fit 2 cores and 12 GB of RAM, traced crashes back to a monitoring script and nightly system updates, and locked it down with a whitelist and firewall rules. I also wrote a runbook for operating, troubleshooting, and backing it up.',
+    tags: ['Oracle Cloud', 'Linux', 'systemd', 'Bash', 'NeoForge'],
     github: null,
     live: null,
     private: false,

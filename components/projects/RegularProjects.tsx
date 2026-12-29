@@ -35,6 +35,14 @@ export default function RegularProjects() {
                 {project.title}
               </h3>
               <p className="mt-3 text-sm leading-relaxed">{project.description}</p>
+              {!project.comingSoon && (
+                <details className="mt-2 text-sm leading-relaxed">
+                  <summary className="w-fit cursor-pointer font-mono text-xs text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]">
+                    more about it
+                  </summary>
+                  <p className="mt-2 text-[var(--muted-foreground)]">{project.details}</p>
+                </details>
+              )}
               {project.tags.length > 0 && (
                 <p className="mt-3 font-mono text-[0.6875rem] text-[var(--color-accent)]">{project.tags.join(' · ')}</p>
               )}
