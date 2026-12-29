@@ -80,7 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(sessionStorage.getItem('portfolio-loaded')||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.setAttribute('data-intro-done','')}}catch(e){}",
+              "try{if(sessionStorage.getItem('portfolio-loaded')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(pointer: coarse)').matches){document.documentElement.setAttribute('data-intro-done','')}}catch(e){}",
           }}
         />
       </head>
