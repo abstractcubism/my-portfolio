@@ -194,7 +194,7 @@ export default function BadgeHero() {
      off there and the toggle asks. Other phones need no popup and start on.
      Turning it off is remembered. */
   useEffect(() => {
-    if (typeof DeviceMotionEvent === 'undefined' || !window.matchMedia('(pointer: coarse)').matches) return;
+    if (typeof DeviceMotionEvent === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let saved: string | null = null;
     try {
@@ -214,11 +214,11 @@ export default function BadgeHero() {
       if (!g || g.x == null || g.y == null) return;
       const sign = g.y < 0 ? -1 : 1; // iOS and Android disagree on sign
       const ang = (Math.atan2(g.x * sign, Math.abs(g.y) + 0.5) * 180) / Math.PI;
-      // a gentle lean, not a full swing: about a third of the phone's tilt, capped
-      const target = Math.max(-12, Math.min(12, ang * 0.35));
-      motion.current.gravity += (target - motion.current.gravity) * 0.08;
+      // a small lean, not a swing: about a fifth of the phone's tilt, capped at 6°
+      const target = Math.max(-6, Math.min(6, ang * 0.2));
+      motion.current.gravity += (target - motion.current.gravity) * 0.05;
       const a = e.acceleration;
-      if (a && a.x != null && Math.abs(a.x) > 3) motion.current.impulse += -a.x * 6 * sign;
+      if (a && a.x != null && Math.abs(a.x) > 5) motion.current.impulse += -a.x * 2 * sign;
     };
     window.addEventListener('devicemotion', onMotion);
     return () => window.removeEventListener('devicemotion', onMotion);
@@ -385,7 +385,7 @@ export default function BadgeHero() {
       {tilt && (
         <button type="button" className={s.tiltToggle} onClick={toggleTilt} aria-pressed={tilt === 'on'}>
           <span className={s.tiltDot} data-on={tilt === 'on'} />
-          tilt {tilt}
+          motion {tilt}
         </button>
       )}
 
