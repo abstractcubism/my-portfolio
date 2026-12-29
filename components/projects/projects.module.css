@@ -1,9 +1,10 @@
-/* --u is a rem that also shrinks on short laptop screens, so the pile and list fit under the title */
-.page { --u: clamp(12px, 1.78svh, 1rem); --matcha: #a5c46f; --ink: #17330f; --paper: #fffaf0; --butter: #f2cf63; --hover: #ffffff40; --line: #17330f55; background: var(--matcha); color: var(--ink); overflow-x: clip; }
+/* --u sizes the list and pile (about 31u tall). It is what is left of the window once the title (24.6svh)
+   and the sticker nav (7.4rem at the bottom) have their room, so nothing ends up under the stickers. */
+.page { --u: clamp(10px, min(2.36svh - 0.26rem, 1.36vw), 1.06rem); --matcha: #a5c46f; --ink: #17330f; --paper: #fffaf0; --butter: #f2cf63; --hover: #ffffff40; --line: #17330f55; background: var(--matcha); color: var(--ink); overflow-x: clip; }
 :global(html[data-night]) .page { --matcha: #1d3318; --ink: #cfe3a4; --hover: #ffffff14; --line: #cfe3a440; }
 
-.hero { min-height: 100svh; padding: 1.6rem 3rem calc(3.2rem + 4.6 * var(--u)); display: flex; flex-direction: column; }
-.title { font-size: min(17vw, 24svh); line-height: 0.95; text-align: center; white-space: nowrap; letter-spacing: -0.01em; user-select: none; padding-bottom: 0.12em; }
+.hero { min-height: 100svh; padding: 0.3rem 3rem 7.4rem; display: flex; flex-direction: column; }
+.title { margin-top: -0.03em; font-size: min(17vw, 23svh); line-height: 0.95; text-align: center; white-space: nowrap; letter-spacing: -0.01em; user-select: none; padding-bottom: 0.12em; }
 .title span { display: inline-block; }
 
 .row { flex: 1; display: grid; grid-template-columns: minmax(0, calc(28 * var(--u))) minmax(0, calc(36 * var(--u))); gap: calc(6 * var(--u)); justify-content: center; align-items: center; padding-top: calc(1.6 * var(--u)); font-size: var(--u); }
@@ -92,6 +93,8 @@
   .page { --u: 1rem; }
   .hero { min-height: 0; padding: 5rem 1.25rem 3rem; }
   .title { font-size: 19vw; }
+  /* a narrow desktop window has no top bar to clear */
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .hero { padding-top: 1rem; } }
   .row { display: flex; flex-direction: column; align-items: stretch; gap: 4rem; max-width: 36rem; width: 100%; margin: 0.5rem auto 0; }
   .pile { order: -1; margin: 0 0.6rem; }
   .now p { font-size: 1.25rem; }
