@@ -120,7 +120,7 @@ export const PROJECTS: Project[] = [
     details:
       'Runs the Craftoria modpack on Ubuntu, managed as a systemd service inside tmux. I tuned Java memory and garbage collection to fit 2 cores and 12 GB of RAM, traced crashes back to a monitoring script and nightly system updates, and locked it down with a whitelist and firewall rules. I also wrote a runbook for operating, troubleshooting, and backing it up.',
     tags: ['Oracle Cloud', 'Linux', 'systemd', 'Bash', 'NeoForge'],
-    github: null,
+    github: 'https://github.com/abstractcubism/minecraft-server',
     live: null,
     private: false,
     images: ['/projects/minecraft-server.png'],
