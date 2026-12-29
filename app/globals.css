@@ -248,7 +248,8 @@ html[data-night]:has(#projects-page) {
 }
 /* stickers only on desktop; phones keep the bar, in plain matcha */
 @media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
-  html:has(#projects-page) [data-topbar] { display: none; }
+  html:has(#projects-page) [data-topbar],
+  html:has(#about-page) [data-topbar] { display: none; }
 }
 html:has(#projects-page) [data-topbar] {
   background: var(--background) !important;
