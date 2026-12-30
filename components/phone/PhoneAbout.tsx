@@ -203,7 +203,6 @@ function Pantry() {
     <>
       <div className={s.sheetHd}>
         <b className={s.hand}>skills</b>
-        <span className={s.kick}>what i cook with</span>
       </div>
       {STACK.map((row, ri) => (
         <div key={row.category} className={s.jarRow}>
@@ -226,7 +225,6 @@ function OffTheClock() {
     <>
       <div className={s.sheetHd}>
         <b className={s.hand}>interests</b>
-        <span className={s.kick}>stickers by me</span>
       </div>
       {INTERESTS.map(it => (
         <div key={it.id} className={s.fun}>

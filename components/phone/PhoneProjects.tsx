@@ -3,9 +3,9 @@
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
-import { FiArrowLeft, FiArrowRight, FiExternalLink } from 'react-icons/fi';
+import { FiExternalLink } from 'react-icons/fi';
 import { hand } from '@/components/homepage/handFont';
-import { PROJECTS } from '@/lib/projects';
+import { HIGHLIGHTED, REGULAR } from '@/lib/projects';
 import s from './phone.module.css';
 
 /** one-line outcome on each card (matches the desktop menu board) */
@@ -18,63 +18,19 @@ const SHOT: Record<string, string> = {
   'Portfolio Website': '/projects/portfolio.jpg',
 };
 
-const ITEMS = [...PROJECTS].sort(
-  (a, b) => Number(!!a.comingSoon) - Number(!!b.comingSoon) || Number(b.title === 'reroot') - Number(a.title === 'reroot'),
-);
+/** same list and order as the desktop menu: highlighted first, then regular, coming soon last */
+const ITEMS = [...HIGHLIGHTED, ...REGULAR];
 
 /** Phone projects page: one menu card per project, swiped sideways. */
 export default function PhoneProjects({ embedded = false }: { embedded?: boolean }) {
-  const snapRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-
-  const onScroll = () => {
-    const el = snapRef.current;
-    if (!el) return;
-    const card = el.firstElementChild as HTMLElement | null;
-    if (!card) return;
-    setActive(Math.round(el.scrollLeft / (card.offsetWidth + 14)));
-  };
-  const go = (i: number) => {
-    const box = snapRef.current;
-    const el = box?.children[i] as HTMLElement | undefined;
-    if (!box || !el) return;
-    setActive(i);
-    box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
-  };
-
-  // links like /projects#project-02 open on that card
-  useEffect(() => {
-    const i = ITEMS.findIndex((p) => `#project-${p.number}` === window.location.hash);
-    const box = snapRef.current;
-    const el = box?.children[i] as HTMLElement | undefined;
-    if (!box || !el) return;
-    box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
-  }, []);
-
   return (
     <div className={`${s.page} ${embedded ? s.embedded : ''}`} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
       <div className={s.projHd}>
         <h1 className={s.h1}>the menu</h1>
-        <span className={s.kick}>{ITEMS.length} on the menu</span>
       </div>
 
-      {/* tap a name to jump; swiping still works */}
-      <div className={s.picks} role="tablist" aria-label="projects">
-        {ITEMS.map((p, i) => (
-          <button
-            key={p.title}
-            type="button"
-            role="tab"
-            aria-selected={i === active}
-            className={`${s.pick} ${s.hand} ${i === active ? s.pickOn : ''}`}
-            onClick={() => go(i)}
-          >
-            {p.comingSoon ? 'coming soon' : p.title.toLowerCase()}
-          </button>
-        ))}
-      </div>
-
-      <div ref={snapRef} className={s.snap} onScroll={onScroll}>
+      {/* swipe sideways through the cards */}
+      <div className={s.snap}>
         {ITEMS.map((p, i) => {
           const view = p.live ?? p.github;
           const shot = SHOT[p.title];
@@ -120,24 +76,6 @@ export default function PhoneProjects({ embedded = false }: { embedded?: boolean
             </article>
           );
         })}
-      </div>
-
-      <div className={s.beans}>
-        <button type="button" className={s.arrow} onClick={() => go(Math.max(0, active - 1))} disabled={active === 0} aria-label="previous project">
-          <FiArrowLeft />
-        </button>
-        {ITEMS.map((p, i) => (
-          <button key={p.title} type="button" className={`${s.bean} ${i === active ? s.beanOn : ''}`} onClick={() => go(i)} aria-label={`show ${p.title}`} />
-        ))}
-        <button
-          type="button"
-          className={s.arrow}
-          onClick={() => go(Math.min(ITEMS.length - 1, active + 1))}
-          disabled={active === ITEMS.length - 1}
-          aria-label="next project"
-        >
-          <FiArrowRight />
-        </button>
       </div>
     </div>
   );
