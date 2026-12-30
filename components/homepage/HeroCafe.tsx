@@ -4,6 +4,7 @@ import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { hand } from './handFont';
 import gsap from 'gsap';
+import PullChain from '@/components/night/PullChain';
 import Image from 'next/image';
 import { FaLinkedin, FaGithub, FaEnvelope, FaFileAlt } from 'react-icons/fa';
 
@@ -141,16 +142,20 @@ function Radio() {
   );
 }
 
-/** green pendant lamp; the shade sits at (x, y) in the stage and its cord runs up out of view */
-function Lamp({ x, y }: { x: string; y: string }) {
+/**
+ * green pendant lamp; the shade sits at (x, y) in the stage and its cord runs up out of view.
+ * `children` hang from the bulb (the pull chain), so they stay on the lamp at every screen size.
+ */
+function Lamp({ x, y, children }: { x: string; y: string; children?: React.ReactNode }) {
   return (
-    <div className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: x, top: y }} aria-hidden="true">
-      <span className="absolute bottom-full left-1/2 h-[100vh] w-[2px] -translate-x-1/2 bg-[#2b2a26]" />
-      <svg viewBox="0 0 60 40" className="w-[3.8em]">
+    <div className="absolute flex -translate-x-1/2 flex-col items-center" style={{ left: x, top: y }}>
+      <span aria-hidden="true" className="absolute bottom-full left-1/2 h-[100vh] w-[2px] -translate-x-1/2 bg-[#2b2a26]" />
+      <svg viewBox="0 0 60 40" className="w-[3.8em]" aria-hidden="true">
         <path d="M6 34 Q8 6 30 4 Q52 6 54 34z" fill="#23661a" stroke={INK} strokeWidth="3" />
         <ellipse cx="30" cy="35" rx="10" ry="4" fill="#ffe9a8" stroke={INK} strokeWidth="2.5" />
       </svg>
-      <span className="-mt-2 h-24 w-32 rounded-full bg-[radial-gradient(#ffe9a855,#ffe9a800_70%)]" />
+      <span aria-hidden="true" className="-mt-2 h-24 w-32 rounded-full bg-[radial-gradient(#ffe9a855,#ffe9a800_70%)]" />
+      {children}
     </div>
   );
 }
@@ -281,7 +286,8 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
           className="absolute bottom-0 left-1/2 aspect-[1440/634] -translate-x-1/2 [--spacing:0.25em]"
           style={{ width: STAGE_W, fontSize: `calc(${STAGE_W} / 90)` }}
         >
-          <Lamp x="45%" y="22.7%" />
+          {/* the light switch: a pull chain hanging from the low lamp's bulb */}
+          <Lamp x="45%" y="22.7%"><PullChain className="left-1/2 top-[2.45em]" /></Lamp>
           <Lamp x="58%" y="14.2%" />
 
           {/* wall shelf: radio and two mugs on top, two hanging below */}
