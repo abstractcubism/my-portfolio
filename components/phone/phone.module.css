@@ -678,7 +678,7 @@
   padding: 0.8rem;
 }
 .embedded .snap {
-  padding: 0.6rem 0 0.4rem;
+  padding: 0.6rem calc((100% - min(17rem, 72vw)) / 2) 0.4rem;
 }
 .embedded .desc {
   -webkit-line-clamp: 3;
