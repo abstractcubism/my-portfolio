@@ -44,9 +44,9 @@ const FlipIcon = () => (
 );
 
 const CHARMS = [
-  { href: '/about', label: 'about me', src: '/stickers/profilesticker.png', left: '20%', ring: 1.6, pose: -14, k: 36 },
-  { href: '/projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
-  { href: '/resume', label: 'résumé', src: '/stickers/recieptsticker.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
+  { href: '/about', label: 'about me', src: '/logos/cs.png', left: '20%', ring: 1.6, pose: -14, k: 36, pos: 'center top' },
+  { href: '/about?tab=projects', label: 'projects', src: '/stickers/matchasticker.png', left: '50%', ring: 2.6, pose: 8, k: 30 },
+  { href: '/resume', label: 'résumé', src: '/logos/macys.png', left: '80%', ring: 1.2, pose: 16, k: 40 },
 ];
 
 export default function BadgeHero() {
@@ -103,7 +103,11 @@ export default function BadgeHero() {
       for (const sw of swings) {
         sw.abs = (sw.parent ? sw.parent.abs : 0) + sw.a;
         sw.el.style.transform = `rotate(${sw.a.toFixed(2)}deg)`;
-        if (sw.twist) sw.twist.style.setProperty('--tw', Math.max(-25, Math.min(25, -sw.v * 0.35)).toFixed(2));
+        if (sw.twist) {
+          sw.twist.style.setProperty('--tw', Math.max(-25, Math.min(25, -sw.v * 0.35)).toFixed(2));
+          // glare slides with the tilt and the swing
+          sw.twist.style.setProperty('--gl', Math.max(-40, Math.min(40, motion.current.gravity * 3 + sw.a * 0.6 - sw.v * 0.4)).toFixed(2));
+        }
       }
     };
 
@@ -300,7 +304,7 @@ export default function BadgeHero() {
                   </span>
                   <span className={s.photo}>
                     <Image src="/headshot.jpg" alt="" fill sizes="8rem" priority style={{ objectFit: 'cover', objectPosition: '50% 25%' }} />
-                    <Image src="/stickers/matchasticker.png" alt="" width={52} height={52} className={s.photoSticker} />
+                    <Image src="/logos/rutgers.png" alt="" width={52} height={52} className={s.photoSticker} style={{ objectFit: 'contain' }} />
                   </span>
                   <span className={s.name}>Leah Hamilton</span>
                   <span className={s.role} style={{ fontFamily: 'var(--font-sans)' }}>your next ai engineer</span>
@@ -327,7 +331,7 @@ export default function BadgeHero() {
                   </div>
                   <div className={s.grid}>
                     {[
-                      ['/projects', 'projects', 'the menu'],
+                      ['/about?tab=projects', 'projects', 'the menu'],
                       ['/about', 'about', 'the barista'],
                       ['/resume', 'résumé', 'pdf'],
                     ].map(([href, label, note]) => (
@@ -346,16 +350,24 @@ export default function BadgeHero() {
                         <i>email</i>
                       </span>
                     </a>
-                    <div className={s.cell}>
-                      your
-                      <br />
-                      stamp
-                    </div>
-                    <div className={s.cell}>
-                      free
-                      <br />
-                      hire ✦
-                    </div>
+                    {[
+                      ['linkedin', '/qr/linkedin.svg', LINKS.linkedin],
+                      ['github', '/qr/github.svg', LINKS.github],
+                    ].map(([label, qr, href]) => (
+                      <a
+                        key={label}
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${s.cell} ${s.qrCell}`}
+                        tabIndex={flipped ? 0 : -1}
+                        aria-label={`${label} QR code, opens ${label}`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={qr} alt="" className={s.qr} />
+                        <b>{label}</b>
+                      </a>
+                    ))}
                   </div>
                   <div className={s.backTag}>
                     <button type="button" className={s.flipTag} onClick={toggle} tabIndex={flipped ? 0 : -1}>
@@ -372,7 +384,7 @@ export default function BadgeHero() {
                   <Link data-hang href={c.href} className={`${s.hang} ${s.charm}`} aria-label={c.label}>
                     <span className={s.jumpRing} style={{ height: `${c.ring}rem` }} />
                     <span className={s.charmImg}>
-                      <Image src={c.src} alt="" fill sizes="3.6rem" style={{ objectFit: 'contain' }} />
+                      <Image src={c.src} alt="" fill sizes="3.6rem" style={{ objectFit: 'contain', objectPosition: c.pos ?? 'center' }} />
                     </span>
                   </Link>
                 </div>
@@ -392,7 +404,7 @@ export default function BadgeHero() {
       <div className={s.jump}>
         or jump to
         <br />
-        <Link href="/projects">projects</Link>
+        <Link href="/about?tab=projects">projects</Link>
         <Link href="/about">about</Link>
         <Link href="/resume">résumé</Link>
       </div>

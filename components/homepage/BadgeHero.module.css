@@ -152,11 +152,15 @@
 .flipper {
   position: absolute;
   inset: 0;
-  transition: transform 0.75s cubic-bezier(0.5, 1.5, 0.45, 1);
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   transform-style: preserve-3d;
 }
 .flipped .flipper {
   transform: rotateY(180deg);
+}
+/* the hero's global `#hero *` color transition would otherwise override the flip's transition */
+:global(#hero) .flipper {
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .face {
   position: absolute;
@@ -174,6 +178,8 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(115deg, transparent 30%, #ffffff70 40%, transparent 52%);
+  background-size: 220% 100%;
+  background-position: calc(50% + var(--gl, 0) * 1%) 50%;
   pointer-events: none;
   z-index: 2;
 }
@@ -519,4 +525,23 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* back of the badge: QR codes for socials */
+.qrCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  font-size: 0.72rem;
+  padding: 0.35rem;
+  grid-row: span 1;
+}
+.qr {
+  width: 4.2rem;
+  height: 4.2rem;
+  display: block;
+  border-radius: 0.2rem;
 }

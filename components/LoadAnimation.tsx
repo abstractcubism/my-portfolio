@@ -70,7 +70,9 @@ export default function LoadAnimation({ children }: { children: React.ReactNode 
     try {
       skip =
         !!sessionStorage.getItem(LOADED_KEY) ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        // phones: no intro, the badge is the first thing you see
+        window.matchMedia('(pointer: coarse)').matches;
       if (skip) sessionStorage.setItem(LOADED_KEY, '1');
     } catch {
       skip = true;

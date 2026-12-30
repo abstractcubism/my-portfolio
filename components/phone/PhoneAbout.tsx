@@ -8,11 +8,13 @@ import { hand } from '@/components/homepage/handFont';
 import { INTERESTS } from '@/components/about/AboutInterests';
 import { STACK } from '@/components/about/AboutTechStack';
 import { EDUCATION, EXPERIENCE } from '@/lib/timeline';
+import PhoneProjects from '@/components/phone/PhoneProjects';
 import type { ContributionDay } from '@/lib/github';
 import s from './phone.module.css';
 
 const TABS = [
   { id: 'me', label: 'about', bg: '#e8dcc4' },
+  { id: 'projects', label: 'projects', bg: '#cfe6d6' },
   { id: 'shifts', label: 'experience', bg: '#c8dcb0' },
   { id: 'school', label: 'education', bg: '#f3cf93' },
   { id: 'pantry', label: 'skills', bg: '#f6c6b5' },
@@ -122,19 +124,62 @@ function Me() {
   );
 }
 
+/** phone-only: co-ops and internships folded into one row per job, fewer rows to scroll */
+const PHONE_EXPERIENCE: typeof EXPERIENCE = [
+  { ...EXPERIENCE[0], date: 'June 2026 – Present', role: 'AI & Enterprise Data Analytics', bullets: [...EXPERIENCE[0].bullets, ...EXPERIENCE[1].bullets] },
+  EXPERIENCE[2],
+  { ...EXPERIENCE[3], date: 'June 2025 – May 2026', role: 'AI Engineer & AI Technician', bullets: [...EXPERIENCE[3].bullets, ...EXPERIENCE[4].bullets] },
+  ...EXPERIENCE.slice(5),
+];
+
+/** phone education: one diploma card per school, the Rutgers R on its own card */
+function Education() {
+  return (
+    <>
+      <div className={s.sheetHd}>
+        <b className={s.hand}>education</b>
+      </div>
+      {EDUCATION.map(e => {
+        const rutgers = e.role.startsWith('Rutgers');
+        return (
+          <article key={e.role} className={s.eduCard}>
+            <span className={s.eduStamp}>{e.date}</span>
+            <div className={s.eduTop}>
+              {rutgers && (
+                <span className={s.eduLogo}>
+                  <Image src="/logos/rutgers.png" alt="" fill sizes="3.6rem" style={{ objectFit: 'contain' }} />
+                </span>
+              )}
+              <div>
+                <span className={`${s.eduName} ${s.hand}`}>{rutgers ? 'rutgers' : e.org.toLowerCase()}</span>
+                <span className={s.eduSub}>{rutgers ? 'business analytics & it + computer science' : e.role}</span>
+              </div>
+            </div>
+            {e.note && <p className={s.eduNote}>{e.note}</p>}
+            <div className={s.eduChips}>
+              {e.bullets.map(b => (
+                <span key={b} className={s.eduChip}>{b}</span>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </>
+  );
+}
+
 function Shifts({ list, title, open }: { list: typeof EXPERIENCE; title: string; open?: boolean }) {
   return (
     <>
       <div className={s.sheetHd}>
         <b className={s.hand}>{title}</b>
-        <span className={s.kick}>{list.length} entries</span>
       </div>
       {list.map(j => (
         <div key={j.date + j.role} className={s.shift}>
           <span className={s.shiftDate}>{shortDate(j.date)}</span>
           <div>
-            <span className={`${s.shiftOrg} ${s.hand}`}>{j.org.toLowerCase()}</span>
             <span className={s.shiftRole}>{j.role}</span>
+            <span className={`${s.shiftOrg} ${s.hand}`}>{j.org.toLowerCase()}</span>
             {j.note && <p className={s.shiftNote}>{j.note}</p>}
             {open ? (
               <ul className={s.shiftNote}>
@@ -201,6 +246,11 @@ function OffTheClock() {
 /** Phone about page: a binder with café tabs, one screen per tab. */
 export default function PhoneAbout() {
   const [tab, setTab] = useState<TabId>('me');
+  // deep link from the badge / jump row: /about?tab=projects
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && TABS.some(x => x.id === t)) setTab(t as TabId);
+  }, []);
   return (
     <div className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
       <div className={s.tabs} role="tablist" aria-label="about leah">
@@ -220,8 +270,9 @@ export default function PhoneAbout() {
       </div>
       <div className={s.sheet} role="tabpanel" style={tab === 'me' ? { background: '#f1f6ea' } : undefined}>
         {tab === 'me' && <Me />}
-        {tab === 'shifts' && <Shifts list={EXPERIENCE} title="experience" />}
-        {tab === 'school' && <Shifts list={EDUCATION} title="education" open />}
+        {tab === 'projects' && <PhoneProjects embedded />}
+        {tab === 'shifts' && <Shifts list={PHONE_EXPERIENCE} title="experience" />}
+        {tab === 'school' && <Education />}
         {tab === 'pantry' && <Pantry />}
         {tab === 'off' && <OffTheClock />}
       </div>
