@@ -40,7 +40,7 @@ export default function Field({ font, onPick }: { font: string; onPick: (go: str
     const place = () => {
       items.forEach((it, k) => {
         const f = FIELD_ITEMS[k];
-        const edge = 32;
+        const edge = 28;
         const x = mod(f.x + edge + pos.x / unit, FIELD.w) - edge;
         const y = mod(f.y + edge + pos.y / unit, FIELD.h) - edge;
         it.style.transform = `translate3d(${x * unit}px, ${y * unit}px, 0)`;

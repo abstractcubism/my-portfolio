@@ -114,40 +114,37 @@ export type FieldItem = { x: number; y: number; w: number; h?: number } & (
 
 export type Tone = 'matcha' | 'butter' | 'pine' | 'berry' | 'sky' | 'clay' | 'lilac';
 
-export const FIELD = { w: 200, h: 118 };
+export const FIELD = { w: 152, h: 85 };
 
 export const FIELD_ITEMS: FieldItem[] = [
-  // the opening view
-  { x: 45, y: 3, w: 14, h: 19, src: '/google2024.jpg', alt: 'Leah at Google in 2024', position: 'center 55%' },
-  { x: 73, y: 2, w: 14, h: 18, src: '/bloombergSign.jpg', alt: 'Leah at Bloomberg with a TechAtBloomberg sign', position: 'center 30%' },
-  { x: 7, y: 24, w: 28, h: 29, src: '/me.jpg', alt: 'Leah', position: '52% center' },
-  { x: 62, y: 35, w: 16, h: 21, src: '/macys.jpg', alt: "Leah at Macy's tech office", position: 'center 70%' },
-  { x: 92, y: 31, w: 15, h: 20, src: '/google.jpg', alt: 'Leah at Google in 2025', position: 'center 45%' },
-  { x: 32, y: 38, w: 16, big: '’27', line: 'rutgers', sub: 'cs + business analytics', color: 'matcha', go: '#board' },
-  { x: 55, y: 13, w: 19, big: '118', line: 'new places to eat', sub: 'tried in 2025', color: 'butter', go: 'food' },
-  { x: 82, y: 13, w: 15, big: '', line: 'matcha', sub: 'whisked at home', color: 'berry', sticker: '/stickers/matchasticker.png', go: 'matcha' },
-  { x: 75, y: 41, w: 16, big: '200+', line: 'merchants', sub: 'got my ai chatbot', color: 'sky', go: '#board' },
-  // to the right
-  { x: 104, y: 4, w: 23, h: 16, src: '/microsoftRSVP.jpg', alt: 'Leah and friends at Microsoft in 2024', position: '50% 60%' },
-  { x: 143, y: 4, w: 24, h: 17, src: '/rerootPresentation.JPEG', alt: 'Leah presenting reroot at Techstart' },
-  { x: 178, y: 8, w: 20, h: 15, src: '/bloombergMic.jpg', alt: 'Leah on the mic at Bloomberg', position: '55% 40%' },
-  { x: 112, y: 36, w: 26, h: 17, src: '/oitTeam.jpg', alt: 'Leah with the Rutgers IT help desk team' },
-  { x: 156, y: 42, w: 23, h: 15, src: '/bloombergGroup.jpg', alt: 'The Women in Data group at Bloomberg', position: '50% 60%' },
-  { x: 121, y: 14, w: 18, big: '4.6', line: 'noodle shop stars', sub: 'i managed it', color: 'berry', go: '#board' },
-  { x: 161, y: 15, w: 15, big: 'top 5', line: 'reroot', sub: 'at techstart 2026', color: 'clay', go: '#board' },
-  { x: 134, y: 44, w: 17, big: '1,000+', line: 'computers fixed', sub: 'at my high school', color: 'pine', go: '#board' },
-  { x: 173, y: 33, w: 16, big: '', line: 'diamond', sub: 'overwatch support', color: 'lilac', sticker: '/stickers/profilesticker.png', go: 'games' },
-  // below
-  { x: 8, y: 67, w: 16, h: 21, src: '/startupGrind2024.jpg', alt: 'Leah at Startup Grind 2024' },
-  { x: 48, y: 63, w: 27, h: 17, src: '/startup2025.jpg', alt: 'Leah and friends at Startup Grind 2025' },
-  { x: 90, y: 68, w: 21, h: 15, src: '/bloombergPanel.jpg', alt: 'Leah speaking at Bloomberg', position: '40% 40%' },
-  { x: 122, y: 65, w: 24, h: 17, src: '/microsoftAI.jpg', alt: 'Leah at the Microsoft AI Tour' },
-  { x: 170, y: 64, w: 27, h: 14, src: '/arcellx.jpg', alt: 'A visit to Arcellx' },
-  { x: 42, y: 98, w: 21, h: 14, src: '/bloomberg.jpg', alt: 'Leah working with teammates at Bloomberg', position: '35% 40%' },
-  { x: 21, y: 79, w: 17, big: 'java', line: 'girls who code', sub: 'i taught it weekly', color: 'lilac', go: '#board' },
-  { x: 70, y: 73, w: 17, big: '', line: 'poster person', sub: 'made in adobe', color: 'butter', sticker: '/stickers/adobesticker.png', go: 'design' },
-  { x: 100, y: 81, w: 16, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
-  { x: 144, y: 74, w: 17, big: 'hi!', line: 'come say it', sub: 'i answer emails', color: 'matcha', go: '#say-hi' },
+  { x: 32, y: 1, w: 15, h: 20, src: '/google2024.jpg', alt: 'Leah at Google in 2024', position: 'center 55%' },
+  { x: 58, y: 1, w: 15, h: 19, src: '/bloombergSign.jpg', alt: 'Leah at Bloomberg with a TechAtBloomberg sign', position: 'center 30%' },
+  { x: 3, y: 19, w: 27, h: 28, src: '/me.jpg', alt: 'Leah', position: '52% center' },
+  { x: 82, y: 27, w: 16, h: 21, src: '/macys.jpg', alt: "Leah at Macy's tech office", position: 'center 70%' },
+  { x: 105, y: 1, w: 14, h: 19, src: '/google.jpg', alt: 'Leah at Google in 2025', position: 'center 45%' },
+  { x: 25, y: 37, w: 15, big: '’27', line: 'rutgers', sub: 'cs + business analytics', color: 'matcha', go: '#board' },
+  { x: 44, y: 14, w: 17, big: '118', line: 'new places to eat', sub: 'tried in 2025', color: 'butter', go: 'food' },
+  { x: 93, y: 12, w: 14, big: '', line: 'matcha', sub: 'whisked at home', color: 'berry', sticker: '/stickers/matchasticker.png', go: 'matcha' },
+  { x: 94, y: 40, w: 15, big: '200+', line: 'merchants', sub: 'got my ai chatbot', color: 'sky', go: '#board' },
+  { x: 121, y: 63, w: 26, h: 18, src: '/microsoftRSVP.jpg', alt: 'Leah and friends at Microsoft in 2024', position: '50% 60%' },
+  { x: 126, y: 1, w: 23, h: 16, src: '/rerootPresentation.JPEG', alt: 'Leah presenting reroot at Techstart' },
+  { x: 106, y: 29, w: 23, h: 15, src: '/bloombergMic.jpg', alt: 'Leah on the mic at Bloomberg', position: '55% 40%' },
+  { x: 36, y: 34, w: 26, h: 17, src: '/oitTeam.jpg', alt: 'Leah with the Rutgers IT help desk team' },
+  { x: 130, y: 41, w: 24, h: 16, src: '/bloombergGroup.jpg', alt: 'The Women in Data group at Bloomberg', position: '50% 60%' },
+  { x: 115, y: 11, w: 16, big: '4.6', line: 'noodle shop stars', sub: 'i managed it', color: 'berry', go: '#board' },
+  { x: 141, y: 13, w: 14, big: 'top 5', line: 'reroot', sub: 'at techstart 2026', color: 'clay', go: '#board' },
+  { x: 56, y: 44, w: 15, big: '1,000+', line: 'computers fixed', sub: 'at my high school', color: 'pine', go: '#board' },
+  { x: 125, y: 31, w: 15, big: '', line: 'diamond', sub: 'overwatch support', color: 'lilac', sticker: '/stickers/profilesticker.png', go: 'games' },
+  { x: 63, y: 23, w: 16, h: 21, src: '/startupGrind2024.jpg', alt: 'Leah at Startup Grind 2024' },
+  { x: 71, y: 3, w: 27, h: 17, src: '/startup2025.jpg', alt: 'Leah and friends at Startup Grind 2025' },
+  { x: 35, y: 56, w: 22, h: 15, src: '/bloombergPanel.jpg', alt: 'Leah speaking at Bloomberg', position: '40% 40%' },
+  { x: 4, y: 57, w: 25, h: 18, src: '/microsoftAI.jpg', alt: 'Leah at the Microsoft AI Tour' },
+  { x: 58, y: 66, w: 28, h: 14, src: '/arcellx.jpg', alt: 'A visit to Arcellx' },
+  { x: 90, y: 59, w: 23, h: 15, src: '/bloomberg.jpg', alt: 'Leah working with teammates at Bloomberg', position: '35% 40%' },
+  { x: 23, y: 68, w: 15, big: 'java', line: 'girls who code', sub: 'i taught it weekly', color: 'lilac', go: '#board' },
+  { x: 80, y: 68, w: 15, big: '', line: 'poster person', sub: 'made in adobe', color: 'butter', sticker: '/stickers/adobesticker.png', go: 'design' },
+  { x: 47, y: 67, w: 14, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
+  { x: 106, y: 68, w: 16, big: 'hi!', line: 'come say it', sub: 'i answer emails', color: 'matcha', go: '#say-hi' },
 ];
 
 export type BoardCard = {
