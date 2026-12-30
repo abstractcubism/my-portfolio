@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { FiDownload } from 'react-icons/fi';
-import FooterBottom from '@/components/FooterBottom';
 import { hand } from '@/components/homepage/handFont';
 import { RESUME_FILENAME, RESUME_PAGE, RESUME_PDF, RESUME_SECTIONS } from '@/lib/resume';
 import ResumeSheet from './ResumeSheet';
@@ -15,6 +14,11 @@ import s from './resume.module.css';
 const chunky = Bagel_Fat_One({ subsets: ['latin'], weight: '400', display: 'swap' });
 
 const WOBBLE = [[-4, 2], [3, -3], [-2, 3], [4, -2], [-3, 3], [5, -2]];
+/** How long the whole page stays put on arrival before the mouse can zoom it, and how far the mouse must then move. */
+const HOLD_MS = 2000;
+const WAKE_PX = 24;
+/** Wheel travel after which the "keep scrolling" sticker has done its job. */
+const SCROLLED_PX = 160;
 const PHOTOS = RESUME_SECTIONS.filter((x) => x.photo);
 
 /**
@@ -26,6 +30,8 @@ export default function ResumePage() {
   const paper = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState(false);
+  const [cue, setCue] = useState<'down' | 'up'>('down');
+  const [scrolled, setScrolled] = useState(false);
   const note = RESUME_SECTIONS.find((x) => x.id === active);
 
   useEffect(() => {
@@ -38,13 +44,24 @@ export default function ResumePage() {
     let open = false;
     let mouseY = 0;
     let goal = 0;
+    let travel = 0;
     let aiming = false;
+    // arriving with the mouse already over the page shouldn't zoom it before it has been seen whole
+    let awake = false;
+    let seenAt = 0;
+    let from: { x: number; y: number } | null = null;
+    const wake = (e: PointerEvent) => {
+      if (!seenAt || performance.now() - seenAt < HOLD_MS) return false;
+      from ??= { x: e.clientX, y: e.clientY };
+      return Math.hypot(e.clientX - from.x, e.clientY - from.y) >= WAKE_PX;
+    };
 
     const limit = (top: number) => gsap.utils.clamp(-edge, Math.max(-edge, fullH - h + dock), top);
     const draw = () => {
       const scale = rest + (1 - rest) * view.zoom;
       const restY = edge + (h - edge - dock - fullH * rest) / 2;
       gsap.set(sheet, { scale, x: (w - fullW * scale) / 2, y: restY + (-view.top - restY) * view.zoom });
+      if (open) setCue(limit(Infinity) - goal > h * 0.08 ? 'down' : 'up');
       if (!open || aiming) return;
       const down = ((mouseY + goal) / fullH) * 100;
       setActive(RESUME_SECTIONS.findLast((x) => x.top <= down + 0.5)?.id ?? null);
@@ -81,6 +98,7 @@ export default function ResumePage() {
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      if (!awake && !(awake = wake(e))) return;
       const r = box.getBoundingClientRect();
       const x = e.clientX - r.left;
       mouseY = e.clientY - r.top;
@@ -101,16 +119,20 @@ export default function ResumePage() {
       zoomTo(1);
       draw();
     };
-    // the wheel scrolls the résumé first; at either end it goes back to scrolling the site
+    // the wheel scrolls the résumé first
     const wheel = (e: WheelEvent) => {
       if (!open || e.ctrlKey) return;
       const next = limit(goal + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1));
       if (Math.abs(next - goal) < 0.5) return;
       e.preventDefault();
+      travel += Math.abs(next - goal);
+      if (travel > SCROLLED_PX) setScrolled(true);
       scrollTo(next);
     };
     // resting near the top or bottom edge drifts that way, so the wheel is never required
     const drift = (_time: number, ms: number) => {
+      // the hold starts once the loading intro is out of the way
+      if (!seenAt && !document.querySelector('.intro-overlay')) seenAt = performance.now();
       if (!open || view.zoom < 0.98 || still.matches) return;
       const zone = h * 0.12;
       const low = h - dock - zone / 2;
@@ -182,11 +204,12 @@ export default function ResumePage() {
             <a href={RESUME_PDF} target="_blank" rel="noopener noreferrer" aria-label="Open the résumé PDF in a new tab" className={s.cover} />
             <ResumeSheet active={zoomed ? active : null} sizes="65vw" />
           </div>
+          <div aria-hidden="true" className={`${s.cue} ${hand.className}`} data-dir={cue} data-on={(zoomed && !scrolled) || undefined}>
+            <span className={s.wheel} />
+            {cue === 'down' ? 'keep scrolling, there’s more' : 'scroll up for the rest'}
+          </div>
         </div>
       </main>
-      <div className={s.foot}>
-        <FooterBottom />
-      </div>
     </div>
   );
 }
