@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import StringLights from '@/components/night/StringLights';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hand } from './handFont';
 import { Clip, Pin } from './TicketRail';
 
@@ -155,41 +155,71 @@ function Tabs({ n }: { n: number }) {
 
 const PIN_COLORS = ['#d9534f', '#e0b43a', '#4a7fc1', '#4f8a3c', '#b07fc1'];
 
-function BoardItem({ it, i }: { it: Item; i: number }) {
-  const style = { left: `${it.l}%`, top: `${it.t}%`, width: `${it.width}vw`, rotate: `${it.r}deg`, zIndex: 10 + (i % 4) };
-  const img = <Image src={it.src} alt={it.title} width={it.w} height={it.h} sizes={`${it.width}vw`} className="w-full object-cover" style={{ aspectRatio: it.ar, objectPosition: it.pos }} />;
-  if (it.kind === 'polaroid') {
-    return (
-      <div className={`absolute ${HOVER}`} style={style}>
-        <span aria-hidden className="absolute left-1/2 top-[-0.7rem] z-10 h-6 w-[45%] -translate-x-1/2 rotate-[-5deg] opacity-85" style={{ background: `repeating-linear-gradient(90deg, ${it.band} 0 0.5rem, color-mix(in oklab, ${it.band} 80%, white) 0.5rem 1rem)` }} />
-        <div className="bg-white p-2 pb-1 shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
-          {img}
-          <div className={`${hand.className} py-1 text-center leading-none text-[#2b2a26]`} style={{ fontSize: `clamp(1.1rem, ${it.width * 0.11}vw, 1.6rem)` }}>{it.title}</div>
-        </div>
-      </div>
-    );
-  }
+type Off = { x: number; y: number };
+
+/* hand-placed nudges so the photos sit loosely, not on a tidy grid */
+const HAND = [
+  { x: -2.2, y: 1.5 }, { x: 1.8, y: -2.0 }, { x: -1.0, y: 2.5 }, { x: 2.6, y: -1.0 }, { x: -2.8, y: 0.5 }, { x: 0.6, y: 2.0 },
+  { x: 2.0, y: -2.5 }, { x: -1.6, y: 1.0 }, { x: 1.2, y: -1.5 }, { x: -2.4, y: 2.2 }, { x: 0.4, y: -0.5 }, { x: -0.8, y: 1.8 },
+];
+/* varied tilts so the photos look tossed on, not lined up */
+const TILT = [-6, 4, -3, 7, -5, 2, 5, -7, 3, -2, 6, -4];
+
+function BoardItem({ it, i, off, onDrag }: { it: Item; i: number; off: Off; onDrag: (src: string, x: number, y: number) => void }) {
+  const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
+  const [lifted, setLifted] = useState(false);
+  const img = <Image src={it.src} alt={it.title} width={it.w} height={it.h} sizes="22vw" draggable={false} className="pointer-events-none w-full object-cover" style={{ aspectRatio: it.ar, objectPosition: it.pos }} />;
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { px: e.clientX, py: e.clientY, ox: off.x, oy: off.y };
+    setLifted(true);
+  };
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (d) onDrag(it.src, d.ox + e.clientX - d.px, d.oy + e.clientY - d.py);
+  };
+  const onUp = () => { drag.current = null; setLifted(false); };
   return (
-    <div className={`absolute ${HOVER}`} style={style}>
-      <Pin color={PIN_COLORS[i % PIN_COLORS.length]} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
-      <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
-        <div className="h-2.5" style={{ background: it.band }} />
-        <div className="px-2.5 pb-2.5 pt-2 text-[#2b2a26]">
-          <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: `clamp(1.2rem, ${it.width * 0.11}vw, 2.1rem)` }} className="leading-none">{it.title}</div>
-          {it.sub && <div className="mb-2 mt-1 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-[#6b6860]">{it.sub}</div>}
-          {img}
+    <div
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onUp}
+      className="relative cursor-grab touch-none select-none active:cursor-grabbing [&_*]:select-none"
+      onDragStart={(e) => e.preventDefault()}
+      style={{ transform: `translate(calc(${HAND[i % HAND.length].x}vw + ${off.x}px), calc(${HAND[i % HAND.length].y}vh + ${off.y}px)) rotate(${TILT[i % TILT.length]}deg)`, zIndex: lifted ? 60 : 10 + (i % 4) }}
+    >
+      {it.kind === 'polaroid' ? (
+        <div className={HOVER}>
+          <span aria-hidden className="absolute left-1/2 top-[-0.7rem] z-10 h-6 w-[45%] -translate-x-1/2 rotate-[-5deg] opacity-85" style={{ background: `repeating-linear-gradient(90deg, ${it.band} 0 0.5rem, color-mix(in oklab, ${it.band} 60%, white) 0.5rem 1rem)` }} />
+          <div className="bg-white p-2 pb-1 shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+            {img}
+            <div className={`${hand.className} py-1 text-center leading-none text-[#2b2a26]`} style={{ fontSize: 'clamp(1rem, 1.3vw, 1.5rem)' }}>{it.title}</div>
+          </div>
         </div>
-        <Tabs n={Math.max(4, Math.round(it.width / 2.4))} />
-      </div>
+      ) : (
+        <div className={HOVER}>
+          <Pin color={PIN_COLORS[i % PIN_COLORS.length]} className="left-1/2 top-[-0.5rem] -translate-x-1/2" />
+          <div className="bg-[#fbfaf3] shadow-[0_10px_18px_rgba(0,0,0,0.35)]">
+            <div className="h-2.5" style={{ background: it.band }} />
+            <div className="px-2.5 pb-2.5 pt-2 text-[#2b2a26]">
+              <div style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: 'clamp(1.1rem, 1.5vw, 1.9rem)' }} className="leading-none">{it.title}</div>
+              {it.sub && <div className="mb-2 mt-1 font-mono text-[0.6rem] uppercase tracking-[0.2em] text-[#6b6860]">{it.sub}</div>}
+              {img}
+            </div>
+            <Tabs n={Math.max(4, Math.round(it.width / 2.4))} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 /* places she visited without a good photo: visitor badges tucked in the bottom-left corner */
 const BADGES = [
-  { org: 'y combinator', band: '#f26522', r: -7, l: 2.5, t: 63 },
-  { org: 'stanford', band: '#8c1515', r: 5, l: 9.5, t: 69 },
-  { org: 'abbvie', band: '#071d49', r: -3, l: 2, t: 79 },
+  { org: 'y combinator', band: '#f26522', r: -6, l: 4, t: 84 },
+  { org: 'stanford', band: '#8c1515', r: 4, l: 14, t: 86 },
+  { org: 'abbvie', band: '#071d49', r: -3, l: 24, t: 84 },
 ];
 
 /* little bits of life: her stickers stuck straight on the board, a few loose pins */
@@ -207,7 +237,31 @@ const LOOSE_PINS = [
   { c: '#b07fc1', l: 27, t: 92 },
 ];
 
+/* a loose pin you can pull out of the felt and move */
+function DragPin({ id, left, top, color, off, onDrag }: { id: string; left: number; top: number; color: string; off: Off; onDrag: (id: string, x: number, y: number) => void }) {
+  const drag = useRef<{ px: number; py: number; ox: number; oy: number } | null>(null);
+  return (
+    <div
+      className="absolute z-40 cursor-grab touch-none select-none active:cursor-grabbing"
+      style={{ left: `${left}%`, top: `${top}%`, transform: `translate(${off.x}px, ${off.y}px)` }}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { px: e.clientX, py: e.clientY, ox: off.x, oy: off.y };
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (d) onDrag(id, d.ox + e.clientX - d.px, d.oy + e.clientY - d.py);
+      }}
+      onPointerUp={() => { drag.current = null; }}
+      onPointerCancel={() => { drag.current = null; }}
+    >
+      <Pin color={color} className="left-0 top-0" />
+    </div>
+  );
+}
+
 function Board() {
+  const [offs, setOffs] = useState<Record<string, Off>>({});
   return (
     <div data-night-surface="frame" className="relative flex h-full w-full items-center justify-center bg-[#e9e2d0] p-[3vh]">
       <div
@@ -222,9 +276,13 @@ function Board() {
         <div aria-hidden className="absolute inset-0 opacity-[0.12]" style={{ background: 'radial-gradient(circle at 42% 88%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 57% 42%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 12% 50%, #fff 0 0.15rem, transparent 0.2rem), radial-gradient(circle at 88% 92%, #fff 0 0.15rem, transparent 0.2rem)' }} />
         <Title className="ml-[3.5vw] mt-[4.5vh]" pin="#e0b43a" />
         {LOOSE_PINS.map((p, i) => (
-          <span key={'p' + i} className="absolute" style={{ left: `${p.l}%`, top: `${p.t}%` }}><Pin color={p.c} className="left-0 top-0" /></span>
+          <DragPin key={'p' + i} id={'p' + i} left={p.l} top={p.t} color={p.c} off={offs['p' + i] ?? { x: 0, y: 0 }} onDrag={(id, x, y) => setOffs((o) => ({ ...o, [id]: { x, y } }))} />
         ))}
-        {ITEMS.map((it, i) => <BoardItem key={it.src} it={it} i={i} />)}
+        <div className="absolute inset-0 grid grid-cols-6 content-center gap-x-[1.5vw] gap-y-[5vh] px-[5vw] pb-[16vh] pt-[18vh]">
+          {ITEMS.map((it, i) => (
+            <BoardItem key={it.src} it={it} i={i} off={offs[it.src] ?? { x: 0, y: 0 }} onDrag={(src, x, y) => setOffs((o) => ({ ...o, [src]: { x, y } }))} />
+          ))}
+        </div>
         {STICKERS.map((st) => (
           <Image key={st.src} src={st.src} alt="" width={140} height={140} aria-hidden className="pointer-events-none absolute z-30 object-contain drop-shadow-[0_3px_3px_rgba(0,0,0,0.3)]" style={{ left: `${st.l}%`, top: `${st.t}%`, width: `${st.s}vw`, height: `${st.s}vw`, rotate: `${st.r}deg` }} />
         ))}
