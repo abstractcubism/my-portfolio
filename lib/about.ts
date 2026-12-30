@@ -114,7 +114,7 @@ export type FieldItem = { x: number; y: number; w: number; h?: number } & (
 
 export type Tone = 'matcha' | 'butter' | 'pine' | 'berry' | 'sky' | 'clay' | 'lilac';
 
-export const FIELD = { w: 152, h: 85 };
+export const FIELD = { w: 189, h: 85 };
 
 export const FIELD_ITEMS: FieldItem[] = [
   { x: 32, y: 1, w: 15, h: 20, src: '/google2024.jpg', alt: 'Leah at Google in 2024', position: 'center 55%' },
@@ -139,10 +139,13 @@ export const FIELD_ITEMS: FieldItem[] = [
   { x: 71, y: 3, w: 27, h: 17, src: '/startup2025.jpg', alt: 'Leah and friends at Startup Grind 2025' },
   { x: 35, y: 56, w: 22, h: 15, src: '/bloombergPanel.jpg', alt: 'Leah speaking at Bloomberg', position: '40% 40%' },
   { x: 4, y: 57, w: 25, h: 18, src: '/microsoftAI.jpg', alt: 'Leah at the Microsoft AI Tour' },
-  { x: 58, y: 66, w: 28, h: 14, src: '/arcellx.jpg', alt: 'A visit to Arcellx' },
+  { x: 156, y: 3, w: 21, h: 28, src: '/microsoftSurface.jpg', alt: 'Leah standing on a giant Microsoft Surface laptop that says Hi Leah, holding a pen taller than a person' },
+  { x: 157, y: 56, w: 28, h: 21, src: '/microsoftLab.jpg', alt: 'A laptop with code open in a hands-on session at the Microsoft AI Tour' },
+  { x: 161, y: 34, w: 28, h: 19, src: '/venmoTalk.jpg', alt: 'Leah and friends at a talk by the co-founder of Venmo' },
+  { x: 59, y: 64, w: 30, h: 17, src: '/arcellx.jpg', alt: 'A visit to Arcellx' },
   { x: 90, y: 59, w: 23, h: 15, src: '/bloomberg.jpg', alt: 'Leah working with teammates at Bloomberg', position: '35% 40%' },
   { x: 23, y: 68, w: 15, big: 'java', line: 'girls who code', sub: 'i taught it weekly', color: 'lilac', go: '#board' },
-  { x: 80, y: 68, w: 15, big: '', line: 'poster person', sub: 'made in adobe', color: 'butter', sticker: '/stickers/adobesticker.png', go: 'design' },
+  { x: 174, y: 14, w: 15, big: '', line: 'poster person', sub: 'made in adobe', color: 'butter', sticker: '/stickers/adobesticker.png', go: 'design' },
   { x: 47, y: 67, w: 14, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
   { x: 106, y: 68, w: 16, big: 'hi!', line: 'come say it', sub: 'i answer emails', color: 'matcha', go: '#say-hi' },
 ];
