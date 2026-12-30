@@ -11,6 +11,10 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 
 /** px per second the field wanders when nobody is touching it */
 const DRIFT = { x: -20, y: -7 };
+/** how far past the left and top an item goes before it wraps: the widest photo, and the tallest plus its caption */
+const EDGE = { x: 31, y: 30 };
+/** the most field units the window may show top to bottom, so nothing wraps while it is in view */
+const VIEW_H = FIELD.h - EDGE.y;
 
 /** An endless field of photos and covers. It drifts on its own; drag it any way, or pick a cover. */
 export default function Field({ font, onPick }: { font: string; onPick: (go: string) => void }) {
@@ -40,14 +44,13 @@ export default function Field({ font, onPick }: { font: string; onPick: (go: str
     const place = () => {
       items.forEach((it, k) => {
         const f = FIELD_ITEMS[k];
-        const edge = 28;
-        const x = mod(f.x + edge + pos.x / unit, FIELD.w) - edge;
-        const y = mod(f.y + edge + pos.y / unit, FIELD.h) - edge;
+        const x = mod(f.x + EDGE.x + pos.x / unit, FIELD.w) - EDGE.x;
+        const y = mod(f.y + EDGE.y + pos.y / unit, FIELD.h) - EDGE.y;
         it.style.transform = `translate3d(${x * unit}px, ${y * unit}px, 0)`;
       });
     };
     const size = () => {
-      const next = Math.max(el.clientWidth / 100, el.clientHeight / 62);
+      const next = Math.max(el.clientWidth / 100, el.clientHeight / VIEW_H);
       if (unit) {
         pos.x *= next / unit;
         pos.y *= next / unit;
@@ -159,9 +162,10 @@ export default function Field({ font, onPick }: { font: string; onPick: (go: str
         const box = { width: `calc(${f.w} * var(--f))`, height: `calc(${f.h ?? f.w} * var(--f))`, left: 0, top: 0 };
         return 'src' in f ? (
           <div key={k} data-item className={s.item} style={box}>
-            <div className={s.photo}>
+            <figure className={s.photo}>
               <Image src={f.src} alt={f.alt} fill sizes={`${f.w}vw`} priority={k < 5} draggable={false} style={{ objectPosition: f.position }} />
-            </div>
+              <figcaption style={{ textAlign: f.side }}>{f.caption}</figcaption>
+            </figure>
           </div>
         ) : (
           <button
