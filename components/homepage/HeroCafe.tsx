@@ -1,5 +1,6 @@
 'use client';
 
+import PullChain from '@/components/night/PullChain';
 import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { hand } from './handFont';
@@ -282,6 +283,8 @@ export default function HeroCafe({ start, machineScreen }: { start: boolean; mac
           style={{ width: STAGE_W, fontSize: `calc(${STAGE_W} / 90)` }}
         >
           <Lamp x="45%" y="22.7%" />
+          {/* the light switch: hangs from the rim of the low lamp's shade */}
+          <PullChain className="z-[1]" style={{ left: 'calc(45% + 1.3em)', top: 'calc(22.7% + 2.15em)' }} />
           <Lamp x="58%" y="14.2%" />
 
           {/* wall shelf: radio and two mugs on top, two hanging below */}

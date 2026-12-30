@@ -1,9 +1,9 @@
 'use client';
 
 /*
- * Desktop navbar once the visitor starts scrolling: the top bar hides and a
- * row of stickers drops from where the nav was, bounces on the bottom edge of
- * the screen and settles there. The current page is the big green sticker.
+ * The desktop navigation: a row of stickers drops from the top of the screen,
+ * bounces on the bottom edge and settles there. The current page is the big
+ * green sticker.
  *
  * The drop-to-a-bottom-dock idea comes from the LiquidNavbar component by
  * Guglielmo Giannattasio (https://guglielmogiannattasio.it); this is a
@@ -48,7 +48,7 @@ export default function NavDock({ visible }: { visible: boolean }) {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
 
-  // How far the row has to fall: from where the top bar was to its resting spot.
+  // How far the row has to fall: from the top of the screen to its resting spot.
   // Only read while visible, which is never during server render.
   let fallFrom = 0;
   if (visible && typeof window !== 'undefined') {

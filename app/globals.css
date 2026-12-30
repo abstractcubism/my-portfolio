@@ -233,7 +233,7 @@ html[data-night] [data-pantry-title] h2 {
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #46e04a, 0 0 0.25em #46e04a, 0 0 0.55em #1f9a2b;
 }
 
-/* /projects is matcha from edge to edge, top bar included */
+/* /projects is matcha from edge to edge */
 html:has(#projects-page) {
   --background: #a5c46f;
   --foreground: #17330f;
@@ -246,22 +246,7 @@ html[data-night]:has(#projects-page) {
   --muted-foreground: #a9c283;
   --color-accent: #cfe3a4;
 }
-/* stickers only on desktop; phones keep the bar, in plain matcha */
-@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
-  html:has(#projects-page) [data-topbar],
-  html:has(#about-page) [data-topbar] { display: none; }
-}
-html:has(#projects-page) [data-topbar] {
-  background: var(--background) !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-}
 html:has(#projects-page) body {
   background-color: var(--background) !important;
   transition: none;
-}
-
-/* the résumé page has no top bar on desktop, only the sticker nav (see Navbar.tsx) */
-@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
-  body:has(#resume-page) [data-topbar] { display: none; }
 }
