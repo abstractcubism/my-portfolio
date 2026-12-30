@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { FiDownload } from 'react-icons/fi';
-import FooterBottom from '@/components/FooterBottom';
 import { hand } from '@/components/homepage/handFont';
 import { RESUME_FILENAME, RESUME_PAGE, RESUME_PDF, RESUME_SECTIONS } from '@/lib/resume';
 import ResumeSheet from './ResumeSheet';
@@ -114,7 +113,7 @@ export default function ResumePage() {
       zoomTo(1);
       draw();
     };
-    // the wheel scrolls the résumé first; at either end it goes back to scrolling the site
+    // the wheel scrolls the résumé first
     const wheel = (e: WheelEvent) => {
       if (!open || e.ctrlKey) return;
       const next = limit(goal + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1));
@@ -199,9 +198,6 @@ export default function ResumePage() {
           </div>
         </div>
       </main>
-      <div className={s.foot}>
-        <FooterBottom />
-      </div>
     </div>
   );
 }
