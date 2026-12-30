@@ -260,3 +260,8 @@ html:has(#projects-page) body {
   background-color: var(--background) !important;
   transition: none;
 }
+
+/* the résumé page has no top bar on desktop, only the sticker nav (see Navbar.tsx) */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  body:has(#resume-page) [data-topbar] { display: none; }
+}

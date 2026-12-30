@@ -74,8 +74,8 @@ export default function Navbar() {
   }, []);
 
   // Top bar leaves as soon as you scroll; the dock drops in unless something holds it.
-  // The projects and about pages have no top bar at all, just the stickers (globals.css hides the bar before this runs).
-  const hideTop = isDesktop && (docked || pathname === '/projects' || pathname === '/about');
+  // These pages have no top bar at all, just the stickers (globals.css hides the bar before this runs).
+  const hideTop = isDesktop && (docked || ['/projects', '/about', '/resume'].includes(pathname));
   const showDock = hideTop && !held;
 
   useEffect(() => {

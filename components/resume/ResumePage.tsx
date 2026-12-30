@@ -1,53 +1,192 @@
-import { FaArrowUpRightFromSquare, FaDownload } from 'react-icons/fa6';
+'use client';
+
+import { Bagel_Fat_One } from 'next/font/google';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { FiDownload } from 'react-icons/fi';
 import FooterBottom from '@/components/FooterBottom';
-import ResumePreview from '@/components/ResumePreview';
+import { hand } from '@/components/homepage/handFont';
+import { RESUME_FILENAME, RESUME_PAGE, RESUME_PDF, RESUME_SECTIONS } from '@/lib/resume';
+import ResumeSheet from './ResumeSheet';
+import s from './resume.module.css';
 
-const RESUME_PATH = '/resume.pdf';
+const chunky = Bagel_Fat_One({ subsets: ['latin'], weight: '400', display: 'swap' });
 
+const WOBBLE = [[-4, 2], [3, -3], [-2, 3], [4, -2], [-3, 3], [5, -2]];
+const PHOTOS = RESUME_SECTIONS.filter((x) => x.photo);
+
+/**
+ * The whole résumé on one screen. Moving the mouse over it zooms it to reading width around the mouse.
+ * The page then holds still while the mouse moves; the wheel scrolls it, and so does resting near an edge.
+ */
 export default function ResumePage() {
+  const desk = useRef<HTMLDivElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const note = RESUME_SECTIONS.find((x) => x.id === active);
+
+  useEffect(() => {
+    const box = desk.current!;
+    const sheet = paper.current!;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // zoom: 0 is the whole page, 1 is reading size. top: how far the reading-size page is scrolled, in px.
+    const view = { zoom: 0, top: 0 };
+    let w = 0, h = 0, edge = 0, dock = 0, fullW = 0, fullH = 0, rest = 1;
+    let open = false;
+    let mouseY = 0;
+    let goal = 0;
+    let aiming = false;
+
+    const limit = (top: number) => gsap.utils.clamp(-edge, Math.max(-edge, fullH - h + dock), top);
+    const draw = () => {
+      const scale = rest + (1 - rest) * view.zoom;
+      const restY = edge + (h - edge - dock - fullH * rest) / 2;
+      gsap.set(sheet, { scale, x: (w - fullW * scale) / 2, y: restY + (-view.top - restY) * view.zoom });
+      if (!open || aiming) return;
+      const down = ((mouseY + goal) / fullH) * 100;
+      setActive(RESUME_SECTIONS.findLast((x) => x.top <= down + 0.5)?.id ?? null);
+    };
+    const measure = () => {
+      w = box.clientWidth;
+      h = box.clientHeight;
+      edge = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5;
+      dock = edge * 3.9; // the nav stickers' room at the bottom
+      fullW = w - 2 * edge;
+      fullH = (fullW * RESUME_PAGE.height) / RESUME_PAGE.width;
+      rest = Math.min(1, (h - edge - dock) / fullH);
+      sheet.style.width = `${fullW}px`;
+      goal = view.top = limit(view.top);
+      draw();
+    };
+    measure();
+    sheet.style.visibility = 'visible';
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+
+    const zoomTo = (zoom: number) => {
+      open = Boolean(zoom);
+      setZoomed(open);
+      gsap.to(view, { zoom, duration: still.matches ? 0 : 0.5, ease: 'power3.out', onUpdate: draw, overwrite: 'auto' });
+    };
+    const scrollTo = (top: number) => {
+      goal = limit(top);
+      gsap.to(view, { top: goal, duration: still.matches ? 0 : 0.3, ease: 'power2.out', onUpdate: draw, overwrite: 'auto' });
+    };
+    const leave = () => {
+      // the last note stays up, so its link can be reached
+      zoomTo(0);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = box.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      mouseY = e.clientY - r.top;
+      // it opens from the small page, and stays open anywhere on the big one
+      const half = ((open ? 1 : rest) * fullW) / 2;
+      if (Math.abs(x - w / 2) > half) return open ? leave() : undefined;
+      // heading left for the note's link shouldn't change the note on the way
+      aiming = open && e.movementX < 0 && -e.movementX > Math.abs(e.movementY) * 0.5;
+      if (open) return draw();
+      // grow around the mouse, so the line being pointed at stays under it
+      const scale = rest + (1 - rest) * view.zoom;
+      const line = (mouseY - Number(gsap.getProperty(sheet, 'y'))) / scale;
+      gsap.killTweensOf(view);
+      goal = limit(line - mouseY);
+      // when it is still closing from last time, slide there rather than jump
+      if (view.zoom < 0.05) view.top = goal;
+      else scrollTo(goal);
+      zoomTo(1);
+      draw();
+    };
+    // the wheel scrolls the résumé first; at either end it goes back to scrolling the site
+    const wheel = (e: WheelEvent) => {
+      if (!open || e.ctrlKey) return;
+      const next = limit(goal + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1));
+      if (Math.abs(next - goal) < 0.5) return;
+      e.preventDefault();
+      scrollTo(next);
+    };
+    // resting near the top or bottom edge drifts that way, so the wheel is never required
+    const drift = (_time: number, ms: number) => {
+      if (!open || view.zoom < 0.98 || still.matches) return;
+      const zone = h * 0.12;
+      const low = h - dock - zone / 2;
+      const push = mouseY > low ? Math.min(1, (mouseY - low) / zone) : mouseY < zone ? (mouseY - zone) / zone : 0;
+      const next = limit(goal + push * Math.min(ms, 50) * 0.45);
+      if (!push || next === goal) return;
+      gsap.killTweensOf(view, 'top');
+      goal = next;
+      view.top += (goal - view.top) * 0.35;
+      draw();
+    };
+    const out = () => open && leave();
+    box.addEventListener('pointermove', move);
+    box.addEventListener('pointerleave', out);
+    box.addEventListener('wheel', wheel, { passive: false });
+    gsap.ticker.add(drift);
+    return () => {
+      ro.disconnect();
+      gsap.killTweensOf(view);
+      box.removeEventListener('pointermove', move);
+      box.removeEventListener('pointerleave', out);
+      box.removeEventListener('wheel', wheel);
+      gsap.ticker.remove(drift);
+    };
+  }, []);
+
   return (
-    <>
-      <main className="relative min-h-[100dvh] bg-[var(--background)] px-3 pb-24 pt-20 text-[var(--foreground)] sm:px-6">
-        <div className="mx-auto flex w-full max-w-[75rem] justify-center">
-          <section className="w-full">
-            <div className="mx-auto w-full max-w-[71.25rem] rounded-[1.875rem] border border-[var(--border)] bg-[var(--card)]/92 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.12)] backdrop-blur-sm sm:p-4">
-              <div className="mb-3 flex flex-col gap-3 rounded-[1.375rem] border border-black/8 bg-[#efe9df] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
-                </p>
-
-                <div className="flex flex-col items-stretch gap-3 sm:flex-row">
-                  <a
-                    href={RESUME_PATH}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)]/88 px-4 py-2.5 font-mono text-[0.6875rem] tracking-[0.16em] text-[var(--foreground)] shadow-[0_16px_40px_rgba(0,0,0,0.08)] backdrop-blur-sm transition-all duration-200 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] sm:px-5 sm:text-xs"
-                  >
-                    <FaArrowUpRightFromSquare className="h-3.5 w-3.5" />
-                    open in new tab
-                  </a>
-                  <a
-                    href={RESUME_PATH}
-                    download
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)]/92 px-4 py-2.5 font-mono text-[0.6875rem] tracking-[0.16em] text-[var(--foreground)] shadow-[0_16px_40px_rgba(0,0,0,0.08)] backdrop-blur-sm transition-all duration-200 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-subtle)] hover:text-[var(--color-accent)] sm:px-5 sm:text-xs"
-                  >
-                    <FaDownload className="h-3.5 w-3.5" />
-                    download pdf
-                  </a>
-                </div>
+    <div id="resume-page" className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
+      <main className={s.main}>
+        <div className={s.side}>
+          <h1 className={`${s.title} ${chunky.className}`} aria-label="résumé">
+            {[...'résumé'].map((c, i) => (
+              <span key={i} aria-hidden="true" style={{ transform: `rotate(${WOBBLE[i][0]}deg) translateY(${WOBBLE[i][1]}%)` }}>
+                {c}
+              </span>
+            ))}
+          </h1>
+          <a href={RESUME_PDF} download={RESUME_FILENAME} className={s.download}>
+            <FiDownload aria-hidden="true" /> Download PDF
+          </a>
+          <div className={s.note}>
+            {note ? (
+              <div key={note.id} className={s.words}>
+                <b>{note.name}</b>
+                <p>{note.line}</p>
+                {note.href && (
+                  <Link href={note.href} className={s.see}>
+                    {note.link} →
+                  </Link>
+                )}
               </div>
-
-              <div className="overflow-hidden rounded-[1.375rem] border border-black/8 bg-[#efe9df] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]">
-                <ResumePreview src={`${RESUME_PATH}#page=1&zoom=page-width&toolbar=0&navpanes=0`} />
-              </div>
+            ) : (
+              <p className={s.hint}>Hover over the page to read it up close, and scroll to move down it.</p>
+            )}
+            <div className={`${s.prints} ${note ? s.busy : ''}`} aria-hidden="true">
+              {PHOTOS.map(({ id, photo }) => (
+                <figure key={id} className={`${s.print} ${id === active ? s.front : ''}`}>
+                  <span className={s.shot}>
+                    <Image src={photo!.src} alt="" fill sizes="22rem" style={{ objectFit: 'cover', objectPosition: photo!.focus }} />
+                  </span>
+                  <figcaption>{photo!.caption}</figcaption>
+                </figure>
+              ))}
             </div>
-          </section>
+          </div>
+        </div>
+        <div ref={desk} className={s.desk}>
+          <div ref={paper} className={s.paper} data-zoomed={zoomed || undefined}>
+            <a href={RESUME_PDF} target="_blank" rel="noopener noreferrer" aria-label="Open the résumé PDF in a new tab" className={s.cover} />
+            <ResumeSheet active={zoomed ? active : null} sizes="65vw" />
+          </div>
         </div>
       </main>
-      <div className="bg-[var(--background)] px-6 pb-12">
-        <div className="mx-auto max-w-5xl">
-          <FooterBottom />
-        </div>
+      <div className={s.foot}>
+        <FooterBottom />
       </div>
-    </>
+    </div>
   );
 }
