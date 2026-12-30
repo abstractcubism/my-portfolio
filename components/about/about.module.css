@@ -36,7 +36,7 @@
 .laptop { --ink: #17330f; margin: 1.5rem; padding: calc(2.4 * var(--u)) 2rem 7rem; min-height: calc(100svh - 3rem); display: flex; flex-direction: column; border-radius: 1.6rem; background: #a5c46f; color: var(--ink); overflow: clip; scroll-margin-top: 1.5rem; }
 .laptop > h2 { text-align: center; font-size: min(7.6vw, 13svh); line-height: 1; }
 .row { flex: 1; display: grid; padding-top: calc(1.6 * var(--u)); grid-template-columns: minmax(0, calc(29 * var(--u))) minmax(0, calc(38.5 * var(--u))); gap: calc(5 * var(--u)); justify-content: center; align-items: center; font-size: var(--u); }
-.side { display: flex; flex-direction: column; height: calc(28 * var(--u)); }
+.side { display: flex; flex-direction: column; height: calc(29 * var(--u)); }
 .now { flex: 1; min-height: 0; animation: arrive 0.45s ease-out; }
 @keyframes arrive { from { opacity: 0; transform: translateY(0.5rem); } }
 .now h3 { font-size: calc(2.6 * var(--u)); line-height: 1.05; }
@@ -52,6 +52,10 @@
 .prints figure:nth-child(3) { animation-delay: 0.14s; }
 .prints figure:nth-child(4) { animation-delay: 0.21s; }
 @keyframes deal { from { opacity: 0; transform: translateY(3rem) rotate(14deg); } }
+.many { display: grid; grid-template-columns: repeat(3, calc(8.1 * var(--u))); gap: calc(0.5 * var(--u)) calc(0.8 * var(--u)); margin-top: calc(1 * var(--u)); }
+.many figure { width: auto; }
+.many figure + figure { margin-left: 0; }
+.prints.many span { aspect-ratio: 1.35; }
 .prints span { position: relative; display: block; aspect-ratio: 1; }
 .prints .tall { width: calc(9.6 * var(--u)); }
 .prints .tall span { aspect-ratio: 17 / 19; }

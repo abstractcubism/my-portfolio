@@ -103,7 +103,7 @@ export default function Laptop({ font, picked }: { font: string; picked: { id: s
               </small>
             )}
             {sticker.prints && (
-              <div className={s.prints}>
+              <div className={`${s.prints} ${sticker.prints.length > 4 ? s.many : ''}`}>
                 {sticker.prints.map((x) => (
                   <figure key={x.src} className={x.tall ? s.tall : ''}>
                     <span><Image src={x.src} alt={x.caption} fill sizes="16rem" style={{ objectPosition: x.position }} /></span>
