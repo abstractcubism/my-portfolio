@@ -6,7 +6,11 @@ import s from './about.module.css';
 function Meta({ card }: { card: BoardCard }) {
   return (
     <p className={s.meta}>
-      <span>{card.where}</span>
+      <span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- small logo */}
+        {card.logo && <img src={card.logo} alt="" />}
+        {card.where}
+      </span>
       <span>{card.when}</span>
     </p>
   );

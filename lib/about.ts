@@ -108,48 +108,50 @@ export const STICKERS: AboutSticker[] = [
 
 /** Something floating in the opening field. Sizes and places are in field units, FIELD.w by FIELD.h. */
 export type FieldItem = { x: number; y: number; w: number; h?: number } & (
-  | { src: string; alt: string; position?: string }
+  | { src: string; alt: string; caption: string; /** which side the caption sits on, away from any square */ side?: 'right' | 'center'; position?: string }
   | { big: string; line: string; sub: string; color: Tone; sticker?: string; go: string }
 );
 
-export type Tone = 'matcha' | 'butter' | 'pine' | 'berry' | 'sky' | 'clay' | 'lilac';
+export type Tone = 'matcha' | 'butter' | 'pine' | 'berry' | 'sky' | 'clay' | 'lilac' | 'cream';
 
-export const FIELD = { w: 211, h: 85 };
+export const FIELD = { w: 211, h: 88 };
 
 export const FIELD_ITEMS: FieldItem[] = [
-  { x: 32, y: 1, w: 15, h: 20, src: '/google2024.jpg', alt: 'Leah at Google in 2024', position: 'center 55%' },
-  { x: 58, y: 1, w: 15, h: 19, src: '/bloombergSign.jpg', alt: 'Leah at Bloomberg with a TechAtBloomberg sign', position: 'center 30%' },
-  { x: 3, y: 19, w: 27, h: 28, src: '/me.jpg', alt: 'Leah', position: '52% center' },
-  { x: 82, y: 27, w: 16, h: 21, src: '/macys.jpg', alt: "Leah at Macy's tech office", position: 'center 70%' },
-  { x: 105, y: 1, w: 14, h: 19, src: '/google.jpg', alt: 'Leah at Google in 2025', position: 'center 45%' },
-  { x: 25, y: 37, w: 15, big: '’27', line: 'rutgers', sub: 'cs + business analytics', color: 'matcha', go: '#board' },
+  { x: 32, y: 1, w: 15, h: 20, src: '/google2024.jpg', caption: 'google, 2024', alt: 'Leah at Google in 2024', position: 'center 55%' },
+  { x: 58, y: 1, w: 15, h: 19, src: '/bloombergSign.jpg', caption: 'tech at bloomberg', side: 'right', alt: 'Leah at Bloomberg with a TechAtBloomberg sign', position: 'center 30%' },
+  { x: 3, y: 19, w: 27, h: 28, src: '/me.jpg', caption: "that's me", alt: 'Leah', position: '52% center' },
+  { x: 82, y: 27, w: 16, h: 21, src: '/macys.jpg', caption: "macy's tech office", alt: "Leah at Macy's tech office", position: 'center 70%' },
+  { x: 105, y: 1, w: 14, h: 19, src: '/google.jpg', caption: 'google, 2025', side: 'center', alt: 'Leah at Google in 2025', position: 'center 45%' },
+  { x: 25, y: 37, w: 15, big: '', line: 'rutgers', sub: 'class of ’27', color: 'matcha', sticker: '/logos/rutgers.png', go: '#board' },
   { x: 44, y: 14, w: 17, big: '118', line: 'new places to eat', sub: 'tried in 2025', color: 'butter', go: 'food' },
   { x: 93, y: 12, w: 14, big: '', line: 'matcha', sub: 'whisked at home', color: 'berry', sticker: '/stickers/matchasticker.png', go: 'matcha' },
   { x: 94, y: 40, w: 15, big: '200+', line: 'merchants', sub: 'got my ai chatbot', color: 'sky', go: '#board' },
-  { x: 121, y: 63, w: 26, h: 18, src: '/microsoftRSVP.jpg', alt: 'Leah and friends at Microsoft in 2024', position: '50% 60%' },
-  { x: 126, y: 1, w: 23, h: 16, src: '/rerootPresentation.JPEG', alt: 'Leah presenting reroot at Techstart' },
-  { x: 106, y: 29, w: 23, h: 15, src: '/bloombergMic.jpg', alt: 'Leah on the mic at Bloomberg', position: '55% 40%' },
-  { x: 36, y: 34, w: 26, h: 17, src: '/oitTeam.jpg', alt: 'Leah with the Rutgers IT help desk team' },
-  { x: 130, y: 41, w: 24, h: 16, src: '/bloombergGroup.jpg', alt: 'The Women in Data group at Bloomberg', position: '50% 60%' },
-  { x: 115, y: 11, w: 16, big: '4.6', line: 'noodle shop stars', sub: 'i managed it', color: 'berry', go: '#board' },
-  { x: 141, y: 13, w: 14, big: 'top 5', line: 'reroot', sub: 'at techstart 2026', color: 'clay', go: '#board' },
-  { x: 56, y: 44, w: 15, big: '1,000+', line: 'computers fixed', sub: 'at my high school', color: 'pine', go: '#board' },
+  { x: 121, y: 63, w: 26, h: 18, src: '/microsoftRSVP.jpg', caption: 'microsoft, 2024', side: 'center', alt: 'Leah and friends at Microsoft in 2024', position: '50% 60%' },
+  { x: 126, y: 1, w: 23, h: 16, src: '/rerootPresentation.JPEG', caption: 'the reroot pitch', side: 'center', alt: 'Leah presenting reroot at Techstart' },
+  { x: 106, y: 29, w: 23, h: 15, src: '/bloombergMic.jpg', caption: 'on the mic at bloomberg', side: 'center', alt: 'Leah on the mic at Bloomberg', position: '55% 40%' },
+  { x: 36, y: 34, w: 26, h: 17, src: '/oitTeam.jpg', caption: 'rutgers help desk', side: 'center', alt: 'Leah with the Rutgers IT help desk team' },
+  { x: 130, y: 41, w: 24, h: 16, src: '/bloombergGroup.jpg', caption: 'women in data, bloomberg 2025', alt: 'The Women in Data group at Bloomberg', position: '50% 60%' },
+  { x: 116, y: 11, w: 16, big: '4.6', line: 'noodle shop stars', sub: 'i managed it', color: 'berry', go: '#board' },
+  { x: 142, y: 13, w: 14, big: 'top 5', line: 'reroot', sub: 'at techstart 2026', color: 'clay', go: '#board' },
+  { x: 54, y: 45, w: 14, big: '1,000+', line: 'computers fixed', sub: 'at my high school', color: 'pine', go: '#board' },
   { x: 125, y: 31, w: 15, big: '', line: 'diamond', sub: 'overwatch support', color: 'lilac', sticker: '/stickers/profilesticker.png', go: 'games' },
-  { x: 63, y: 23, w: 16, h: 21, src: '/startupGrind2024.jpg', alt: 'Leah at Startup Grind 2024' },
-  { x: 71, y: 3, w: 27, h: 17, src: '/startup2025.jpg', alt: 'Leah and friends at Startup Grind 2025' },
-  { x: 33, y: 56, w: 25, h: 17, src: '/bloombergPanel.jpg', alt: 'Leah speaking at Bloomberg', position: '40% 40%' },
-  { x: 4, y: 57, w: 25, h: 18, src: '/microsoftAI.jpg', alt: 'Leah at the Microsoft AI Tour' },
-  { x: 156, y: 3, w: 21, h: 28, src: '/microsoftSurface.jpg', alt: 'Leah standing on a giant Microsoft Surface laptop that says Hi Leah, holding a pen taller than a person' },
-  { x: 157, y: 56, w: 28, h: 21, src: '/microsoftLab.jpg', alt: 'A laptop with code open in a hands-on session at the Microsoft AI Tour' },
-  { x: 161, y: 34, w: 28, h: 19, src: '/venmoTalk.jpg', alt: 'Leah and friends at a talk by the co-founder of Venmo' },
-  { x: 180, y: 8, w: 30, h: 23, src: '/macysInterns.jpg', alt: "Leah with the Macy's intern class after their final presentation" },
-  { x: 187, y: 59, w: 26, h: 19, src: '/macysFirstDay.jpg', alt: "Leah and the other Macy's interns on their first day" },
-  { x: 191, y: 33, w: 20, h: 24, src: '/rerootTeam.jpg', alt: 'Leah and the reroot team before presenting', position: 'center 75%' },
-  { x: 60, y: 64, w: 30, h: 17, src: '/arcellx.jpg', alt: 'A visit to Arcellx' },
-  { x: 90, y: 59, w: 23, h: 15, src: '/bloomberg.jpg', alt: 'Leah working with teammates at Bloomberg', position: '35% 40%' },
+  { x: 63, y: 23, w: 16, h: 21, src: '/startupGrind2024.jpg', caption: 'startup grind ’24', side: 'right', alt: 'Leah at Startup Grind 2024' },
+  { x: 71, y: 3, w: 27, h: 17, src: '/startup2025.jpg', caption: 'startup grind ’25', side: 'center', alt: 'Leah and friends at Startup Grind 2025' },
+  { x: 33, y: 56, w: 25, h: 17, src: '/bloombergPanel.jpg', caption: 'on a panel', side: 'center', alt: 'Leah speaking at Bloomberg', position: '40% 40%' },
+  { x: 4, y: 57, w: 25, h: 18, src: '/microsoftAI.jpg', caption: 'microsoft ai tour, 2026', alt: 'Leah at the Microsoft AI Tour' },
+  { x: 156, y: 3, w: 21, h: 28, src: '/microsoftSurface.jpg', caption: 'a very big laptop, ai tour', alt: 'Leah standing on a giant Microsoft Surface laptop that says Hi Leah, holding a pen taller than a person' },
+  { x: 157, y: 56, w: 28, h: 21, src: '/microsoftLab.jpg', caption: 'coding at the microsoft ai tour', side: 'right', alt: 'A laptop with code open in a hands-on session at the Microsoft AI Tour' },
+  { x: 161, y: 34, w: 28, h: 19, src: '/venmoTalk.jpg', caption: "talk by venmo's co-founder", alt: 'Leah and friends at a talk by the co-founder of Venmo' },
+  { x: 180, y: 8, w: 30, h: 23, src: '/macysInterns.jpg', caption: "macy's interns, after our final presentation", alt: "Leah with the Macy's intern class after their final presentation" },
+  { x: 187, y: 59, w: 26, h: 19, src: '/macysFirstDay.jpg', caption: "first day at macy's", alt: "Leah and the other Macy's interns on their first day" },
+  { x: 191, y: 33, w: 20, h: 24, src: '/rerootTeam.jpg', caption: 'presenting reroot', alt: 'Leah and the reroot team before presenting', position: 'center 75%' },
+  { x: 60, y: 64, w: 30, h: 17, src: '/arcellx.jpg', caption: 'visiting arcellx, 2025', alt: 'A visit to Arcellx' },
+  { x: 90, y: 59, w: 23, h: 15, src: '/bloomberg.jpg', caption: 'teamwork at bloomberg', alt: 'Leah working with teammates at Bloomberg', position: '35% 40%' },
   { x: 23, y: 68, w: 15, big: 'java', line: 'girls who code', sub: 'i taught it weekly', color: 'lilac', go: '#board' },
   { x: 144, y: 69, w: 15, big: '', line: 'poster person', sub: 'made in adobe', color: 'butter', sticker: '/stickers/adobesticker.png', go: 'design' },
-  { x: 47, y: 67, w: 14, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
+  { x: 50, y: 67, w: 14, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
+  { x: 165, y: 80, w: 14, big: '', line: 'construction specialties', sub: 'ai engineer intern', color: 'cream', sticker: '/logos/cs.png', go: '#board' },
+  { x: 197, y: 81, w: 13, big: '', line: "macy's", sub: 'ai + data co-op', color: 'cream', sticker: '/logos/macys.png', go: '#board' },
   { x: 106, y: 68, w: 16, big: 'hi!', line: 'come say it', sub: 'i answer emails', color: 'matcha', go: '#say-hi' },
 ];
 
@@ -161,6 +163,7 @@ export type BoardCard = {
   color?: Tone;
   photo?: { src: string; alt: string; position?: string };
   link?: { label: string; href: string };
+  logo?: string;
 };
 
 export const FEATURE: BoardCard = {
@@ -176,6 +179,7 @@ export const BOARD: BoardCard[] = [
   {
     id: 'help-desk',
     where: 'Rutgers IT',
+    logo: '/logos/rutgers.png',
     when: '2024 to now',
     headline: 'I lead a help desk of 200 consultants',
     photo: { src: '/oitTeam.jpg', alt: 'Leah with the Rutgers IT help desk team', position: '62% center' },
@@ -183,6 +187,7 @@ export const BOARD: BoardCard[] = [
   {
     id: 'macys',
     where: "Macy's",
+    logo: '/logos/macys.png',
     when: '2026 to now',
     headline: 'My chatbot turned 4-minute lookups into 60 seconds',
     photo: { src: '/macys.jpg', alt: "Leah at Macy's tech office", position: 'center 75%' },
@@ -210,15 +215,17 @@ export const BOARD: BoardCard[] = [
     color: 'berry',
   },
   {
-    id: 'startup-grind',
-    where: 'San Francisco',
-    when: '2024 and 2025',
-    headline: 'I went to Startup Grind twice',
-    photo: { src: '/startupGrind2024.jpg', alt: 'Leah at Startup Grind 2024' },
+    id: 'cs',
+    where: 'Construction Specialties',
+    logo: '/logos/cs.png',
+    when: '2025 to 2026',
+    headline: 'I came as an AI engineer intern and stayed for a co-op',
+    color: 'sky',
   },
   {
     id: 'rutgers',
     where: 'Rutgers University',
+    logo: '/logos/rutgers.png',
     when: 'May 2027',
     headline: 'I graduate with computer science and business analytics',
     color: 'matcha',
