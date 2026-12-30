@@ -352,12 +352,14 @@
 }
 .grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.55rem;
   margin-top: 0.7rem;
 }
 .cell {
-  aspect-ratio: 1.32;
+  height: 4.3rem;
+  min-width: 0;
+  box-sizing: border-box;
   border: 0.14rem dashed #2b2a2666;
   border-radius: 0.6rem;
   display: grid;
@@ -535,13 +537,14 @@
   justify-content: center;
   gap: 0.25rem;
   text-align: center;
-  font-size: 0.72rem;
-  padding: 0.35rem;
+  font-size: 0.6rem;
+  padding: 0.25rem 0.2rem;
+  gap: 0.15rem;
   grid-row: span 1;
 }
 .qr {
-  width: 4.2rem;
-  height: 4.2rem;
+  width: 2.7rem;
+  height: 2.7rem;
   display: block;
   border-radius: 0.2rem;
 }
