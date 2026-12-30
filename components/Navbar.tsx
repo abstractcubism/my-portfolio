@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { FaLinkedin, FaGithub, FaBars, FaTimes } from 'react-icons/fa';
+import NavDock from '@/components/NavDock';
 import PhoneBar from '@/components/phone/PhoneBar';
 
 type NavLink = {
@@ -43,11 +44,39 @@ export default function Navbar() {
   const [secretParticles, setSecretParticles] = useState<SecretParticle[]>([]);
   const hideSecretTimeoutRef = useRef<number | null>(null);
 
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [docked, setDocked] = useState(false);
+  const [held, setHeld] = useState(false);
+
+  // Same query as the `desktop:` variant in globals.css. Phones keep the top bar.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const mq = window.matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const y = window.scrollY;
+      setScrolled(y > 1.5 * rem);
+      // a little hysteresis so the nav doesn't flicker at the threshold
+      setDocked((was) => (was ? y > 1 * rem : y > 3 * rem));
+      // The homepage photo fly-through asks the dock to wait until it's done.
+      const hold = Number(document.documentElement.dataset.navHold) || 0;
+      setHeld(y < hold);
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Top bar leaves as soon as you scroll; the dock drops in unless something holds it.
+  // These pages have no top bar at all, just the stickers (globals.css hides the bar before this runs).
+  const hideTop = isDesktop && (docked || ['/projects', '/about', '/resume'].includes(pathname));
+  const showDock = hideTop && !held;
 
   useEffect(() => {
     router.prefetch('/');
@@ -127,9 +156,15 @@ export default function Navbar() {
     <div className="desktop:hidden">
       <PhoneBar />
     </div>
+    <NavDock visible={showDock} />
     <nav
-      className="fixed top-0 left-0 hidden w-full z-50 transition-all duration-500 desktop:block"
+      data-topbar
+      aria-hidden={hideTop || undefined}
+      inert={hideTop || undefined}
+      className="fixed top-0 left-0 hidden w-full z-50 transition-[transform,opacity,background,box-shadow] duration-300 ease-out desktop:block"
       style={{
+        transform: hideTop ? 'translateY(-110%)' : 'translateY(0)',
+        opacity: hideTop ? 0 : 1,
         background: scrolled
           ? 'color-mix(in oklch, var(--background) 55%, transparent)'
           : 'color-mix(in oklch, var(--background) 75%, transparent)',

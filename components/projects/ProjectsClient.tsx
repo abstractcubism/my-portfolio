@@ -1,485 +1,309 @@
 'use client';
 
-import { useRef } from 'react';
+import { Bagel_Fat_One } from 'next/font/google';
 import Image from 'next/image';
-import { useGSAP } from '@gsap/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FaExternalLinkAlt, FaGithub, FaLock, FaChevronDown } from 'react-icons/fa';
+import { Draggable } from 'gsap/Draggable';
+import { useGSAP } from '@gsap/react';
 import FooterBottom from '@/components/FooterBottom';
-import { PROJECTS } from '@/lib/projects';
-import ProjectDemo from './ProjectDemo';
+import { POURED } from '@/components/MatchaPour';
+import { PRINTS } from '@/lib/projects';
+import ProjectSection from './ProjectSection';
+import MoreBrewing from './MoreBrewing';
+import s from './projects.module.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(Draggable, useGSAP);
 
-function CharReveal({ text, className }: { text: string; className?: string }) {
-  return (
-    <span className={className} aria-label={text}>
-      {text.split('').map((char, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          style={{
-            display: 'inline-block',
-            overflow: 'hidden',
-            verticalAlign: 'bottom',
-            paddingTop: '0.18em',
-            paddingBottom: '0.22em',
-            paddingLeft: '0.08em',
-            paddingRight: '0.12em',
-            marginLeft: '-0.04em',
-            marginRight: '-0.04em',
-          }}
-        >
-          <span className="char-inner" style={{ display: 'inline-block' }}>
-            {char === ' ' ? ' ' : char}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
+const chunky = Bagel_Fat_One({ subsets: ['latin'], weight: '400', display: 'swap' });
 
+const TITLE = 'projects';
+// each letter's resting wobble
+const WOBBLE_Y = [4, -5, 3, -3, 6, -4, 2, -5];
+const WOBBLE_R = [-4, 3, -3, 5, -3, 4, -5, 4];
+
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** where a print rests, by how deep it is in the pile */
+const pose = (depth: number) =>
+  depth === 0
+    ? { x: 0, y: 0, rotation: -0.8 }
+    : { x: (depth % 2 ? 1 : -1) * (4 + depth * 4), y: depth * 3, rotation: (depth % 2 ? 1 : -1) * (1.2 + depth * 0.65) };
+
+/** how long a print stays on top before the pile turns itself */
+const REST_S = 3.6;
+/** the first turn comes right after the prints land */
+const FIRST_S = 1.5;
+/** a mouse resting on the pile only holds it this long */
+const STILL_MS = 2500;
+/** and how long it is left alone after someone touches it */
+const TOUCHED_S = 7;
+
+/** Projects as a pile of prints that turns slowly on its own, or by drag, click or list. */
 export default function ProjectsClient() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const order = useRef(PRINTS.map((_, i) => i));
+  const pile = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState(0);
+  const project = PRINTS[top];
+  const [paused, setPaused] = useState(false);
+  const timer = useRef<gsap.core.Tween | null>(null);
+  const holds = useRef({ hover: false, focus: false, away: false, paused: false });
 
-  useGSAP(
+  const prints = () => gsap.utils.toArray<HTMLElement>('[data-print]', root.current);
+  const letters = () => gsap.utils.toArray<HTMLElement>('[data-letter]', root.current);
+
+  /** slide every print (except one mid-flight) to its place in the pile */
+  const settle = useCallback((skip = -1, duration = 0.5) => {
+    const els = prints();
+    order.current.forEach((k, depth) => {
+      if (k === skip) return;
+      gsap.set(els[k], { zIndex: 20 - depth });
+      gsap.to(els[k], { ...pose(depth), duration: reduced() ? 0 : duration, ease: 'power3.out', overwrite: true });
+    });
+  }, []);
+
+  const hop = useCallback((dir: number, slow = false) => {
+    const all = letters();
+    (dir < 0 ? [...all].reverse() : all).forEach((el, n) => {
+      const i = all.indexOf(el);
+      gsap.killTweensOf(el);
+      gsap
+        .timeline({ delay: n * (slow ? 0.06 : 0.025) })
+        .to(el, { yPercent: WOBBLE_Y[i] - 11, rotation: WOBBLE_R[i] + dir * 6, y: 0, opacity: 1, duration: slow ? 0.24 : 0.14, ease: 'power2.out' })
+        .to(el, { yPercent: WOBBLE_Y[i], rotation: WOBBLE_R[i], duration: slow ? 0.8 : 0.55, ease: 'back.out(3)' });
+    });
+  }, []);
+
+  /** (re)start the countdown to the next turn, unless something is holding the pile still */
+  const wait = useCallback((seconds: number) => {
+    timer.current?.kill();
+    timer.current = null;
+    if (reduced() || Object.values(holds.current).some(Boolean)) return;
+    timer.current = gsap.delayedCall(seconds, () => turn.current());
+  }, []);
+
+  /** slide a print clear of the pile, then tuck it in at its new depth */
+  const fling = useCallback((k: number, dir: number, slow = false) => {
+    setTop(order.current[0]);
+    if (reduced()) return settle();
+    const el = prints()[k];
+    const depth = order.current.indexOf(k);
+    const out = slow ? 1.1 : 0.32;
+    const back = slow ? 1.2 : 0.55;
+    hop(dir, slow);
+    if (depth) gsap.set(el, { zIndex: 40 });
+    gsap
+      .timeline({ defaults: { overwrite: 'auto' } })
+      .to(el, { x: dir * el.offsetWidth * 1.04, y: -18, rotation: dir * 9, duration: out, ease: slow ? 'sine.inOut' : 'power2.out' })
+      // only change places once it is clear of the others, so nothing pops
+      .set(el, { zIndex: depth ? 20 - depth : 40 })
+      .to(el, { ...pose(depth), duration: back, ease: slow ? 'sine.inOut' : 'power2.inOut' });
+    settle(k, slow ? 1.9 : 0.6);
+    wait(slow ? REST_S + out + back : TOUCHED_S);
+  }, [hop, settle, wait]);
+
+  const next = useCallback((dir = 1, slow = false) => {
+    const k = order.current[0];
+    order.current = [...order.current.slice(1), k];
+    fling(k, dir, slow);
+  }, [fling]);
+
+  const pick = useCallback((k: number) => {
+    if (k === order.current[0]) return;
+    order.current = [k, ...order.current.filter((x) => x !== k)];
+    fling(k, 1);
+  }, [fling]);
+
+  const turn = useRef(() => {});
+  useEffect(() => {
+    turn.current = () => next(1, true);
+  }, [next]);
+
+  const hold = useCallback((why: keyof typeof holds.current, on: boolean) => {
+    if (holds.current[why] === on) return;
+    holds.current[why] = on;
+    wait(why === 'paused' ? 0.6 : FIRST_S);
+  }, [wait]);
+
+  // a moving mouse holds the pile; one that was simply left there doesn't
+  const still = useRef(0);
+  const onMouse = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    hold('hover', true);
+    window.clearTimeout(still.current);
+    still.current = window.setTimeout(() => hold('hover', false), STILL_MS);
+  };
+  const offMouse = () => {
+    window.clearTimeout(still.current);
+    hold('hover', false);
+  };
+
+  // turn only while the pile is on screen and the tab is open
+  useEffect(() => {
+    let seen = true;
+    const update = () => hold('away', !seen || document.hidden);
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      update();
+    }, { threshold: 0.35 });
+    io.observe(pile.current!);
+    document.addEventListener('visibilitychange', update);
+    wait(FIRST_S);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', update);
+      timer.current?.kill();
+    };
+  }, [hold, wait]);
+
+  const { contextSafe } = useGSAP(
     () => {
-      const root = containerRef.current!;
+      settle(-1, 0);
+      const all = letters();
+      gsap.set(all, { yPercent: (i: number) => WOBBLE_Y[i], rotation: (i: number) => WOBBLE_R[i] });
+      if (!reduced()) deal();
 
-      // ── Hero ─────────────────────────────────────────────────────────
-      gsap.fromTo(
-        root.querySelectorAll('.hero-title .char-inner'),
-        { yPercent: 115 },
-        { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.025, delay: 0.05 }
-      );
-      gsap.fromTo(
-        root.querySelectorAll('.hero-fade'),
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, delay: 0.28 }
-      );
-      gsap.fromTo('.scroll-hint', { opacity: 0 }, { opacity: 1, duration: 0.5, delay: 0.6 });
-      gsap.to('.scroll-hint', {
-        y: 8, repeat: -1, yoyo: true, duration: 1, ease: 'sine.inOut', delay: 1.2,
-      });
-
-      // ── Per-section ───────────────────────────────────────────────────
-      root.querySelectorAll<HTMLElement>('.project-section').forEach((section) => {
-        const ghostNum  = section.querySelector('.ghost-num');
-        const chars     = section.querySelectorAll('.proj-title .char-inner');
-        const numLabel  = section.querySelector('.proj-num-label');
-        const rule      = section.querySelector('.proj-rule');
-        const desc      = section.querySelector('.proj-desc');
-        const details   = section.querySelector('.proj-details');
-        const tags      = section.querySelectorAll('.proj-tag');
-        const links     = section.querySelector('.proj-links');
-        const mediaWrap = section.querySelector('.media-wrap');
-        const mediaReveal = section.querySelector('.media-reveal');
-
-        // Ghost number parallax — independent, scrubbed
-        if (ghostNum) {
-          gsap.to(ghostNum, {
-            y: -120,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 2.5,
-            },
-          });
-        }
-
-        // Everything else fires together in one timeline
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 82%',
-            toggleActions: 'play none none none',
+      const drags = prints().map((el, k) => {
+        let lastX = 0;
+        let lastT = 0;
+        let speed = 0;
+        return Draggable.create(el, {
+          type: 'x,y',
+          zIndexBoost: false,
+          allowNativeTouchScrolling: true,
+          minimumMovement: 5,
+          onPress() {
+            if (k !== order.current[0]) return this.endDrag(this.pointerEvent);
+            gsap.killTweensOf(el);
+            gsap.set(el, { zIndex: 40 });
+            timer.current?.kill();
           },
-        });
-
-        tl
-          // Media panel slides up and fades in
-          .fromTo(mediaWrap,
-            { y: 48, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' },
-            0
-          )
-          // Wipe overlay peels away from right → reveals media
-          .fromTo(mediaReveal,
-            { scaleX: 1 },
-            { scaleX: 0, duration: 1.2, ease: 'expo.inOut', transformOrigin: 'right center' },
-            0.25
-          )
-          // Number label slides in
-          .fromTo(numLabel,
-            { opacity: 0, x: -18 },
-            { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' },
-            0
-          )
-          // Title — char mask-reveal
-          .fromTo(chars,
-            { yPercent: 115 },
-            { yPercent: 0, duration: 0.85, ease: 'power4.out', stagger: 0.022 },
-            0.14
-          )
-          // Rule draws left → right
-          .fromTo(rule,
-            { scaleX: 0 },
-            { scaleX: 1, duration: 0.75, ease: 'power3.inOut', transformOrigin: 'left center' },
-            0.52
-          )
-          // Description fades up
-          .fromTo(desc,
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
-            0.6
-          )
-          // Details fades up
-          .fromTo(details,
-            { y: 22, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
-            0.7
-          )
-          // Tags pop in with stagger
-          .fromTo(tags,
-            { y: 12, opacity: 0, scale: 0.82 },
-            { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', stagger: 0.055 },
-            0.76
-          )
-          // Links fade
-          .fromTo(links ?? [],
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out' },
-            0.96
-          );
+          onDragStart() {
+            lastX = this.x;
+            lastT = performance.now();
+            speed = 0;
+          },
+          onDrag() {
+            const now = performance.now();
+            if (now > lastT) speed = 0.6 * speed + (0.4 * (this.x - lastX)) / (now - lastT);
+            lastX = this.x;
+            lastT = now;
+            gsap.set(el, { rotation: -0.8 + this.x * 0.035 });
+          },
+          onDragEnd() {
+            if (Math.abs(this.x) > 90 || Math.abs(speed) > 0.6) next(Math.sign(this.x) || 1);
+            else {
+              settle();
+              wait(TOUCHED_S);
+            }
+          },
+          onClick: () => next(1),
+        })[0];
       });
+      return () => drags.forEach((d) => d.kill());
     },
-    { scope: containerRef }
+    { scope: root }
   );
 
+  /** prints drop onto the page and the title pops up */
+  function deal() {
+    gsap.fromTo(prints(), { y: () => -window.innerHeight, opacity: 1 }, { y: (k: number) => pose(order.current.indexOf(k)).y, duration: 0.55, delay: 0.05, ease: 'power3.out', stagger: { each: 0.05, from: 'end' }, overwrite: 'auto' });
+    gsap.fromTo(letters(), { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.025 });
+  }
+
+  // clicking "projects" while already here pours again and re-deals the pile
+  useEffect(() => {
+    const again = contextSafe(deal);
+    window.addEventListener(POURED, again);
+    return () => window.removeEventListener(POURED, again);
+  });
+
+  // only the print on top plays
+  useEffect(() => {
+    root.current?.querySelectorAll<HTMLVideoElement>('[data-print] video').forEach((v, k) => {
+      if (k === top && !reduced()) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [top]);
+
   return (
-    <div ref={containerRef} id="projects-page">
-      <main className="text-[var(--foreground)]">
+    <div ref={root} id="projects-page" className={s.page}>
+      <main>
+        <section className={s.hero}>
+          <h1 className={`${s.title} ${chunky.className}`} aria-label={TITLE}>
+            {[...TITLE].map((c, i) => (
+              <span key={i} data-letter aria-hidden="true">{c}</span>
+            ))}
+          </h1>
 
-        {/* ── Hero ──────────────────────────────────────────────────────── */}
-        <section id="hero" className="relative flex flex-col justify-center min-h-[65vh] border-b border-[var(--border)] px-8 md:px-20 pt-32 pb-20">
-          {/* Ambient glow */}
-          <div
-            className="pointer-events-none absolute -top-40 -left-24 w-[65vw] h-[65vw] rounded-full opacity-25 blur-[130px]"
-            style={{
-              background:
-                'radial-gradient(circle, color-mix(in oklch, var(--color-accent) 22%, transparent) 0%, transparent 70%)',
-            }}
-          />
-
-          <div className="relative z-[10] mx-auto w-full max-w-7xl space-y-8">
-            <p
-              className="hero-fade font-mono text-xs tracking-widest uppercase text-[var(--muted-foreground)]"
-              style={{ opacity: 0 }}
-            >
-            </p>
-
-            <h1
-              className="hero-title"
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontStyle: 'italic',
-                fontSize: 'clamp(5rem, 14vw, 11rem)',
-                lineHeight: 0.8,
-                letterSpacing: '-0.05em',
-              }}
-            >
-              <CharReveal text="Projects" />
-            </h1>
-
-            <div className="flex items-end justify-between gap-8 pt-2">
-              <p
-                className="hero-fade max-w-sm text-[var(--muted-foreground)] text-sm leading-relaxed"
-                style={{ opacity: 0 }}
-              >
-                just some things I&apos;ve built :)
-              </p>
-              <div className="scroll-hint flex flex-col items-center gap-1.5 text-[var(--muted-foreground)] shrink-0 opacity-0">
-                <span className="font-mono text-[0.5625rem] tracking-widest uppercase">scroll</span>
-                <FaChevronDown className="w-3 h-3" />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section aria-label="reroot demo" className="hidden border-b border-[var(--border)] desktop:block">
-          <ProjectDemo />
-        </section>
-
-        {/* ── Project sections ──────────────────────────────────────────── */}
-        {PROJECTS.map((project, i) => (
-          <section
-            key={project.number}
-            id={`project-${project.number}`}
-            className="project-section relative z-[7] overflow-hidden border-b border-[var(--border)] bg-[var(--background)] px-8 md:px-20 py-28 md:py-40"
-          >
-            {/* Massive ghost number — parallaxes upward on scroll */}
-            <div
-              className="ghost-num pointer-events-none absolute select-none text-[var(--color-accent)]"
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontStyle: 'italic',
-                fontSize: 'clamp(16rem, 46vw, 54rem)',
-                lineHeight: 0.75,
-                opacity: 0.07,
-                letterSpacing: '-0.06em',
-                ...(i % 2 === 0 ? { right: '-5vw' } : { left: '-5vw' }),
-                top: '8%',
-              }}
-            >
-              {+project.number}
-            </div>
-
-            <div className="relative mx-auto max-w-7xl grid gap-14 lg:gap-24 lg:grid-cols-2 items-center">
-
-              {/* ── Content ── */}
-              <div className={`space-y-7 ${i % 2 === 1 ? 'lg:order-2' : 'lg:order-1'}`}>
-
-                {/* Number + private badge */}
-                <div className="proj-num-label flex items-center gap-3" style={{ opacity: 0 }}>
-                  <span
-                    className="font-mono text-xs tracking-widest"
-                    style={{ color: 'var(--color-accent)' }}
-                  >
-                    {project.number}
-                  </span>
-                  {project.private && (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[0.625rem] text-[var(--muted-foreground)] border border-[var(--border)] rounded-full px-2.5 py-0.5">
-                      <FaLock className="w-2.5 h-2.5" /> private
-                    </span>
-                  )}
+          <div className={s.row} onPointerMove={onMouse} onPointerLeave={offMouse} onFocus={(e) => hold('focus', e.target.matches(':focus-visible'))} onBlur={() => hold('focus', false)}>
+            <div>
+              <div key={top} className={s.now}>
+                <p>{project.blurb}</p>
+                <small>{project.tags.join(', ')}</small>
+                <div className={s.links}>
+                  {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">See the code</a>}
+                  <a href={`#project-${project.number}`}>Read more</a>
                 </div>
+              </div>
+              <ul className={s.list}>
+                {PRINTS.map((p, k) => (
+                  <li key={p.number}>
+                    <button type="button" onClick={() => pick(k)} aria-current={k === top || undefined} className={`${s.item} ${k === top ? s.on : ''}`}>
+                      <span className={s.thumb}><Image src={p.clip!.poster} alt="" width={134} height={84} /></span>
+                      <span><strong>{p.title}</strong><small>{p.kicker}</small></span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-                {/* Title */}
-                <h2
-                  className="proj-title"
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontStyle: 'italic',
-                    fontSize: 'clamp(2.6rem, 5vw, 4.2rem)',
-                    lineHeight: 0.9,
-                    letterSpacing: '-0.03em',
+            <div ref={pile} className={s.pile}>
+              {PRINTS.map((p, k) => (
+                <div key={p.number} data-print aria-hidden={k !== top} className={s.print} style={{ zIndex: 20 - k }}>
+                  <div className={s.media}>
+                    <video src={p.clip!.src} poster={p.clip!.poster} muted loop playsInline preload={k === top ? 'auto' : 'metadata'} aria-label={`${p.title} clip`} />
+                  </div>
+                  <div className={s.label}>
+                    <div><span>{p.kicker}</span><b>{p.title}</b></div>
+                    <i aria-hidden="true">→</i>
+                  </div>
+                </div>
+              ))}
+              <p className={s.hint}>
+                Drag or click to flip through
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPaused(!paused);
+                    hold('paused', !paused);
                   }}
                 >
-                  <CharReveal text={project.title} />
-                </h2>
-
-                {/* Drawn rule */}
-                <div
-                  className="proj-rule h-px bg-[var(--border)]"
-                  style={{ transform: 'scaleX(0)', transformOrigin: 'left center' }}
-                />
-
-                {/* Description */}
-                <p
-                  className="proj-desc leading-relaxed"
-                  style={{ opacity: 0, fontWeight: 300, letterSpacing: '0.01em', color: 'var(--color-accent)' }}
-                >
-                  {project.description}
-                </p>
-
-                {/* Details */}
-                <p
-                  className="proj-details text-sm leading-relaxed"
-                  style={{ opacity: 0, fontWeight: 300, letterSpacing: '0.01em' }}
-                >
-                  {project.details}
-                </p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="proj-tag font-mono text-[0.6875rem] border rounded-full px-3 py-1"
-                      style={{
-                        color: 'var(--color-accent)',
-                        borderColor: 'var(--color-accent-muted)',
-                        opacity: 0,
-                      }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Links */}
-                {(project.github || project.live) && (
-                  <div className="proj-links flex items-center gap-5" style={{ opacity: 0 }}>
-                    {project.github && (
-                      <a
-                        href={project.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
-                      >
-                        <FaGithub className="w-4 h-4" /> GitHub
-                      </a>
-                    )}
-                    {project.live && (
-                      <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 font-mono text-xs text-[var(--muted-foreground)] hover:text-[var(--color-accent)] transition-colors"
-                      >
-                        <FaExternalLinkAlt className="w-3.5 h-3.5" /> Live site
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* ── Media panel ── */}
-              <div
-                className={`media-wrap ${i % 2 === 1 ? 'lg:order-1' : 'lg:order-2'}`}
-                style={{ opacity: 0 }}
-              >
-                <div
-                  className="relative overflow-hidden rounded-2xl border border-[var(--border)]"
-                  style={{ aspectRatio: '16 / 9' }}
-                >
-                  {/* Actual media */}
-                  {project.video ? (
-                    <video
-                      src={project.video}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="none"
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  ) : project.images?.[0] ? (
-                    <Image
-                      src={project.images[0]}
-                      alt={project.title}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : project.comingSoon ? (
-                    /* ── Coming soon: terminal mockup (matches LoadAnimation style) ── */
-                    <div className="absolute inset-0 flex flex-col bg-[var(--background)]">
-                      {/* Title bar — identical to LoadAnimation */}
-                      <div
-                        className="flex items-center gap-2 px-4 h-9 border-b border-[var(--border)] shrink-0"
-                        style={{ background: 'oklch(0.93 0.016 85)' }}
-                      >
-                        <span className="w-3 h-3 rounded-full bg-[#FF5F57]" />
-                        <span className="w-3 h-3 rounded-full bg-[#FEBC2E]" />
-                        <span className="w-3 h-3 rounded-full bg-[#28C840]" />
-                        <span className="ml-auto font-mono text-xs text-[var(--muted-foreground)] tracking-wide">
-                          leah@portfolio ~
-                        </span>
-                      </div>
-                      {/* Terminal body */}
-                      <div className="flex-1 px-5 py-5 font-mono text-[0.8125rem] leading-6 bg-[var(--background)]">
-                        {[
-                          '* context loaded',
-                          '* dependencies resolved',
-                          '* vibes immaculate',
-                        ].map((line, i) => (
-                          <div key={i} style={{ color: 'var(--muted-foreground)' }}>{line}</div>
-                        ))}
-                        <div className="flex items-center" style={{ color: 'var(--foreground)' }}>
-                          <span>* cooking something up...</span>
-                          <span
-                            className="inline-block ml-px animate-pulse"
-                            style={{ width: 7, height: 14, background: 'var(--color-accent)' }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    /* ── Placeholder: browser-chrome mockup ── */
-                    <div className="absolute inset-0 flex flex-col bg-[var(--background)]">
-                      {/* Chrome bar */}
-                      <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border)] shrink-0">
-                        <div className="flex items-center gap-1.5">
-                          {[0, 1, 2].map((d) => (
-                            <div
-                              key={d}
-                              className="w-2.5 h-2.5 rounded-full"
-                              style={{ background: 'var(--border)' }}
-                            />
-                          ))}
-                        </div>
-                        <div
-                          className="flex-1 h-4 rounded-full mx-4 opacity-30"
-                          style={{ background: 'var(--border)' }}
-                        />
-                      </div>
-
-                      {/* Body */}
-                      <div className="flex-1 relative flex items-center justify-center overflow-hidden">
-                        {/* Dot grid */}
-                        <div
-                          className="absolute inset-0"
-                          style={{
-                            backgroundImage:
-                              'radial-gradient(circle, color-mix(in oklch, var(--foreground) 12%, transparent) 1px, transparent 1px)',
-                            backgroundSize: '28px 28px',
-                            opacity: 0.4,
-                          }}
-                        />
-                        {/* Project name watermark */}
-                        <div className="relative text-center select-none px-8 space-y-3">
-                          <p
-                            style={{
-                              fontFamily: 'var(--font-display)',
-                              fontStyle: 'italic',
-                              fontSize: 'clamp(1.6rem, 4.5vw, 3.5rem)',
-                              lineHeight: 1,
-                              letterSpacing: '-0.04em',
-                              color: 'var(--foreground)',
-                              opacity: 0.07,
-                            }}
-                          >
-                            {project.title}
-                          </p>
-                          <p
-                            className="font-mono text-[0.5625rem] tracking-widest uppercase"
-                            style={{ color: 'var(--muted-foreground)', opacity: 0.4 }}
-                          >
-                            demo · preview
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Wipe-reveal overlay — GSAP peels this from right to left */}
-                  <div
-                    className="media-reveal absolute inset-0"
-                    style={{
-                      background: 'var(--background)',
-                      transformOrigin: 'right center',
-                    }}
-                  />
-                </div>
-
-                {/* Caption below media */}
-                <p className="mt-3 font-mono text-[0.625rem] tracking-widest uppercase text-[var(--muted-foreground)] opacity-40 text-right">
-                  {project.video ? 'demo' : project.images?.[0] ? 'screenshot' : 'preview pending'}
-                </p>
-              </div>
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+              </p>
             </div>
-          </section>
-        ))}
-      </main>
+          </div>
+          <a
+            href={`#project-${PRINTS[0].number}`}
+            className={s.down}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(`project-${PRINTS[0].number}`)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+            }}
+          >
+            Scroll
+            <i aria-hidden="true">↓</i>
+          </a>
+        </section>
 
-      <footer className="relative z-[5] px-8 md:px-20 pb-14 pt-20 bg-[var(--background)]">
-        <div className="mx-auto max-w-7xl">
-          <FooterBottom />
-        </div>
-      </footer>
+        {PRINTS.map((p, i) => (
+          <ProjectSection key={p.number} project={p} index={i} font={chunky.className} />
+        ))}
+        <MoreBrewing font={chunky.className} />
+      </main>
+      <footer className={s.foot}><FooterBottom /></footer>
     </div>
   );
 }

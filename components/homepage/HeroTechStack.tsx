@@ -10,6 +10,7 @@ import {
 import { FaJava } from 'react-icons/fa';
 import { IconType } from 'react-icons';
 import { Gravity, GravityRef, MatterBody } from './Gravity';
+import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
 
 type Pill = {
   name: string;
@@ -73,10 +74,13 @@ export default function HeroTechStack({ children }: { children?: React.ReactNode
 
   useEffect(() => {
     const mq = window.matchMedia(PHYSICS_QUERY);
-    const update = () => setPhysics(mq.matches);
+    // desktop gets the café pantry (SkillsPantry) instead, so no physics there
+    const desk = window.matchMedia(DESKTOP_LAYOUT_QUERY);
+    const update = () => setPhysics(mq.matches && !desk.matches);
     update();
     mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    desk.addEventListener('change', update);
+    return () => { mq.removeEventListener('change', update); desk.removeEventListener('change', update); };
   }, []);
 
   // Start physics only when the user scrolls the section into view

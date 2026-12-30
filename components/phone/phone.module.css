@@ -637,14 +637,11 @@
 }
 .sheetPage {
   position: relative;
-  display: block;
   height: 100%;
-  background: #fff;
-  border: 0.1rem solid #2b2a2630;
-  box-shadow: 0 0.15rem 0.4rem #0002;
-  overflow: hidden;
+  container-type: size;
 }
 .zoom {
+  pointer-events: none;
   position: absolute;
   right: 0.5rem;
   bottom: 0.5rem;

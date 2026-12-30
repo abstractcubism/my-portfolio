@@ -6,7 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { motion, useReducedMotion } from 'motion/react';
-import { EDUCATION, EXPERIENCE } from '@/lib/aboutHistory';
+import { EDUCATION, EXPERIENCE } from '@/lib/timeline';
 import WipeReveal from '@/components/WipeReveal';
 
 /** fade-up variant for an education row's parts */
@@ -117,16 +117,16 @@ export default function DesktopAboutHistory() {
 
           {/* Timeline track */}
           <div ref={trackRef} className="relative pl-10">
-            <span aria-hidden className="absolute bottom-2 left-[5px] top-2 w-px bg-[var(--border)]" />
+            <span aria-hidden className="absolute bottom-2 left-[0.3125rem] top-2 w-px bg-[var(--border)]" />
             <span
               aria-hidden
               data-tl-progress
-              className="absolute bottom-2 left-[5px] top-2 w-px origin-top bg-[var(--color-accent)]"
+              className="absolute bottom-2 left-[0.3125rem] top-2 w-px origin-top bg-[var(--color-accent)]"
             />
-            <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[11px]">
+            <span aria-hidden className="absolute bottom-2 left-0 top-2 w-[0.6875rem]">
               <span
                 data-tl-tip
-                className="absolute left-1/2 top-full h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-accent)] shadow-[0_0_0_5px_var(--color-accent-subtle)]"
+                className="absolute left-1/2 top-full h-[0.6875rem] w-[0.6875rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-accent)] shadow-[0_0_0_5px_var(--color-accent-subtle)]"
               />
             </span>
 
@@ -135,7 +135,7 @@ export default function DesktopAboutHistory() {
                 <span
                   data-tl-node
                   aria-hidden
-                  className="absolute -left-10 top-1 h-[11px] w-[11px] rounded-full border-2 border-[var(--color-accent)] bg-[var(--color-accent)]"
+                  className="absolute -left-10 top-1 h-[0.6875rem] w-[0.6875rem] rounded-full border-2 border-[var(--color-accent)] bg-[var(--color-accent)]"
                 />
                 <p data-tl-rest className="mb-1 font-mono text-xs tracking-wide text-[var(--muted-foreground)]">
                   {item.date}

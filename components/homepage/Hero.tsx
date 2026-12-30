@@ -1,21 +1,13 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
 import BadgeHero from './BadgeHero';
 import HeroCafe from './HeroCafe';
 import MachineScreen from './MachineScreen';
-
-const AsciiCube = dynamic(() => import('./AsciiCube'), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="h-[22rem] w-[22rem] rounded-full border border-[var(--border)] bg-[var(--color-accent-subtle)]/50 blur-[2px]"
-    />
-  ),
-});
+import NeonSign from '@/components/night/NeonSign';
+import StringLights from '@/components/night/StringLights';
+import PullChain from '@/components/night/PullChain';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -89,28 +81,17 @@ export default function Hero() {
     <>
     <section
       id="hero"
-      className="relative h-svh w-full desktop:mt-16 desktop:h-[calc(100svh-4rem)] overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
+      className="relative h-svh w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:mt-16 desktop:h-[calc(100svh-4rem)] desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
-      {/* Paper texture overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/></filter><rect width='256' height='256' filter='url(%23p)'/></svg>")`,
-          backgroundSize: '256px 256px',
-          opacity: 0.072,
-          zIndex: 1,
-        }}
-      />
-
-      {/* ASCII Cube — hidden on mobile so text has room */}
-      <div className="hidden md:flex desktop:lg:hidden absolute right-0 top-0 h-full w-[65%] items-center justify-center overflow-hidden z-[6]">
-        <AsciiCube />
-      </div>
-
 
       {/* the leah café (lg+): order rail, espresso machine, pastry case */}
       <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
+      <div className="hidden desktop:lg:block">
+        <StringLights className="left-[62vw] right-[4vw] top-[3vh] z-[9] h-[4vh]" bulbs={13} sag={0.7} swags={2} />
+        <NeonSign className="left-[23vw] top-[31vh] z-[9]" />
+      </div>
+      {/* the light switch: a pull chain on HeroCafe's low lamp (left 45vw - 1.9rem, cord 16vh), above the shade */}
+      <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: 'calc(45vw + 1.3rem)', top: 'calc(16vh + 2.4rem)' }} />
 
       {/* phones + tablets: the swinging staff badge */}
       <div className="desktop:hidden">
@@ -123,12 +104,13 @@ export default function Hero() {
         <div
           className="relative z-10 flex flex-col justify-center h-full md:max-w-[42vw] desktop:lg:pointer-events-auto desktop:lg:h-auto desktop:lg:max-w-[min(34vw,34rem)] desktop:lg:justify-start desktop:lg:pt-[9vh]"
         >
-          <p className="text-base md:text-lg text-[var(--muted-foreground)]  tracking-wide">
+          <p data-hero-copy className="text-base md:text-lg text-[var(--muted-foreground)]  tracking-wide">
             hi, i&apos;m
           </p>
 
           <h1
-            className="mb-6 text-[clamp(5rem,9vw,10rem)] font-bold leading-none desktop:lg:mb-4 desktop:lg:text-[clamp(5rem,min(9vw,19vh),11rem)]"
+            data-hero-name
+            className="mb-6 text-[clamp(5rem,9vw,10rem)] font-bold leading-none desktop:lg:mb-4 desktop:lg:text-[clamp(5rem,min(9vw,19vh,calc((80vh-5.4rem)*0.204)),11rem)]"
             style={{
               fontFamily: 'var(--font-display)',
               fontStyle: 'italic',
@@ -147,7 +129,7 @@ export default function Hero() {
             ))}
           </h1>
 
-          <h2 className="text-xl md:text-2xl text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
+          <h2 data-hero-copy className="text-xl md:text-2xl text-[var(--muted-foreground)] flex flex-wrap items-center gap-x-2">
             <span>your next</span>
             {reduceMotion ? (
               <span>software engineer.</span>

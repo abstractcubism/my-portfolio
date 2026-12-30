@@ -5,19 +5,9 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
+import { PHONE_TIMELINE } from '@/lib/timeline';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const ITEMS = [
-  { period: 'Jun 2023',   role: 'CS & Eng Academy',   org: 'Voorhees HS',  edu: true  },
-  { period: 'May 2024',  role: 'IT Head Supervisor',  org: 'Rutgers OIT',  edu: false },
-  { period: 'Jun 2025',   role: 'AI Engineer Intern',  org: 'Construction Specialties',          edu: false },
-  { period: 'Oct 2025',  role: 'AI Technician Co-Op', org: 'Construction Specialties',          edu: false },
-  { period: 'Mar 2026',  role: 'Full Stack Dev',       org: 'TaxFlow',      edu: false },
-  { period: 'Jun 2026',   role: 'AI & Data Intern',    org: "Macy's",       edu: false },
-  { period: 'Sep 2026',   role: 'AI & Data Co-Op',     org: "Macy's",       edu: false },
-  { period: 'May 2027',   role: 'B.S. BAIT + CS',      org: 'Rutgers',      edu: true  },
-];
 
 export default function HeroHistory() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -112,8 +102,8 @@ export default function HeroHistory() {
 
           {/* horizontal scroll wrapper for small screens */}
           <div className="overflow-x-auto -mx-6 px-6 [&::-webkit-scrollbar]:hidden" style={{ scrollbarWidth: 'none' }}>
-            <div className="grid grid-cols-8 gap-4 min-w-[720px]">
-              {ITEMS.map((item, i) => (
+            <div className="grid grid-cols-8 gap-4 min-w-[45rem]">
+              {PHONE_TIMELINE.map((item, i) => (
                 <div
                   key={i}
                   ref={el => { itemsRef.current[i] = el; }}

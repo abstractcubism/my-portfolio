@@ -112,6 +112,9 @@ export default function Projects() {
                 <span className="font-mono text-4xl font-bold text-[var(--color-accent)] opacity-25 leading-none select-none">
                   {p.number}
                 </span>
+                {p.highlighted && (
+                  <span className="ml-3 mr-auto self-center font-mono text-xs text-[var(--color-accent)]">highlighted</span>
+                )}
                 <div className="flex items-center gap-3">
                   {p.private && (
                     <span className="flex items-center gap-1.5 font-mono text-xs text-[var(--muted-foreground)] border border-[var(--border)] rounded-full px-3 py-1">

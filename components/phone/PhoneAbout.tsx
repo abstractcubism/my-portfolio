@@ -7,7 +7,7 @@ import { HiOutlineMail } from 'react-icons/hi';
 import { hand } from '@/components/homepage/handFont';
 import { INTERESTS } from '@/components/about/AboutInterests';
 import { STACK } from '@/components/about/AboutTechStack';
-import { EDUCATION, EXPERIENCE } from '@/lib/aboutHistory';
+import { EDUCATION, EXPERIENCE } from '@/lib/timeline';
 import PhoneProjects from '@/components/phone/PhoneProjects';
 import type { ContributionDay } from '@/lib/github';
 import s from './phone.module.css';

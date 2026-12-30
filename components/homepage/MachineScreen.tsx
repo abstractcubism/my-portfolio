@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Caveat } from 'next/font/google';
+import { hand } from './handFont';
 import type { ContributionDay } from '@/lib/github';
-
-const hand = Caveat({ subsets: ['latin'], weight: ['600'], display: 'swap' });
 
 type Brew = {
   total: number;
@@ -32,7 +30,7 @@ const level = (c: number, max: number) => {
 };
 
 /** Sunday-first weeks, padded with nulls before the first day */
-function toWeeks(days: ContributionDay[]) {
+export function toWeeks(days: ContributionDay[]) {
   const weeks: (ContributionDay | null)[][] = [];
   let week: (ContributionDay | null)[] = Array(new Date(days[0].date + 'T00:00:00Z').getUTCDay()).fill(null);
   for (const d of days) {
@@ -44,7 +42,7 @@ function toWeeks(days: ContributionDay[]) {
 }
 
 /** The pixel grid as SVG so it scales with the machine. */
-function Grid({ weeks, max, cell, gap, glow }: { weeks: (ContributionDay | null)[][]; max: number; cell: number; gap: number; glow?: boolean }) {
+export function Grid({ weeks, max, cell, gap, glow }: { weeks: (ContributionDay | null)[][]; max: number; cell: number; gap: number; glow?: boolean }) {
   const step = cell + gap;
   return (
     <svg viewBox={`0 0 ${weeks.length * step - gap} ${7 * step - gap}`} className="block h-auto w-full" aria-hidden="true">
@@ -136,11 +134,11 @@ export default function MachineScreen() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`GitHub activity: ${brew.total} contributions in the last year. Open the brew log`}
-        className="pointer-events-auto block w-full cursor-zoom-in rounded-[0.35rem] border-[3px] bg-[#16200f] px-[0.3rem] pt-[0.25rem] pb-[0.15rem] shadow-[inset_0_0_0.5rem_#000a] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)] motion-safe:animate-[screen-on_0.6s_ease-out]"
+        className="pointer-events-auto block w-full cursor-zoom-in rounded-[0.35em] border-[3px] bg-[#16200f] px-[0.3em] pt-[0.25em] pb-[0.15em] shadow-[inset_0_0_0.5rem_#000a] transition-transform duration-200 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)] motion-safe:animate-[screen-on_0.6s_ease-out]"
         style={{ borderColor: INK }}
       >
         <Grid weeks={weeks} max={max} cell={2.8} gap={0.9} glow />
-        <span className="mt-[0.1rem] block text-center font-mono text-[0.42rem] tracking-[0.2em] text-[#a6d36a]">
+        <span className="mt-[0.1em] block text-center font-mono text-[0.42em] tracking-[0.2em] text-[#a6d36a]">
           {brew.total} COMMITS · 12 MO
         </span>
       </button>
@@ -148,7 +146,7 @@ export default function MachineScreen() {
       {/* blurb */}
       <span
         aria-hidden="true"
-        className={`${hand.className} pointer-events-none absolute left-[205%] -top-[95%] whitespace-nowrap text-[1.45rem] leading-none text-[#b0542e] -rotate-[4deg]`}
+        className={`${hand.className} pointer-events-none absolute left-[205%] -top-[95%] whitespace-nowrap text-[1.45em] leading-none text-[#b0542e] -rotate-[4deg]`}
       >
         ↙ what i&apos;ve been brewing
       </span>

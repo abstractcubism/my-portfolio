@@ -1,6 +1,7 @@
 'use client';
 
 import { DESKTOP_LAYOUT_QUERY } from '@/lib/desktopLayout';
+import StringLights from '@/components/night/StringLights';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,20 +16,25 @@ gsap.registerPlugin(useGSAP);
 /** one-line outcome shown on the menu's price line */
 const RESULT: Record<string, string> = {
   reroot: 'top 5 @ techstart 2026',
+  'OIT Walk-in Tracker': 'used at rutgers oit',
   'Portfolio Website': "you're looking at it",
+  'Minecraft Server': 'hosted on oracle cloud',
 };
 
-const ITEMS = PROJECTS.filter((p) => !p.comingSoon).map((project) => ({
-  ...project,
-  images: project.title === 'reroot' ? ['/projects/reroot.jpg'] : ['/projects/portfolio.jpg'],
-})).sort((a, b) => Number(b.title === 'reroot') - Number(a.title === 'reroot'));
+// every real project, highlighted ones first; ones without a screenshot get a placeholder
+const REAL = PROJECTS.filter((p) => !p.comingSoon);
+const GROUPS = [
+  { label: 'highlights', items: REAL.filter((p) => p.highlighted) },
+  { label: 'more projects', items: REAL.filter((p) => !p.highlighted) },
+];
+const ITEMS = GROUPS.flatMap((g) => g.items);
 
 function Shot({ p }: { p: Project }) {
   const src = p.images[0];
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-200">
       {src ? (
-        <Image src={src} alt={`${p.title} screenshot`} fill sizes="22rem" className="object-cover object-left-top" />
+        <Image src={src} alt={`${p.title} ${p.illustration ? 'illustration' : 'screenshot'}`} fill sizes="22rem" className="object-cover object-left-top" />
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-center">
           <span className="text-4xl text-[#4d7c2c]" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
@@ -70,45 +76,54 @@ export default function ProjectsMenu() {
   return (
     <div ref={ref} className="mx-auto max-w-6xl px-6">
       <div data-board className="relative grid gap-10 rounded-[1.75rem] border-[0.625rem] border-[#6b4f3a] bg-[#1f2d24] p-8 text-[#f3efe2] shadow-2xl md:grid-cols-[1.25fr_1fr] md:p-10">
+        <StringLights className="-top-[1.6rem] left-[2%] right-[2%] z-10 h-[2.6rem]" bulbs={18} sag={0.6} swags={1} />
         {/* menu */}
         <div>
           <p className="text-center font-mono text-[0.6875rem] uppercase tracking-[0.35em] text-[#b7d9a8]">~ today&apos;s menu ~</p>
-          <h2 className="mb-8 text-center leading-none" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '3.5rem' }}>
+          <h2 className="mb-5 text-center leading-none" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '3.5rem' }}>
             projects
           </h2>
           <div role="tablist" aria-label="Projects">
-            {ITEMS.map((x, k) => (
-              <motion.button
-                key={x.title}
-                type="button"
-                role="tab"
-                aria-selected={active === k}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.5 }}
-                transition={{ duration: 0.5, delay: k * 0.1, ease: 'easeOut' }}
-                onMouseEnter={() => setActive(k)}
-                onFocus={() => setActive(k)}
-                onClick={() => setActive(k)}
-                className={`mb-5 block w-full cursor-pointer text-left ${active === k ? '' : '[&>*]:opacity-60 hover:[&>*]:opacity-90'}`}
-              >
-                <div className="flex items-baseline gap-3">
-                  <span className="text-2xl" style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
-                    {x.title.toLowerCase()}
-                  </span>
-                  {k === 0 && (
-                    <span className="rotate-[-4deg] rounded-full bg-[#b7d9a8] px-2 py-0.5 font-mono text-[0.5625rem] uppercase text-[#1f2d24]">house special</span>
-                  )}
-                  <span className="flex-1 translate-y-[-0.25rem] border-b-2 border-dotted border-[#f3efe2]/30" />
-                  <span className="font-mono text-xs text-[#b7d9a8]">{RESULT[x.title]}</span>
-                </div>
-                <p className="mt-1 flex items-center gap-2 font-mono text-[0.6875rem] text-[#f3efe2]/60">
-                  {x.tags.join(', ').toLowerCase()}
+            {GROUPS.map((g, gi) => (
+              <div key={g.label} role="presentation" className={gi ? 'mt-5' : ''}>
+                <p aria-hidden className="mb-2.5 flex items-center gap-3 font-mono text-[0.625rem] uppercase tracking-[0.25em] text-[#b7d9a8]">
+                  {g.label}
+                  <span className="h-px flex-1 bg-[#b7d9a8]/30" />
                 </p>
-              </motion.button>
+                {g.items.map((x) => {
+                  const k = ITEMS.indexOf(x);
+                  return (
+                    <motion.button
+                      key={x.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={active === k}
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.5 }}
+                      transition={{ duration: 0.5, delay: k * 0.1, ease: 'easeOut' }}
+                      onMouseEnter={() => setActive(k)}
+                      onFocus={() => setActive(k)}
+                      onClick={() => setActive(k)}
+                      className={`${x.highlighted ? 'mb-3.5' : 'mb-2'} block w-full cursor-pointer text-left ${active === k ? '' : '[&>*]:opacity-60 hover:[&>*]:opacity-90'}`}
+                    >
+                      <div className="flex items-baseline gap-3">
+                        <span className={x.highlighted ? 'text-2xl' : 'text-lg'} style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}>
+                          {x.title.toLowerCase()}
+                        </span>
+                        <span className="flex-1 translate-y-[-0.25rem] border-b-2 border-dotted border-[#f3efe2]/30" />
+                        <span className="font-mono text-xs text-[#b7d9a8]">{RESULT[x.title]}</span>
+                      </div>
+                      {x.highlighted && (
+                        <p className="mt-1 font-mono text-[0.6875rem] text-[#f3efe2]/60">{x.tags.join(', ').toLowerCase()}</p>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
             ))}
           </div>
-          <div className="mt-8 flex items-center justify-between gap-4">
+          <div className="mt-6 flex items-center justify-between gap-4">
             <p className="font-mono text-[0.625rem] text-[#f3efe2]/45">hover or tap an item for a preview</p>
             <Link href="/projects" className="font-mono text-xs text-[#b7d9a8] underline-offset-4 hover:underline">
               all projects →
