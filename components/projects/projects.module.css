@@ -99,7 +99,7 @@
   .page { --u: 1rem; }
   .hero { min-height: 0; padding: 5rem 1.25rem 3rem; }
   .title { font-size: 19vw; }
-  /* a narrow desktop window has no top bar to clear */
+  /* narrow desktop windows */
   @media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .hero { padding-top: 1rem; } }
   .row { display: flex; flex-direction: column; align-items: stretch; gap: 4rem; max-width: 36rem; width: 100%; margin: 0.5rem auto 0; }
   .pile { order: -1; margin: 0 0.6rem; }

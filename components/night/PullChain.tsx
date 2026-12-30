@@ -27,7 +27,7 @@ export default function PullChain({
     toggleNight();
     if (reduce) return;
     await controls.start({ y: '1.1rem', transition: { duration: 0.09, ease: 'easeIn' } });
-    controls.start({ y: 0, rotate: [0, 6, -4, 2, 0], transition: { type: 'spring', stiffness: 520, damping: 9 } });
+    controls.start({ y: 0, rotate: [0, 6, -4, 2, 0], transition: { y: { type: 'spring', stiffness: 520, damping: 9 }, rotate: { duration: 0.7, ease: 'easeOut' } } });
   };
 
   return (
