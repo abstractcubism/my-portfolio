@@ -17,6 +17,8 @@ const WOBBLE = [[-4, 2], [3, -3], [-2, 3], [4, -2], [-3, 3], [5, -2]];
 /** How long the whole page stays put on arrival before the mouse can zoom it, and how far the mouse must then move. */
 const HOLD_MS = 2000;
 const WAKE_PX = 24;
+/** Wheel travel after which the "keep scrolling" sticker has done its job. */
+const SCROLLED_PX = 160;
 const PHOTOS = RESUME_SECTIONS.filter((x) => x.photo);
 
 /**
@@ -28,6 +30,8 @@ export default function ResumePage() {
   const paper = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState(false);
+  const [cue, setCue] = useState<'down' | 'up'>('down');
+  const [scrolled, setScrolled] = useState(false);
   const note = RESUME_SECTIONS.find((x) => x.id === active);
 
   useEffect(() => {
@@ -40,6 +44,7 @@ export default function ResumePage() {
     let open = false;
     let mouseY = 0;
     let goal = 0;
+    let travel = 0;
     let aiming = false;
     // arriving with the mouse already over the page shouldn't zoom it before it has been seen whole
     let awake = false;
@@ -56,6 +61,7 @@ export default function ResumePage() {
       const scale = rest + (1 - rest) * view.zoom;
       const restY = edge + (h - edge - dock - fullH * rest) / 2;
       gsap.set(sheet, { scale, x: (w - fullW * scale) / 2, y: restY + (-view.top - restY) * view.zoom });
+      if (open) setCue(limit(Infinity) - goal > h * 0.08 ? 'down' : 'up');
       if (!open || aiming) return;
       const down = ((mouseY + goal) / fullH) * 100;
       setActive(RESUME_SECTIONS.findLast((x) => x.top <= down + 0.5)?.id ?? null);
@@ -119,6 +125,8 @@ export default function ResumePage() {
       const next = limit(goal + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? h : 1));
       if (Math.abs(next - goal) < 0.5) return;
       e.preventDefault();
+      travel += Math.abs(next - goal);
+      if (travel > SCROLLED_PX) setScrolled(true);
       scrollTo(next);
     };
     // resting near the top or bottom edge drifts that way, so the wheel is never required
@@ -195,6 +203,10 @@ export default function ResumePage() {
           <div ref={paper} className={s.paper} data-zoomed={zoomed || undefined}>
             <a href={RESUME_PDF} target="_blank" rel="noopener noreferrer" aria-label="Open the résumé PDF in a new tab" className={s.cover} />
             <ResumeSheet active={zoomed ? active : null} sizes="65vw" />
+          </div>
+          <div aria-hidden="true" className={`${s.cue} ${hand.className}`} data-dir={cue} data-on={(zoomed && !scrolled) || undefined}>
+            <span className={s.wheel} />
+            {cue === 'down' ? 'keep scrolling, there’s more' : 'scroll up for the rest'}
           </div>
         </div>
       </main>

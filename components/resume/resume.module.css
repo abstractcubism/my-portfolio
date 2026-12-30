@@ -42,6 +42,14 @@
 .mark { position: absolute; background: #ffe04d; mix-blend-mode: multiply; border-radius: 0.3em 0.7em 0.4em 0.8em; transform-origin: 0 50%; transition: opacity 0.3s; pointer-events: none; animation: swipe 0.5s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
 .quiet { opacity: 0.35; }
 @keyframes swipe { from { transform: scaleX(0); } }
+/* a sticker that says the zoomed page scrolls, until someone scrolls it */
+.cue { position: absolute; z-index: 3; left: 50%; bottom: 6.6rem; display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 1.2rem 0.55rem 0.9rem; border: 3px solid #fff; border-radius: 0.9rem; background: #f2cf63; color: #17330f; font-size: 1.6rem; font-weight: 700; line-height: 1; white-space: nowrap; box-shadow: 0 0.2rem 0.4rem #17330f33, 0 0.6rem 1.4rem #17330f33; pointer-events: none; opacity: 0; transform: translate(-50%, 1rem) rotate(-2deg) scale(0.9); transition: opacity 0.25s, transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.cue[data-dir='up'] { top: 1.6rem; bottom: auto; }
+.cue[data-on] { opacity: 1; transform: translate(-50%, 0) rotate(-2deg); transition-delay: 0.45s; }
+.wheel { position: relative; width: 1.35rem; height: 2.1rem; border: 2.5px solid currentColor; border-radius: 1rem; }
+.wheel::after { content: ''; position: absolute; left: 50%; top: 0.3rem; width: 0.28rem; height: 0.5rem; margin-left: -0.14rem; border-radius: 1rem; background: currentColor; animation: roll 1.4s ease-in-out infinite; }
+.cue[data-dir='up'] .wheel::after { animation-direction: reverse; }
+@keyframes roll { 0% { transform: none; opacity: 0; } 25% { opacity: 1; } 75%, 100% { transform: translateY(0.75rem); opacity: 0; } }
 .page :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 
 /* the stickers sit under the photos here */
@@ -62,7 +70,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .mark, .words { animation: none; }
-  .print, .download { transition: none; }
+  .print, .download, .cue { transition: none; }
+  .wheel::after { animation: none; }
 }
 
 /* ---------- phones: the page on its clipboard ---------- */
