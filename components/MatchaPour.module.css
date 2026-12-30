@@ -1,0 +1,10 @@
+.pour { position: fixed; inset: 0; z-index: 80; overflow: hidden; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0s 0.2s; contain: strict; }
+.pour[data-ready] { visibility: visible; opacity: 1; transition: none; }
+.pour[data-on] { visibility: visible; opacity: 1; transition: none; pointer-events: auto; }
+.pour svg { position: absolute; top: 0; left: 0; width: 100%; height: 150%; transform: translate3d(0, -100%, 0); will-change: transform; }
+.dark { fill: #5f8a34; }
+.mid { fill: #86ab4f; }
+.light { fill: #a5c46f; }
+:global(html[data-night]) .dark { fill: #3f6a2a; }
+:global(html[data-night]) .mid { fill: #2c4d20; }
+:global(html[data-night]) .light { fill: #1d3318; }

@@ -1,0 +1,120 @@
+/* --u sizes the list and pile (about 31u tall). It is what is left of the window once the title (24.6svh)
+   and the sticker nav (7.4rem at the bottom) have their room, so nothing ends up under the stickers. */
+.page { --u: clamp(10px, min(2.36svh - 0.26rem, 1.36vw), 1.06rem); --matcha: #a5c46f; --ink: #17330f; --paper: #fffaf0; --butter: #f2cf63; --hover: #ffffff40; --line: #17330f55; background: var(--matcha); color: var(--ink); overflow-x: clip; }
+:global(html[data-night]) .page { --matcha: #1d3318; --ink: #cfe3a4; --hover: #ffffff14; --line: #cfe3a440; }
+
+.hero { position: relative; min-height: 100svh; padding: 0.3rem 3rem 7.4rem; display: flex; flex-direction: column; }
+.title { margin-top: -0.03em; font-size: min(17vw, 23svh); line-height: 0.95; text-align: center; white-space: nowrap; letter-spacing: -0.01em; user-select: none; padding-bottom: 0.12em; }
+.title span { display: inline-block; }
+
+.row { flex: 1; display: grid; grid-template-columns: minmax(0, calc(28 * var(--u))) minmax(0, calc(36 * var(--u))); gap: calc(6 * var(--u)); justify-content: center; align-items: center; padding-top: calc(1.6 * var(--u)); font-size: var(--u); }
+
+.now { min-height: calc(9.2 * var(--u)); }
+.now p { font-size: calc(1.45 * var(--u)); line-height: 1.35; font-weight: 500; }
+.now small { display: block; margin: calc(0.7 * var(--u)) 0 calc(0.8 * var(--u)); font-size: calc(1 * var(--u)); }
+.links { display: flex; gap: calc(1.5 * var(--u)); }
+.links a { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: calc(0.35 * var(--u)); }
+
+.list { border-top: 2.5px solid var(--ink); margin-top: calc(1 * var(--u)); }
+.item { display: grid; grid-template-columns: calc(4.2 * var(--u)) 1fr auto; gap: calc(1 * var(--u)); align-items: center; width: 100%; padding: calc(0.42 * var(--u)) calc(0.5 * var(--u)); border-bottom: 1.5px solid var(--line); text-align: left; cursor: pointer; transition: background 0.2s; }
+.item:hover, .on { background: var(--hover); }
+.thumb { display: block; width: calc(4.2 * var(--u)); height: calc(2.9 * var(--u)); padding: calc(0.2 * var(--u)); background: var(--paper); transform: rotate(-3deg); transition: transform 0.25s; }
+.list li:nth-child(even) .thumb { transform: rotate(3deg); }
+.item:hover .thumb { transform: rotate(0) scale(1.12); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.item strong { display: block; line-height: 1.25; font-weight: 700; }
+.item small { font-size: calc(0.95 * var(--u)); }
+
+.pile { position: relative; aspect-ratio: 36 / 24.7; touch-action: pan-y; }
+.print { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(0.75 * var(--u)) calc(0.75 * var(--u)) 0; background: var(--paper); color: #17330f; box-shadow: 0 1px 2px #17330f40, 0 calc(0.8 * var(--u)) calc(1.8 * var(--u)) #17330f38; cursor: grab; user-select: none; will-change: transform; }
+.print:active { cursor: grabbing; }
+.media { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #17330f; }
+.media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.label { display: flex; align-items: center; justify-content: space-between; padding: calc(0.6 * var(--u)) calc(0.3 * var(--u)) calc(0.8 * var(--u)); }
+.label span { font-size: calc(0.95 * var(--u)); }
+.label b { display: block; font-size: calc(1.35 * var(--u)); line-height: 1.15; }
+.label i { flex: none; display: grid; place-items: center; width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); border-radius: 50%; background: #17330f; color: var(--paper); font-style: normal; }
+.now { animation: arrive 0.6s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.4rem); } }
+.hint button { margin-left: 0.9em; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; }
+.hint { position: absolute; left: 0; right: 0; top: calc(100% + 1.9 * var(--u)); text-align: center; font-size: calc(0.98 * var(--u)); font-weight: 500; }
+
+/* sits in the corner, level with the sticker nav */
+.down { position: absolute; right: 3rem; bottom: 1.5rem; display: flex; align-items: center; gap: 0.8rem; height: 2.7rem; font-weight: 700; }
+.down i { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; background: var(--ink); color: var(--matcha); font-style: normal; font-size: 1.25rem; animation: nudge 1.8s ease-in-out infinite; }
+.down:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35rem; }
+@keyframes nudge { 0%, 55%, 100% { transform: translateY(0); } 25% { transform: translateY(0.45rem); } 40% { transform: translateY(-0.15rem); } }
+
+/* one full-height section per project, in three tones */
+.story { --bg: #17330f; --fg: #fffaf0; --head: #f2cf63; --btn: #f2cf63; --btn-ink: #17330f; min-height: 100svh; display: grid; align-items: center; background: var(--bg); color: var(--fg); overflow: clip; }
+.cream { --bg: #fffaf0; --fg: #17330f; --head: #4c7a2a; --btn: #17330f; --btn-ink: #fffaf0; }
+.green { --bg: #a5c46f; --fg: #17330f; --head: #17330f; --btn: #17330f; --btn-ink: #fffaf0; }
+:global(html[data-night]) .story { --bg: #0f1b0c; }
+:global(html[data-night]) .cream { --bg: #25401d; --fg: #fffaf0; --head: #cfe3a4; --btn: #cfe3a4; --btn-ink: #17330f; }
+:global(html[data-night]) .green { --bg: #1d3318; --fg: #e6f0cf; --head: #cfe3a4; --btn: #cfe3a4; --btn-ink: #17330f; }
+.storyIn { width: 100%; max-width: 82rem; margin: 0 auto; padding: 5rem 3rem; display: grid; grid-template-columns: 1.25fr 1fr; gap: 5rem; align-items: center; }
+.flip .storyIn { grid-template-columns: 1fr 1.25fr; }
+.flip .shots { order: 1; }
+.shots { position: relative; }
+.big { --r: -2.2deg; background: #fffaf0; padding: 0.8rem 0.8rem 2.8rem; box-shadow: 0 0.8rem 2rem #0004; transform: rotate(var(--r)); transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; }
+.flip .big { --r: 2deg; }
+.big video { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #17330f; }
+.extra { position: absolute; right: -2.5rem; bottom: -3.5rem; width: 38%; background: #fffaf0; padding: 0.5rem 0.5rem 1.5rem; box-shadow: 0 0.6rem 1.4rem #0005; transform: rotate(5deg); transition: transform 0.9s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s 0.12s; }
+.extra img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.words { transition: transform 0.8s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s 0.1s; }
+/* waiting below the fold: slides in from its own side */
+.wait .big { transform: translateX(-9rem) rotate(calc(var(--r) * 4)); opacity: 0; }
+.flip.wait .big { transform: translateX(9rem) rotate(calc(var(--r) * 4)); }
+.wait .extra { transform: translateY(6rem) rotate(16deg); opacity: 0; }
+.wait .words { transform: translateY(2.5rem); opacity: 0; }
+.name { font-weight: 700; font-size: 1.12rem; }
+.story h2 { font-size: 4.2rem; line-height: 1; color: var(--head); margin: 0.6rem 0 1.4rem; text-wrap: balance; }
+.story .details { font-size: 1.12rem; line-height: 1.6; }
+.stack { margin-top: 1.1rem; font-weight: 500; }
+.cta { display: inline-block; margin-top: 1.7rem; padding: 0.85rem 1.6rem; border-radius: 3rem; background: var(--btn); color: var(--btn-ink); font-weight: 700; }
+.foot { position: relative; background: var(--matcha); padding: 0 3rem 3rem; --border: var(--line); }
+
+/* the page ends the way it started: matcha rises and becomes the footer */
+.more { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: clip; background: #fffaf0; color: #17330f; text-align: center; }
+:global(html[data-night]) .more { background: #25401d; color: #e6f0cf; }
+.liquid { position: absolute; inset: 0; transform: translateY(46%); transition: transform 2.8s cubic-bezier(0.25, 0.7, 0.3, 1); }
+.more.wait .liquid { transform: translateY(96%); }
+.liquid::after { content: ''; position: absolute; inset: 0; background: var(--matcha); }
+.wave { position: absolute; bottom: calc(100% - 1px); left: 0; width: 200%; height: 4.5rem; animation: drift 11s linear infinite; }
+.wave path { fill: var(--matcha); }
+.back { height: 6.5rem; animation-duration: 17s; animation-direction: reverse; }
+.back path { fill: #86ab4f; opacity: 0.55; }
+@keyframes drift { to { transform: translateX(-50%); } }
+.bubble { position: absolute; z-index: 1; bottom: 48%; border-radius: 50%; border: 2px solid currentColor; opacity: 0; animation: rise 6s ease-in infinite; }
+@keyframes rise { 0% { transform: translateY(0) scale(0.4); opacity: 0; } 25% { opacity: 0.35; } 85% { opacity: 0.35; } 100% { transform: translateY(-44svh) scale(1); opacity: 0; } }
+.moreIn { position: relative; z-index: 2; padding: 6rem 1.5rem 7rem; }
+.moreIn h2 { font-size: min(13.5vw, 27svh); line-height: 0.95; letter-spacing: -0.01em; }
+.moreIn p { margin-top: 1.6rem; font-size: 1.35rem; font-weight: 500; }
+.moreIn .cta { background: #17330f; color: #fffaf0; }
+:global(html[data-night]) .moreIn .cta { background: #cfe3a4; color: #17330f; }
+
+.page :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+
+@media (max-width: 63.99rem) {
+  .page { --u: 1rem; }
+  .hero { min-height: 0; padding: 5rem 1.25rem 3rem; }
+  .title { font-size: 19vw; }
+  /* a narrow desktop window has no top bar to clear */
+  @media (min-width: 48rem) and (hover: hover) and (pointer: fine) { .hero { padding-top: 1rem; } }
+  .row { display: flex; flex-direction: column; align-items: stretch; gap: 4rem; max-width: 36rem; width: 100%; margin: 0.5rem auto 0; }
+  .pile { order: -1; margin: 0 0.6rem; }
+  .now p { font-size: 1.25rem; }
+  .down { position: static; align-self: center; margin-top: 2.2rem; }
+  .story { min-height: 0; }
+  .storyIn, .flip .storyIn { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; padding: 5.8rem 1.5rem 4.5rem; }
+  .flip .shots { order: 0; }
+  .extra { right: -0.5rem; bottom: -2.2rem; }
+  .story h2 { font-size: 2.6rem; }
+  .foot { padding: 0 1.5rem 5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big, .extra, .words { transition: none; }
+  .now, .wave, .bubble, .down i { animation: none; }
+  .liquid { transition: none; }
+}

@@ -232,3 +232,30 @@ html[data-night] [data-pantry-title] h2 {
   color: #effde6 !important;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #46e04a, 0 0 0.25em #46e04a, 0 0 0.55em #1f9a2b;
 }
+
+/* /projects is matcha from edge to edge, top bar included */
+html:has(#projects-page) {
+  --background: #a5c46f;
+  --foreground: #17330f;
+  --muted-foreground: #2c4d1f;
+  --color-accent: #17330f;
+}
+html[data-night]:has(#projects-page) {
+  --background: #1d3318;
+  --foreground: #cfe3a4;
+  --muted-foreground: #a9c283;
+  --color-accent: #cfe3a4;
+}
+/* stickers only on desktop; phones keep the bar, in plain matcha */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  html:has(#projects-page) [data-topbar] { display: none; }
+}
+html:has(#projects-page) [data-topbar] {
+  background: var(--background) !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html:has(#projects-page) body {
+  background-color: var(--background) !important;
+  transition: none;
+}
