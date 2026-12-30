@@ -143,11 +143,12 @@ export const FIELD_ITEMS: FieldItem[] = [
   { x: 157, y: 56, w: 28, h: 21, src: '/microsoftLab.jpg', alt: 'A laptop with code open in a hands-on session at the Microsoft AI Tour' },
   { x: 161, y: 34, w: 28, h: 19, src: '/venmoTalk.jpg', alt: 'Leah and friends at a talk by the co-founder of Venmo' },
   { x: 180, y: 8, w: 30, h: 23, src: '/macysInterns.jpg', alt: "Leah with the Macy's intern class after their final presentation" },
+  { x: 187, y: 59, w: 26, h: 19, src: '/macysFirstDay.jpg', alt: "Leah and the other Macy's interns on their first day" },
   { x: 60, y: 64, w: 30, h: 17, src: '/arcellx.jpg', alt: 'A visit to Arcellx' },
   { x: 90, y: 59, w: 23, h: 15, src: '/bloomberg.jpg', alt: 'Leah working with teammates at Bloomberg', position: '35% 40%' },
   { x: 23, y: 68, w: 15, big: 'java', line: 'girls who code', sub: 'i taught it weekly', color: 'lilac', go: '#board' },
   { x: 193, y: 36, w: 15, big: '', line: 'poster person', sub: 'made in adobe', color: 'butter', sticker: '/stickers/adobesticker.png', go: 'design' },
-  { x: 189, y: 61, w: 14, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
+  { x: 47, y: 67, w: 14, big: 'django', line: 'my first app', sub: 'for making friends', color: 'pine', go: 'me' },
   { x: 106, y: 68, w: 16, big: 'hi!', line: 'come say it', sub: 'i answer emails', color: 'matcha', go: '#say-hi' },
 ];
 
