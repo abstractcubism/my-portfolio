@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Typewriter from 'typewriter-effect';
+import BadgeHero from './BadgeHero';
 import HeroCafe from './HeroCafe';
 import MachineScreen from './MachineScreen';
 import NeonSign from '@/components/night/NeonSign';
@@ -80,19 +81,8 @@ export default function Hero() {
     <>
     <section
       id="hero"
-      className="relative mt-16 h-[calc(100vh-4rem)] w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:lg:mt-16 desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
+      className="relative h-svh w-full overflow-hidden bg-[var(--background)] text-[var(--foreground)] desktop:mt-16 desktop:h-[calc(100svh-4rem)] desktop:lg:flex desktop:lg:h-[calc(100vh-4rem)] desktop:lg:flex-col"
     >
-      {/* Paper texture overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/></filter><rect width='256' height='256' filter='url(%23p)'/></svg>")`,
-          backgroundSize: '256px 256px',
-          opacity: 0.072,
-          zIndex: 1,
-        }}
-      />
 
       {/* the leah café (lg+): order rail, espresso machine, pastry case */}
       <HeroCafe start={canAnimate} machineScreen={<MachineScreen />} />
@@ -103,7 +93,13 @@ export default function Hero() {
       {/* the light switch: a pull chain on HeroCafe's low lamp (left 45vw - 1.9rem, cord 16vh), above the shade */}
       <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: 'calc(45vw + 1.3rem)', top: 'calc(16vh + 2.4rem)' }} />
 
-      {/* Text Content */}
+      {/* phones + tablets: the swinging staff badge */}
+      <div className="desktop:hidden">
+        <BadgeHero />
+      </div>
+
+      {/* Text Content (desktop only; phones get the badge) */}
+      <div className="hidden desktop:contents">
       <div className="max-w-6xl mx-auto h-full px-6 desktop:lg:pointer-events-none desktop:lg:relative desktop:lg:z-10 desktop:lg:flex desktop:lg:h-auto desktop:lg:w-full desktop:lg:max-w-none desktop:lg:flex-1 desktop:lg:px-[max(2rem,6vw)]">
         <div
           className="relative z-10 flex flex-col justify-center h-full md:max-w-[42vw] desktop:lg:pointer-events-auto desktop:lg:h-auto desktop:lg:max-w-[min(34vw,34rem)] desktop:lg:justify-start desktop:lg:pt-[9vh]"
@@ -157,6 +153,7 @@ export default function Hero() {
             )}
           </h2>
         </div>
+      </div>
       </div>
       <div className="relative z-20 hidden w-full px-[max(2rem,6vw)] pb-6 pt-4 desktop:lg:block">
         <a href="#projects" data-no-glow aria-label="scroll to projects" className="group inline-flex flex-col items-center gap-1.5 text-[#fffdf8]">

@@ -6,6 +6,7 @@ import LoadAnimation from '@/components/LoadAnimation';
 import PageTransition from '@/components/PageTransition';
 import MatchaPour from '@/components/MatchaPour';
 import { NIGHT_BOOT } from '@/lib/nightBoot';
+import { Analytics } from '@vercel/analytics/next';
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
@@ -81,19 +82,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(sessionStorage.getItem('portfolio-loaded')||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.setAttribute('data-intro-done','')}}catch(e){}",
+              "try{if(sessionStorage.getItem('portfolio-loaded')||matchMedia('(prefers-reduced-motion: reduce)').matches||matchMedia('(pointer: coarse)').matches){document.documentElement.setAttribute('data-intro-done','')}}catch(e){}",
           }}
         />
         <script dangerouslySetInnerHTML={{ __html: NIGHT_BOOT }} />
       </head>
       <body className="bg-[var(--background)] text-[var(--foreground)] transition-colors duration-500">
-        <div className="flex min-h-screen flex-col">
+        <div className="flex min-h-svh flex-col">
           <LoadAnimation>
             <Navbar />
             <div className="relative flex-1"><PageTransition>{children}</PageTransition></div>
           </LoadAnimation>
           <MatchaPour />
         </div>
+        <Analytics />
       </body>
     </html>
   );

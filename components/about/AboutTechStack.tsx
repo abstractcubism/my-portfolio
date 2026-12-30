@@ -33,7 +33,7 @@ const ICON_MAP: Record<string, IconType> = {
   Clerk: SiClerk,
 };
 
-const STACK = [
+export const STACK = [
   {
     category: 'languages',
     items: ['Python', 'Java', 'C', 'SQL', 'R'],
