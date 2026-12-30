@@ -74,7 +74,8 @@ export default function Navbar() {
   }, []);
 
   // Top bar leaves as soon as you scroll; the dock drops in unless something holds it.
-  const hideTop = isDesktop && docked;
+  // The résumé has no top bar at all, just the stickers (globals.css hides the bar before this runs).
+  const hideTop = isDesktop && (docked || pathname === '/resume');
   const showDock = hideTop && !held;
 
   useEffect(() => {

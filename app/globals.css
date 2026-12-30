@@ -232,3 +232,8 @@ html[data-night] [data-pantry-title] h2 {
   color: #effde6 !important;
   text-shadow: 0 0 0.04em #fff, 0 0 0.1em #46e04a, 0 0 0.25em #46e04a, 0 0 0.55em #1f9a2b;
 }
+
+/* the résumé page has no top bar on desktop, only the sticker nav (see Navbar.tsx) */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+  body:has(#resume-page) [data-topbar] { display: none; }
+}

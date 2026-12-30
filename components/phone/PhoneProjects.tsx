@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FaGithub } from 'react-icons/fa';
 import { FiArrowLeft, FiArrowRight, FiExternalLink } from 'react-icons/fi';
 import { hand } from '@/components/homepage/handFont';
@@ -41,6 +41,15 @@ export default function PhoneProjects() {
     setActive(i);
     box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
   };
+
+  // links like /projects#project-02 open on that card
+  useEffect(() => {
+    const i = ITEMS.findIndex((p) => `#project-${p.number}` === window.location.hash);
+    const box = snapRef.current;
+    const el = box?.children[i] as HTMLElement | undefined;
+    if (!box || !el) return;
+    box.scrollLeft = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+  }, []);
 
   return (
     <div className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>

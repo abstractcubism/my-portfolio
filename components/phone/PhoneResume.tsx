@@ -15,7 +15,7 @@ const PHOTOS = RESUME_SECTIONS.flatMap((x) => x.photo ?? []).slice(0, 3);
 /** Phone résumé page: the whole page on a clipboard. Tap a spot to zoom in there and drag around; tap again for the whole page. */
 export default function PhoneResume() {
   const view = useRef<HTMLDivElement>(null);
-  const sheet = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const from = useRef<{ box: DOMRect; x: number; y: number } | null>(null);
   const [reading, setReading] = useState(false);
 
@@ -48,9 +48,11 @@ export default function PhoneResume() {
         <span className={s.boardClip} />
         <div className={s.sheetPage}>
           <div ref={view} className={`${r.view} ${reading ? r.reading : ''}`}>
-            <button ref={sheet} type="button" onClick={toggle} className={r.small} aria-label={reading ? 'show the whole résumé page' : 'zoom in on the résumé'}>
-              <ResumeSheet sizes="240vw" />
-            </button>
+            <div ref={sheet} className={r.small}>
+              <button type="button" onClick={toggle} className={r.cover} aria-label={reading ? 'show the whole résumé page' : 'zoom in on the résumé'} />
+              {/* too small to tap until zoomed in */}
+              <ResumeSheet links={reading} sizes="240vw" />
+            </div>
             {!reading && (
               <div className={r.taped} aria-hidden="true">
                 {PHOTOS.map((photo) => (

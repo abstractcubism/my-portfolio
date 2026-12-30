@@ -2,6 +2,7 @@
 
 import { Bagel_Fat_One } from 'next/font/google';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { FiDownload } from 'react-icons/fi';
@@ -22,7 +23,7 @@ const PHOTOS = RESUME_SECTIONS.filter((x) => x.photo);
  */
 export default function ResumePage() {
   const desk = useRef<HTMLDivElement>(null);
-  const paper = useRef<HTMLAnchorElement>(null);
+  const paper = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const note = RESUME_SECTIONS.find((x) => x.id === active);
@@ -33,17 +34,18 @@ export default function ResumePage() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     // zoom: 0 is the whole page, 1 is reading size. top: how far the reading-size page is scrolled, in px.
     const view = { zoom: 0, top: 0 };
-    let w = 0, h = 0, edge = 0, fullW = 0, fullH = 0, rest = 1;
+    let w = 0, h = 0, edge = 0, dock = 0, fullW = 0, fullH = 0, rest = 1;
     let open = false;
     let mouseY = 0;
     let goal = 0;
+    let aiming = false;
 
-    const limit = (top: number) => gsap.utils.clamp(-edge, Math.max(-edge, fullH - h + edge), top);
+    const limit = (top: number) => gsap.utils.clamp(-edge, Math.max(-edge, fullH - h + dock), top);
     const draw = () => {
       const scale = rest + (1 - rest) * view.zoom;
-      const restY = (h - fullH * rest) / 2;
+      const restY = edge + (h - edge - dock - fullH * rest) / 2;
       gsap.set(sheet, { scale, x: (w - fullW * scale) / 2, y: restY + (-view.top - restY) * view.zoom });
-      if (!open) return;
+      if (!open || aiming) return;
       const down = ((mouseY + goal) / fullH) * 100;
       setActive(RESUME_SECTIONS.findLast((x) => x.top <= down + 0.5)?.id ?? null);
     };
@@ -51,9 +53,10 @@ export default function ResumePage() {
       w = box.clientWidth;
       h = box.clientHeight;
       edge = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.5;
+      dock = edge * 3.9; // the nav stickers' room at the bottom
       fullW = w - 2 * edge;
       fullH = (fullW * RESUME_PAGE.height) / RESUME_PAGE.width;
-      rest = Math.min(1, (h - 2 * edge) / fullH);
+      rest = Math.min(1, (h - edge - dock) / fullH);
       sheet.style.width = `${fullW}px`;
       goal = view.top = limit(view.top);
       draw();
@@ -73,8 +76,8 @@ export default function ResumePage() {
       gsap.to(view, { top: goal, duration: still.matches ? 0 : 0.3, ease: 'power2.out', onUpdate: draw, overwrite: 'auto' });
     };
     const leave = () => {
+      // the last note stays up, so its link can be reached
       zoomTo(0);
-      setActive(null);
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
@@ -84,6 +87,8 @@ export default function ResumePage() {
       // it opens from the small page, and stays open anywhere on the big one
       const half = ((open ? 1 : rest) * fullW) / 2;
       if (Math.abs(x - w / 2) > half) return open ? leave() : undefined;
+      // heading left for the note's link shouldn't change the note on the way
+      aiming = open && e.movementX < 0 && -e.movementX > Math.abs(e.movementY) * 0.5;
       if (open) return draw();
       // grow around the mouse, so the line being pointed at stays under it
       const scale = rest + (1 - rest) * view.zoom;
@@ -107,8 +112,9 @@ export default function ResumePage() {
     // resting near the top or bottom edge drifts that way, so the wheel is never required
     const drift = (_time: number, ms: number) => {
       if (!open || view.zoom < 0.98 || still.matches) return;
-      const zone = h * 0.14;
-      const push = mouseY > h - zone ? (mouseY - h + zone) / zone : mouseY < zone ? (mouseY - zone) / zone : 0;
+      const zone = h * 0.12;
+      const low = h - dock - zone / 2;
+      const push = mouseY > low ? Math.min(1, (mouseY - low) / zone) : mouseY < zone ? (mouseY - zone) / zone : 0;
       const next = limit(goal + push * Math.min(ms, 50) * 0.45);
       if (!push || next === goal) return;
       gsap.killTweensOf(view, 'top');
@@ -132,7 +138,7 @@ export default function ResumePage() {
   }, []);
 
   return (
-    <div className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
+    <div id="resume-page" className={s.page} style={{ '--hand': hand.style.fontFamily } as React.CSSProperties}>
       <main className={s.main}>
         <div className={s.side}>
           <h1 className={`${s.title} ${chunky.className}`} aria-label="résumé">
@@ -150,6 +156,11 @@ export default function ResumePage() {
               <div key={note.id} className={s.words}>
                 <b>{note.name}</b>
                 <p>{note.line}</p>
+                {note.href && (
+                  <Link href={note.href} className={s.see}>
+                    {note.link} →
+                  </Link>
+                )}
               </div>
             ) : (
               <p className={s.hint}>Hover over the page to read it up close, and scroll to move down it.</p>
@@ -167,9 +178,10 @@ export default function ResumePage() {
           </div>
         </div>
         <div ref={desk} className={s.desk}>
-          <a ref={paper} href={RESUME_PDF} target="_blank" rel="noopener noreferrer" aria-label="Open the résumé PDF in a new tab" className={s.paper} data-zoomed={zoomed || undefined}>
-            <ResumeSheet active={active} sizes="65vw" />
-          </a>
+          <div ref={paper} className={s.paper} data-zoomed={zoomed || undefined}>
+            <a href={RESUME_PDF} target="_blank" rel="noopener noreferrer" aria-label="Open the résumé PDF in a new tab" className={s.cover} />
+            <ResumeSheet active={zoomed ? active : null} sizes="65vw" />
+          </div>
         </div>
       </main>
       <div className={s.foot}>
