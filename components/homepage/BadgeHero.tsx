@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
 import { HiOutlineMail } from 'react-icons/hi';
 import { hand } from './handFont';
@@ -53,6 +54,7 @@ export default function BadgeHero() {
   const rootRef = useRef<HTMLDivElement>(null);
   const rigRef = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(false);
+  const [bigQr, setBigQr] = useState<{ label: string; src: string } | null>(null);
   const draggedRef = useRef(false);
   /** tilt sets which way is "down"; a shake adds a kick. Shared with the physics loop. */
   const motion = useRef({ gravity: 0, impulse: 0 });
@@ -351,22 +353,21 @@ export default function BadgeHero() {
                       </span>
                     </a>
                     {[
-                      ['linkedin', '/qr/linkedin.svg', LINKS.linkedin],
-                      ['github', '/qr/github.svg', LINKS.github],
-                    ].map(([label, qr, href]) => (
-                      <a
+                      ['linkedin', '/qr/linkedin.svg'],
+                      ['github', '/qr/github.svg'],
+                    ].map(([label, qr]) => (
+                      <button
                         key={label}
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        type="button"
                         className={`${s.cell} ${s.qrCell}`}
                         tabIndex={flipped ? 0 : -1}
-                        aria-label={`${label} QR code, opens ${label}`}
+                        aria-label={`show ${label} QR code, big`}
+                        onClick={() => setBigQr({ label, src: qr })}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={qr} alt="" className={s.qr} />
                         <b>{label}</b>
-                      </a>
+                      </button>
                     ))}
                   </div>
                   <div className={s.backTag}>
@@ -378,6 +379,15 @@ export default function BadgeHero() {
                 </nav>
               </div>
 
+              {bigQr &&
+                createPortal(
+                  <div className={s.qrOverlay} role="dialog" aria-label={`${bigQr.label} QR code`} onClick={() => setBigQr(null)}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={bigQr.src} alt={`${bigQr.label} QR code`} className={s.qrBig} />
+                    <p>{bigQr.label} · tap to close</p>
+                  </div>,
+                  document.body
+                )}
               {/* dangly dudes */}
               {CHARMS.map(c => (
                 <div key={c.href} data-swing data-pose={c.pose} data-k={c.k} data-d="1.1" className={s.swing} style={{ left: c.left, top: '100%' }}>
