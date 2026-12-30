@@ -7,7 +7,6 @@ import HeroCafe from './HeroCafe';
 import MachineScreen from './MachineScreen';
 import NeonSign from '@/components/night/NeonSign';
 import StringLights from '@/components/night/StringLights';
-import PullChain from '@/components/night/PullChain';
 
 const SCRAMBLE = '0123456789!@#$%^&*<>[]{}ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TARGET = 'Leah';
@@ -90,8 +89,6 @@ export default function Hero() {
         <StringLights className="left-[62vw] right-[4vw] top-[3vh] z-[9] h-[4vh]" bulbs={13} sag={0.7} swags={2} />
         <NeonSign className="left-[23vw] top-[31vh] z-[9]" />
       </div>
-      {/* the light switch: a pull chain on HeroCafe's low lamp (left 45vw - 1.9rem, cord 16vh), above the shade */}
-      <PullChain className="z-[11] hidden desktop:lg:flex" style={{ left: 'calc(45vw + 1.3rem)', top: 'calc(16vh + 2.4rem)' }} />
 
       {/* phones + tablets: the swinging staff badge */}
       <div className="desktop:hidden">

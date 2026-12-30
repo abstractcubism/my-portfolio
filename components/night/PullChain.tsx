@@ -7,8 +7,8 @@ const BEADS = 11;
 
 /**
  * Beaded pull chain hanging off a pendant lamp. Tug it (drag down, click or
- * Enter) and the café switches between day and after hours. `size` scales the
- * whole chain: the hero lamp uses the default, the nav sticker a short one.
+ * Enter) and the café switches between day and after hours. Sized in em, so it
+ * scales with whatever lamp it hangs from.
  */
 export default function PullChain({
   className = '',
@@ -26,8 +26,12 @@ export default function PullChain({
   const pull = async () => {
     toggleNight();
     if (reduce) return;
-    await controls.start({ y: '1.1rem', transition: { duration: 0.09, ease: 'easeIn' } });
-    controls.start({ y: 0, rotate: [0, 6, -4, 2, 0], transition: { type: 'spring', stiffness: 520, damping: 9 } });
+    await controls.start({ y: '1.1em', transition: { duration: 0.09, ease: 'easeIn' } });
+    // springs only take two keyframes, so the sway needs its own tween or the chain never comes back up
+    controls.start({ y: 0, rotate: [0, 6, -4, 2, 0], transition: {
+      y: { type: 'spring', stiffness: 520, damping: 9 },
+      rotate: { duration: 0.7, ease: 'easeOut' },
+    } });
   };
 
   return (
@@ -43,9 +47,9 @@ export default function PullChain({
       animate={controls}
     >
       {Array.from({ length: beads }).map((_, i) => (
-        <span key={i} className="mb-[0.12rem] block h-[0.3rem] w-[0.3rem] rounded-full bg-[#9a968c] shadow-[inset_-0.05rem_-0.05rem_0_#5f5b52]" />
+        <span key={i} className="mb-[0.12em] block h-[0.3em] w-[0.3em] rounded-full bg-[#9a968c] shadow-[inset_-0.05em_-0.05em_0_#5f5b52]" />
       ))}
-      <span className="mt-[0.05rem] block h-[0.85rem] w-[0.55rem] rounded-[0.3rem] border-2 border-[#6b4f3a] bg-[#e0b43a] shadow-[0_0.15rem_0.3rem_rgba(50,30,10,0.35)] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--color-accent)]" />
+      <span className="mt-[0.05em] block h-[0.85em] w-[0.55em] rounded-[0.3em] border-2 border-[#6b4f3a] bg-[#e0b43a] shadow-[0_0.15em_0.3em_rgba(50,30,10,0.35)] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[var(--color-accent)]" />
     </motion.button>
   );
 }
