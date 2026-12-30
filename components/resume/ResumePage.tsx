@@ -15,6 +15,9 @@ import s from './resume.module.css';
 const chunky = Bagel_Fat_One({ subsets: ['latin'], weight: '400', display: 'swap' });
 
 const WOBBLE = [[-4, 2], [3, -3], [-2, 3], [4, -2], [-3, 3], [5, -2]];
+/** How long the whole page stays put on arrival before the mouse can zoom it, and how far the mouse must then move. */
+const HOLD_MS = 2000;
+const WAKE_PX = 24;
 const PHOTOS = RESUME_SECTIONS.filter((x) => x.photo);
 
 /**
@@ -39,6 +42,15 @@ export default function ResumePage() {
     let mouseY = 0;
     let goal = 0;
     let aiming = false;
+    // arriving with the mouse already over the page shouldn't zoom it before it has been seen whole
+    let awake = false;
+    let seenAt = 0;
+    let from: { x: number; y: number } | null = null;
+    const wake = (e: PointerEvent) => {
+      if (!seenAt || performance.now() - seenAt < HOLD_MS) return false;
+      from ??= { x: e.clientX, y: e.clientY };
+      return Math.hypot(e.clientX - from.x, e.clientY - from.y) >= WAKE_PX;
+    };
 
     const limit = (top: number) => gsap.utils.clamp(-edge, Math.max(-edge, fullH - h + dock), top);
     const draw = () => {
@@ -81,6 +93,7 @@ export default function ResumePage() {
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      if (!awake && !(awake = wake(e))) return;
       const r = box.getBoundingClientRect();
       const x = e.clientX - r.left;
       mouseY = e.clientY - r.top;
@@ -111,6 +124,8 @@ export default function ResumePage() {
     };
     // resting near the top or bottom edge drifts that way, so the wheel is never required
     const drift = (_time: number, ms: number) => {
+      // the hold starts once the loading intro is out of the way
+      if (!seenAt && !document.querySelector('.intro-overlay')) seenAt = performance.now();
       if (!open || view.zoom < 0.98 || still.matches) return;
       const zone = h * 0.12;
       const low = h - dock - zone / 2;
