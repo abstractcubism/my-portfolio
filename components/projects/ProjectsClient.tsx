@@ -287,14 +287,18 @@ export default function ProjectsClient() {
           </div>
           <a
             href={`#project-${PRINTS[0].number}`}
-            className={s.down}
+            aria-label="scroll to the first project"
+            className={`group ${s.down}`}
             onClick={(e) => {
               e.preventDefault();
               document.getElementById(`project-${PRINTS[0].number}`)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
             }}
           >
-            Scroll
-            <i aria-hidden="true">↓</i>
+            {/* same mouse as the homepage hero */}
+            <span aria-hidden="true" className="relative block h-[2.6rem] w-[1.6rem] rounded-full border-2 border-current opacity-80 transition-opacity group-hover:opacity-100">
+              <span className="absolute left-1/2 top-[0.45rem] h-[0.5rem] w-[0.2rem] -translate-x-1/2 rounded-full bg-current motion-safe:animate-[scroll-cue_1.6s_ease-in-out_infinite]" />
+            </span>
+            <span className="font-mono text-[0.62rem] tracking-[0.22em] opacity-80">SCROLL</span>
           </a>
         </section>
 
